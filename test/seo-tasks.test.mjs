@@ -60,8 +60,9 @@ test('404 page is not indexable and links home, services and articles in every l
 
 test('analytics stays off without an ID, and with one it loads on the page and counts WhatsApp clicks', () => {
   const home = source => renderHome(read('index.html'), source);
-  const withId = id => contentYaml.replace('ga4_measurement_id: null', `ga4_measurement_id: ${id}`);
-  assert.doesNotMatch(renderNotFound(read('scripts/templates/noindex.html'), contentYaml) + service('paid-advertising', 'he'), /googletagmanager|analytics\.js/);
+  const withId = id => contentYaml.replace(/ga4_measurement_id: .*/, `ga4_measurement_id: ${id}`);
+  const off = withId('null');
+  assert.doesNotMatch(home(off) + renderNotFound(read('scripts/templates/noindex.html'), off) + service('paid-advertising', 'he', off), /googletagmanager|analytics\.js/);
   assert.match(home(withId('G-TEST123')), /gtag\/js\?id=G-TEST123"><\/script>\s*<script defer src="\/js\/analytics\.js" data-ga4-id="G-TEST123">/);
   assert.throws(() => home(withId('UA-1')), /ga4_measurement_id/);
 

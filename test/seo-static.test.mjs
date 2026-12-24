@@ -79,7 +79,7 @@ test('Pages staging ships prerendered HTML, crawl-control files and nothing priv
     }
 
     const stage = join(runnerTemp, 'pages');
-    assert.deepEqual(readdirSync(stage).sort(), ['articles', 'assets', 'content', 'css', 'en', 'index.html', 'js', 'podcasts', 'robots.txt', 'ru', 'services', 'sitemap.xml', 'workshops.html']);
+    assert.deepEqual(readdirSync(stage).sort(), ['404.html', 'articles', 'assets', 'content', 'css', 'en', 'index.html', 'js', 'podcasts', 'robots.txt', 'ru', 'services', 'sitemap.xml', 'workshops.html']);
     assert.deepEqual(readdirSync(join(stage, 'en')).sort(), ['articles', 'index.html', 'podcasts', 'services', 'workshops.html']);
     assert.deepEqual(readdirSync(join(stage, 'ru')).sort(), ['articles', 'index.html', 'podcasts', 'services', 'workshops.html']);
     for (const directory of ['services', 'en/services', 'ru/services']) assert.deepEqual(readdirSync(join(stage, directory)).sort(), serviceSlugs.sort());
@@ -97,7 +97,7 @@ test('Pages staging ships prerendered HTML, crawl-control files and nothing priv
       assert.equal((html.match(/rel="alternate"/g) || []).length, 4);
       assert.doesNotMatch(html, /HMAC|SECRET|CLOUDFLARE_|GAS_URL|script\.google|workers\.dev|turnstile_site_key/i);
       assert.doesNotMatch(html, /(?:href|src)="\.\//);
-      assert.match(html, /<meta property="og:image" content="https:\/\/katya-alon\.com\/assets\/images\/katya-1\.webp">/);
+      assert.match(html, /<meta property="og:image" content="https:\/\/katya-alon\.com\/assets\/images\/share-(?:he|en|ru)\.jpg">/);
       assert.match(html, /<script type="application\/ld\+json">/);
       assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
     }

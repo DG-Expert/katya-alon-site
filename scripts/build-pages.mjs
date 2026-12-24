@@ -18,12 +18,9 @@ const LOCALES = { he: 'he-IL', en: 'en-GB', ru: 'ru-RU' };
 const OG_LOCALES = { he: 'he_IL', en: 'en_US', ru: 'ru_RU' };
 const PERSON_ID = new URL('#person', SITE_URL).href;
 const WEBSITE_ID = new URL('#website', SITE_URL).href;
-const SOCIAL_IMAGE = {
-  url: new URL('assets/images/katya-1.webp', SITE_URL).href,
-  type: 'image/webp',
-  width: 683,
-  height: 1024
-};
+const PORTRAIT = { url: new URL('assets/images/katya-1.webp', SITE_URL).href, width: 683, height: 1024 };
+// Landscape link-preview image, one per language (JPEG: some link scrapers do not read WebP).
+const shareImage = lang => ({ url: new URL(`assets/images/share-${lang}.jpg`, SITE_URL).href, type: 'image/jpeg', width: 1200, height: 630 });
 
 export const routeFor = (lang, page, slug = '') => {
   if (!LANGUAGES.includes(lang)) throw new Error(`build-pages: unsupported language ${lang}`);
@@ -102,7 +99,7 @@ function replaceOnce(html, pattern, replacement, label) {
 }
 
 // Title and description are already HTML-escaped; structured-data values are raw source text.
-function jsonLd({ siteName, lang, extraGraph = [] }) {
+function jsonLd({ siteName, lang, person, extraGraph = [] }) {
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
@@ -111,12 +108,9 @@ function jsonLd({ siteName, lang, extraGraph = [] }) {
         '@id': PERSON_ID,
         name: 'Katya Alon',
         url: SITE_URL,
-        image: {
-          '@type': 'ImageObject',
-          url: SOCIAL_IMAGE.url,
-          width: SOCIAL_IMAGE.width,
-          height: SOCIAL_IMAGE.height
-        }
+        jobTitle: required(person.job_title?.[lang], 'person.job_title'),
+        image: { '@type': 'ImageObject', ...PORTRAIT },
+        sameAs: person.same_as
       },
       {
         '@type': 'WebSite',
@@ -131,12 +125,24 @@ function jsonLd({ siteName, lang, extraGraph = [] }) {
   }).replaceAll('<', '\\u003c');
 }
 
-function withHead(html, { title, description, url, lang, siteName, imageAlt, page = 'home', slug = '', ogType = 'website', extraGraph = [] }) {
+// Empty until the owner supplies a GA4 measurement ID.
+function analyticsTags(site) {
+  const id = site.analytics?.ga4_measurement_id;
+  if (!id) return [];
+  if (!/^G-[A-Z0-9]+$/.test(id)) throw new Error('build-pages: analytics.ga4_measurement_id must look like G-XXXXXXXXXX');
+  return [
+    `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>`,
+    `<script defer src="/js/analytics.js" data-ga4-id="${id}"></script>`
+  ];
+}
+
+function withHead(html, { site, title, description, url, lang, siteName, imageAlt, page = 'home', slug = '', ogType = 'website', extraGraph = [] }) {
   const stripped = html
     .replace(/^[ \t]*<meta (?:name="(?:description|twitter:[a-z]+)"|property="og:[a-z_:]+")[^>]*>\n/gm, '')
     .replace(/^[ \t]*<link rel="(?:canonical|alternate)"[^>]*>\n/gm, '');
   const alternates = [...LANGUAGES.map(code => `<link rel="alternate" hreflang="${code}" href="${urlFor(code, page, slug)}">`),
     `<link rel="alternate" hreflang="x-default" href="${urlFor('he', page, slug)}">`];
+  const image = shareImage(lang);
   const meta = [
     `<title>${required(title, 'title')}</title>`,
     `<meta name="description" content="${required(description, 'description')}">`,
@@ -147,15 +153,16 @@ function withHead(html, { title, description, url, lang, siteName, imageAlt, pag
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
-    `<meta property="og:image" content="${SOCIAL_IMAGE.url}">`,
-    `<meta property="og:image:secure_url" content="${SOCIAL_IMAGE.url}">`,
-    `<meta property="og:image:type" content="${SOCIAL_IMAGE.type}">`,
-    `<meta property="og:image:width" content="${SOCIAL_IMAGE.width}">`,
-    `<meta property="og:image:height" content="${SOCIAL_IMAGE.height}">`,
+    `<meta property="og:image" content="${image.url}">`,
+    `<meta property="og:image:secure_url" content="${image.url}">`,
+    `<meta property="og:image:type" content="${image.type}">`,
+    `<meta property="og:image:width" content="${image.width}">`,
+    `<meta property="og:image:height" content="${image.height}">`,
     `<meta property="og:image:alt" content="${escapeHtml(required(imageAlt, 'social image alt'))}">`,
-    '<meta name="twitter:card" content="summary">',
-    `<meta name="twitter:image" content="${SOCIAL_IMAGE.url}">`,
-    `<script type="application/ld+json">${jsonLd({ siteName, lang, extraGraph })}</script>`
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:image" content="${image.url}">`,
+    `<script type="application/ld+json">${jsonLd({ siteName, lang, person: site.person, extraGraph })}</script>`,
+    ...analyticsTags(site)
   ].join('\n  ');
   return replaceOnce(stripped, /<title>[^<]*<\/title>/, meta, '<title>');
 }
@@ -195,6 +202,7 @@ export function renderHome(html, contentYaml, lang = 'he', mainJs = read('js/mai
   out = setPageLinks(out, lang, 'home');
   out = setLanguageLinks(out, lang, 'home');
   return withHead(out, {
+    site: rawContent,
     title: document.title,
     description: content.site.description[lang],
     url: urlFor(lang, 'home'),
@@ -305,6 +313,7 @@ export function renderWorkshops(html, workshopYaml, lang = 'he', contentYaml = r
   out = setPageLinks(out, lang, 'workshops');
   out = setLanguageLinks(out, lang, 'workshops');
   return withHead(out, {
+    site: siteContent,
     title: text(at('meta.title')),
     description: text(at('meta.description')),
     url: urlFor(lang, 'workshops'),
@@ -367,7 +376,8 @@ function shellHeader(site, lang, page, slug = '') {
   const menuLabel = lang === 'he' ? 'פתיחת תפריט' : lang === 'ru' ? 'Открыть меню' : 'Open menu';
   const languageLabel = lang === 'he' ? 'בחירת שפה' : lang === 'ru' ? 'Выбор языка' : 'Choose language';
   const navLinks = menuId => siteNav(site, lang, page, slug, menuId);
-  const languages = LANGUAGES.map(code => `<a href="${routeFor(code, page, slug)}" class="lang-btn px-2 py-0.5 rounded${code === lang ? ' active' : ''}"${code === lang ? ' aria-current="page"' : ''}>${code.toUpperCase()}</a>`).join('<span class="separator-theme" aria-hidden="true">|</span>');
+  // The 404 page has no per-language address, so its switcher leads to each home page.
+  const languages = LANGUAGES.map(code => `<a href="${routeFor(code, page === 'not-found' ? 'home' : page, slug)}" class="lang-btn px-2 py-0.5 rounded${code === lang ? ' active' : ''}"${code === lang ? ' aria-current="page"' : ''}>${code.toUpperCase()}</a>`).join('<span class="separator-theme" aria-hidden="true">|</span>');
   return `<a href="#main-content" class="site-skip-link">${lang === 'he' ? 'דלגו לתוכן הראשי' : lang === 'ru' ? 'Перейти к основному содержанию' : 'Skip to main content'}</a>
   <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b site-header-theme">
     <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
@@ -402,8 +412,35 @@ function replaceTemplate(template, values) {
   return Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{{${key}}}`, value), template);
 }
 
+// Owner-supplied ISO dates only (`published`, optional `updated`); YAML may hand back an unquoted date as a Date.
+function articleDate(article, field) {
+  const value = article[field];
+  if (value === null || value === undefined) return null;
+  const date = value instanceof Date ? value.toISOString().slice(0, 10) : value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new Error(`build-pages: ${article.slug}.${field} must be a YYYY-MM-DD date`);
+  return date;
+}
+
+function articleDates(article) {
+  const published = articleDate(article, 'published');
+  const updated = articleDate(article, 'updated');
+  if (updated && (!published || updated < published)) throw new Error(`build-pages: ${article.slug}.updated needs an earlier published date`);
+  return { published, modified: updated || published };
+}
+
+// Escaped paragraph text; `link` turns one exact phrase of it into a link to a service page.
+function linkedText(value, link, lang) {
+  const text = escapeHtml(localized(value, lang));
+  if (!link) return text;
+  const phrase = escapeHtml(localized(link.text, lang));
+  const parts = text.split(phrase);
+  if (parts.length !== 2) throw new Error(`build-pages: service_link text must appear exactly once in its paragraph (${lang}: ${phrase})`);
+  return `${parts[0]}<a href="${routeFor(lang, 'service', link.slug)}">${phrase}</a>${parts[1]}`;
+}
+
 function articleExtraGraph(article, lang) {
   const url = urlFor(lang, 'article', article.slug);
+  const { published, modified } = articleDates(article);
   return [
     {
       '@type': 'Article',
@@ -411,6 +448,8 @@ function articleExtraGraph(article, lang) {
       headline: localized(article.title, lang),
       description: localized(article.meta_description, lang),
       inLanguage: LOCALES[lang],
+      image: shareImage(lang).url,
+      ...(published ? { datePublished: published, dateModified: modified } : {}),
       author: { '@id': PERSON_ID },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url }
     },
@@ -444,7 +483,7 @@ export function renderArticlesIndex(template, contentYaml, articlesYaml, lang = 
   out = out
     .replace('</head>', `  ${RECOVIBES_SCRIPT}\n</head>`)
     .replace('</aside>\n    </div>\n  </main>', '</aside>\n      <div class="articles-recovibes"><div data-recovibes></div></div>\n    </div>\n  </main>');
-  return withHead(out, { title: escapeHtml(localized(source.ui.listing_seo_title, lang)), description: escapeHtml(localized(source.ui.listing_description, lang)), url: urlFor(lang, 'articles'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'articles' });
+  return withHead(out, { site, title: escapeHtml(localized(source.ui.listing_seo_title, lang)), description: escapeHtml(localized(source.ui.listing_description, lang)), url: urlFor(lang, 'articles'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'articles' });
 }
 
 function podcastsExtraGraph(source, lang) {
@@ -476,7 +515,7 @@ export function renderPodcasts(template, contentYaml, podcastsYaml, lang = 'he')
   const breadcrumbs = `<nav class="article-breadcrumbs" aria-label="${BREADCRUMB_LABEL[lang]}"><ol><li><a href="${routeFor(lang, 'home')}">${text(source.ui.breadcrumbs_home)}</a></li><li aria-current="page">${text(source.page.title)}</li></ol></nav>`;
   const out = replaceTemplate(template, { HEADER: shellHeader(site, lang, 'podcasts'), FOOTER: shellFooter(site, lang), BREADCRUMBS: breadcrumbs, TITLE: text(source.page.title), INTRO: source.page.intro.map(paragraph => `<p>${text(paragraph)}</p>`).join(''), EPISODES: episodes })
     .replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
-  return withHead(out, { title: text(source.page.seo_title), description: text(source.page.meta_description), url: urlFor(lang, 'podcasts'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'podcasts', extraGraph: podcastsExtraGraph(source, lang) });
+  return withHead(out, { site, title: text(source.page.seo_title), description: text(source.page.meta_description), url: urlFor(lang, 'podcasts'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'podcasts', extraGraph: podcastsExtraGraph(source, lang) });
 }
 
 export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 'he') {
@@ -490,7 +529,7 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     if (block.h2) return `<h2>${escapeHtml(localized(block.h2, lang))}</h2>`;
     if (block.strong) return `<p><strong>${escapeHtml(localized(block.strong, lang))}</strong></p>`;
     if (block.ul) return `<ul class="article-list">${block.ul.map(item => `<li>${escapeHtml(localized(item, lang))}</li>`).join('')}</ul>`;
-    const text = escapeHtml(localized(block.p, lang));
+    const text = linkedText(block.p, block.service_link, lang);
     return `<p>${block.link_slug ? `<a href="${routeFor(lang, 'article', block.link_slug)}">${text}</a>` : text}</p>`;
   }).join('');
   const breadcrumbs = `<nav class="article-breadcrumbs" aria-label="${BREADCRUMB_LABEL[lang]}"><ol><li><a href="${routeFor(lang, 'home')}">${escapeHtml(localized(source.ui.breadcrumbs_home, lang))}</a></li><li><a href="${routeFor(lang, 'articles')}">${escapeHtml(localized(source.ui.breadcrumbs_articles, lang))}</a></li><li aria-current="page">${escapeHtml(localized(article.title, lang))}</li></ol></nav>`;
@@ -504,7 +543,7 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     BODY: body,
     RELATED: related
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
-  return withHead(out, { title: escapeHtml(localized(article.seo_title, lang)), description: escapeHtml(localized(article.meta_description, lang)), url: urlFor(lang, 'article', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'article', slug, ogType: 'article', extraGraph: articleExtraGraph(article, lang) });
+  return withHead(out, { site, title: escapeHtml(localized(article.seo_title, lang)), description: escapeHtml(localized(article.meta_description, lang)), url: urlFor(lang, 'article', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'article', slug, ogType: 'article', extraGraph: articleExtraGraph(article, lang) });
 }
 
 function serviceExtraGraph(site, service, lang, page = null) {
@@ -530,6 +569,12 @@ function serviceExtraGraph(site, service, lang, page = null) {
   ];
 }
 
+// Optional extra H2 sections of a service page: paragraphs, a bullet list, or both.
+const extraSections = (sections, text) => (sections || []).map(section => `<section class="service-intro service-extra"><h2>${text(section.title)}</h2>`
+  + (section.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')
+  + (section.points ? `<ul class="service-points">${section.points.map(point => `<li>${text(point)}</li>`).join('')}</ul>` : '')
+  + '</section>').join('');
+
 // Opt-in long-form layout for the marketing-strategy service. Labels and text stay separate so list labels can be semantic bold text.
 function marketingStrategyPage(page, contact, text) {
   const labeledPoints = items => `<ul class="service-points service-rich-points">${items.map(item => `<li><strong>${text(item.label)}</strong> ${text(item.text)}</li>`).join('')}</ul>`;
@@ -545,13 +590,14 @@ function marketingStrategyPage(page, contact, text) {
       + `<section class="service-panel service-rich-panel"><h2>${text(page.outcomes_title)}</h2>${points(page.outcomes)}</section>`
       + outcomeCallout
       + audience
+      + extraSections(page.sections, text)
       + `<section class="service-contact service-rich-contact"><h2>${text(page.closing_title)}</h2>${page.closing_paragraphs.map(paragraph => `<p>${text(paragraph)}</p>`).join('')}<p><strong>${text(page.callout)}</strong></p><p>${text(page.cta_intro)}</p><p><a href="${text(contact.href)}" class="cta-primary cta-image-button text-sm font-medium">${text(contact.label)}</a></p></section>`
   };
 }
 
 // The personal-training detail page has a richer, fixed structure while sharing the
 // same enabled service record as its home card and menu entry.
-function standaloneTrainingPage(page, text) {
+function standaloneTrainingPage(page, text, lang) {
   const points = items => `<ul class="service-points service-rich-points">${items.map(item => `<li>${text(item)}</li>`).join('')}</ul>`;
   const labeledPoints = items => `<ul class="service-points service-rich-points">${items.map(item => `<li><strong>${text(item.label)}</strong> ${text(item.text)}</li>`).join('')}</ul>`;
   return {
@@ -562,6 +608,7 @@ function standaloneTrainingPage(page, text) {
       + `<p class="service-statement"><strong>${text(page.first_callout)}</strong></p>`
       + `<section class="service-panel service-rich-panel"><h2>${text(page.second_title)}</h2>${labeledPoints(page.second_points)}</section>`
       + `<p class="service-statement"><strong>${text(page.second_callout)}</strong></p>`
+      + (page.group_note ? `<p>${linkedText(page.group_note.text, page.group_note.service_link, lang)}</p>` : '')
       + `<hr class="service-divider">`
       + `<section class="service-contact service-rich-contact"><p><strong>${text(page.closing_callout)}</strong></p><p>${text(page.closing)}</p><p><a href="${text(page.contact_cta.href)}" class="cta-primary cta-image-button text-sm font-medium">${text(page.contact_cta.label)}</a></p></section>`
   };
@@ -580,7 +627,7 @@ function richServicePage(page, contact, text, lang) {
   const accent = text(page.heading_accent);
   return {
     title: `${firstLine} <span class="service-accent">${accent}</span>`,
-    body: `<div class="service-options">${cards}</div><p class="service-statement"><strong>${text(page.statement)}</strong></p>${gallery}`
+    body: `<div class="service-options">${cards}</div><p class="service-statement"><strong>${text(page.statement)}</strong></p>${extraSections(page.sections, text)}${gallery}`
       + `<section class="service-contact"><p>${text(page.contact.text)}</p><p><a href="${text(contact.href)}" class="cta-primary cta-image-button text-sm font-medium">${text(contact.label)}</a></p></section>`
   };
 }
@@ -606,7 +653,7 @@ export function renderService(template, contentYaml, articlesYaml, slug, lang = 
     + `<p class="service-cta"><a href="${text(cta.href)}" class="cta-primary cta-image-button text-sm font-medium">${text(cta.label)}</a></p>`;
   const rich = service.page ? richServicePage(service.page, details.contact_cta, text, lang) : null;
   const marketing = service.marketing_page ? marketingStrategyPage(service.marketing_page, details.contact_cta, text) : null;
-  const training = service.card_title ? standaloneTrainingPage(service, text) : null;
+  const training = service.card_title ? standaloneTrainingPage(service, text, lang) : null;
   const pageContent = rich || marketing || training;
   const out = replaceTemplate(pageContent ? template.replace('article-reading', 'article-wide').replace('\n        <p class="service-lead">{{DESCRIPTION}}</p>', (marketing || training) ? '\n        <p class="service-lead service-rich-lead">{{DESCRIPTION}}</p>' : '').replace('<script defer src="/js/nav.js"></script>', rich ? '<script defer src="/js/nav.js"></script>\n  <script defer src="/js/gallery.js"></script>' : '<script defer src="/js/nav.js"></script>') : template, {
     HEADER: shellHeader(site, lang, 'service', slug),
@@ -620,11 +667,32 @@ export function renderService(template, contentYaml, articlesYaml, slug, lang = 
         .sort((a, b) => a.order - b.order).map(article => [routeFor(lang, 'article', article.slug), article.title]))
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
   const metadata = service.marketing_page || (training ? service : null);
-  return withHead(out, { title: metadata ? text(metadata.seo_title) : `${text(serviceCardTitle(service))} | ${text(site.hero.name)}`, description: metadata ? text(metadata.meta_description) : text(service.description), url: urlFor(lang, 'service', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'service', slug, extraGraph: serviceExtraGraph(site, service, lang, metadata) });
+  const seoTitle = metadata?.seo_title || service.page?.seo_title;
+  return withHead(out, { site, title: seoTitle ? text(seoTitle) : `${text(serviceCardTitle(service))} | ${text(site.hero.name)}`, description: metadata ? text(metadata.meta_description) : text(service.description), url: urlFor(lang, 'service', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'service', slug, extraGraph: serviceExtraGraph(site, service, lang, metadata) });
+}
+
+// GitHub Pages serves this one file for every unknown address: Hebrew shell, links in all three languages, never indexed.
+export function renderNotFound(template, contentYaml) {
+  const site = yaml.load(contentYaml);
+  assertLocaleMaps(site);
+  const blocks = LANGUAGES.map((lang, index) => {
+    const text = value => escapeHtml(localized(value, lang));
+    const heading = index ? 'h2' : 'h1';
+    const links = [[routeFor(lang, 'home'), site.nav.home], ...enabledServices(site).map(service => [routeFor(lang, 'service', service.slug), serviceCardTitle(service)]), [routeFor(lang, 'articles'), site.footer.articles]];
+    return `<section class="not-found" lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"><${heading}>${text(site.not_found.title)}</${heading}><p>${text(site.not_found.text)}</p><ul class="article-list">${links.map(([href, label]) => `<li><a href="${href}">${text(label)}</a></li>`).join('')}</ul></section>`;
+  }).join('');
+  const out = replaceTemplate(template, {
+    TITLE: `${escapeHtml(localized(site.not_found.title, 'he'))} | ${escapeHtml(localized(site.hero.name, 'he'))}`,
+    HEADER: shellHeader(site, 'he', 'not-found'),
+    FOOTER: shellFooter(site, 'he'),
+    BODY: `<div class="article-body">${blocks}</div>`
+  });
+  return out.replace('</head>', `${analyticsTags(site).map(tag => `  ${tag}\n`).join('')}</head>`);
 }
 
 export function renderSitemap(articlesYaml = read('content/articles.yaml'), contentYaml = read('content/content.yaml')) {
   const source = yaml.load(articlesYaml);
+  const lastmod = new Map(source.articles.map(article => [article.slug, articleDates(article).modified]));
   const pages = [
     ['home', ''],
     ['workshops', ''],
@@ -635,7 +703,8 @@ export function renderSitemap(articlesYaml = read('content/articles.yaml'), cont
   ];
   const entries = LANGUAGES.flatMap(lang => pages.map(([page, slug]) => {
     const alternates = [...LANGUAGES.map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${urlFor(code, page, slug)}" />`), `<xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('he', page, slug)}" />`].join('');
-    return `  <url><loc>${urlFor(lang, page, slug)}</loc>${alternates}</url>`;
+    const date = page === 'article' ? lastmod.get(slug) : null;
+    return `  <url><loc>${urlFor(lang, page, slug)}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}${alternates}</url>`;
   }));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
 }
@@ -657,6 +726,7 @@ export function buildPages(stageDir) {
   const serviceSlugs = enabledServices(yaml.load(contentYaml)).map(service => service.slug);
   if (new Set(serviceSlugs).size !== serviceSlugs.length) throw new Error('build-pages: service slugs must be unique');
   writeFileSync(join(stageDir, 'sitemap.xml'), renderSitemap(articlesYaml, contentYaml));
+  writeFileSync(join(stageDir, '404.html'), renderNotFound(read('scripts/templates/404.html'), contentYaml));
   for (const lang of LANGUAGES) {
     const outputDir = lang === 'he' ? stageDir : join(stageDir, lang);
     mkdirSync(outputDir, { recursive: true });

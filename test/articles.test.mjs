@@ -28,6 +28,7 @@ test('article source has safe unique slugs, complete translations and no invente
   assert.equal(new Set(source.articles.map(article => article.slug)).size, 8);
   for (const article of source.articles) {
     assert.match(article.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    // Dates come only from the owner; see ARTICLES_EDITING.md.
     assert.equal(article.published, null);
     assert.ok(site.services.items.some(service => service.anchor === article.service_anchor && service.enabled !== false));
     for (const field of ['title', 'seo_title', 'meta_description']) {
@@ -141,7 +142,7 @@ test('every article retains its complete language body and SEO graph', () => {
         const articleBody = html.match(/<div class="article-body">([\s\S]*?)<\/div>/)?.[1] || '';
         assert.equal(count(articleBody, /<h2\b/g), article.blocks.filter(block => block.h2).length, `${lang}/${article.slug} body H2 count`);
         for (const block of article.blocks) {
-          for (const value of [block.h2, block.p, block.strong, ...(block.ul || [])].filter(Boolean).map(item => item[lang])) assert.ok(html.includes(escapeHtml(value)), `${lang}/${article.slug}: missing ${value}`);
+          for (const value of [block.h2, block.p, block.strong, ...(block.ul || [])].filter(Boolean).map(item => item[lang])) assert.ok(html.replace(/<\/?a\b[^>]*>/g, '').includes(escapeHtml(value)), `${lang}/${article.slug}: missing ${value}`);
         }
         assert.match(html, new RegExp(`<link rel="canonical" href="${urlFor(lang, 'article', article.slug).replaceAll('.', '\\.')}">`));
         for (const code of LANGUAGES) assert.ok(html.includes(`hreflang="${code}" href="${urlFor(code, 'article', article.slug)}"`));
@@ -152,7 +153,8 @@ test('every article retains its complete language body and SEO graph', () => {
         assert.equal(articleData.inLanguage, languageTag[lang]);
         assert.deepEqual(articleData.author, { '@id': 'https://katya-alon.com/#person' });
         assert.equal(articleData.mainEntityOfPage['@id'], urlFor(lang, 'article', article.slug));
-        for (const field of ['datePublished', 'dateModified', 'image']) assert.ok(!Object.hasOwn(articleData, field));
+        assert.equal(articleData.image, `https://katya-alon.com/assets/images/share-${lang}.jpg`);
+        for (const field of ['datePublished', 'dateModified']) assert.ok(!Object.hasOwn(articleData, field));
         assert.equal(breadcrumbs.itemListElement.length, 3);
       }
     }

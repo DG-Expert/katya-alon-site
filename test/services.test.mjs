@@ -74,7 +74,7 @@ test('15 service pages are prerendered with unique localized SEO, schema, links 
       const marketing = service.marketing_page;
       const training = service.card_title ? service : null;
       const pageTitle = training ? t(training.title) : marketing ? t(marketing.heading) : service.page ? `${t(service.page.heading)} ${t(service.page.heading_accent)}` : t(service.title);
-      const seoTitle = training ? t(training.seo_title) : marketing ? t(marketing.seo_title) : `${t(service.title)} | ${t(site.hero.name)}`;
+      const seoTitle = training ? t(training.seo_title) : marketing ? t(marketing.seo_title) : service.page?.seo_title ? t(service.page.seo_title) : `${t(service.title)} | ${t(site.hero.name)}`;
       const seoDescription = training ? t(training.meta_description) : marketing ? t(marketing.meta_description) : t(service.description);
       assert.match(html, new RegExp(`^<!doctype html>\\n<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`));
       assert.equal(count(html, '<h1'), 1);
@@ -153,8 +153,8 @@ test('social-media-content has the approved long-form copy, exact Hebrew SEO, an
   const service = services.find(item => item.slug === 'social-media-content');
   const page = service.marketing_page;
   assert.ok(page, 'social-media-content must opt into the safe rich long-form renderer');
-  assert.equal(page.heading.he, 'ניהול סושיאל לעסקים | ניהול אינסטגרם, פייסבוק ופרסום ממומן');
-  assert.equal(page.seo_title.he, 'ניהול סושיאל ופרסום ממומן לעסקים | קטיה אלון');
+  assert.equal(page.heading.he, 'ניהול סושיאל לעסקים באינסטגרם ובפייסבוק');
+  assert.equal(page.seo_title.he, 'ניהול סושיאל לעסקים: אינסטגרם ופייסבוק | קטיה אלון');
   assert.equal(page.meta_description.he, 'ניהול סושיאל מקצועי עם קטיה אלון. ניהול אינסטגרם ופייסבוק, יצירת תוכן, קידום אורגני, פרסום ממומן במטא ובניית אסטרטגיה שיווקית לעסקים.');
   assert.equal(page.includes.length, 7);
   assert.equal(page.outcomes.length, 6);

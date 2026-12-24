@@ -386,13 +386,13 @@ services:
           ru: "https://wa.me/972547838645?text=Здравствуйте%20Катя%2C%20я%20хочу%20получить%20больше%20информации%20о%20ведении%20социальных%20сетей%20и%20создании%20контента."
     marketing_page:
       heading:
-        he: ניהול סושיאל לעסקים | ניהול אינסטגרם, פייסבוק ופרסום ממומן
-        en: Social Media Management for Businesses | Instagram, Facebook and Paid Advertising
-        ru: Ведение соцсетей для бизнеса | Instagram, Facebook и платная реклама
+        he: ניהול סושיאל לעסקים באינסטגרם ובפייסבוק
+        en: Social Media Management for Businesses on Instagram and Facebook
+        ru: Ведение соцсетей для бизнеса в Instagram и Facebook
       seo_title:
-        he: ניהול סושיאל ופרסום ממומן לעסקים | קטיה אלון
-        en: Social Media Management and Paid Advertising for Businesses | Katya Alon
-        ru: Ведение соцсетей и платная реклама для бизнеса | Катя Алон
+        he: "ניהול סושיאל לעסקים: אינסטגרם ופייסבוק | קטיה אלון"
+        en: "Social Media Management for Businesses: Instagram and Facebook | Katya Alon"
+        ru: "Ведение соцсетей для бизнеса: Instagram и Facebook | Катя Алон"
       meta_description:
         he: ניהול סושיאל מקצועי עם קטיה אלון. ניהול אינסטגרם ופייסבוק, יצירת תוכן, קידום אורגני, פרסום ממומן במטא ובניית אסטרטגיה שיווקית לעסקים.
         en: Professional social media management with Katya Alon. Instagram and Facebook management, content creation, organic promotion, paid advertising on Meta, and marketing strategy for businesses.
@@ -474,6 +474,10 @@ services:
       ru: Создание кампаний, ведение платной рекламы в Meta Ads Manager и индивидуальное обучение владельцев бизнеса, которые хотят самостоятельно управлять кампаниями.
     # Opt-in rich layout (renderService): used only by this page. The home card/modal keep using `details`.
     page:
+      seo_title:
+        he: "ניהול קידום ופרסום ממומן בפייסבוק ובאינסטגרם | קטיה אלון"
+        en: "Facebook and Instagram Paid Advertising Management | Katya Alon"
+        ru: "Ведение платной рекламы в Facebook и Instagram | Катя Алон"
       # H1 = first + accent (the accent part is wrapped in a span for the blue-purple emphasis).
       heading:
         he: פרסום ממומן
@@ -528,6 +532,30 @@ services:
         he: "אתם בוחרים: אני מנהלת עבורכם את הפרסום, או מלמדת אתכם לעשות את זה בעצמכם."
         en: "You choose: I manage the advertising for you, or I teach you to do it yourselves."
         ru: "Вы выбираете: я веду рекламу за вас или учу вас делать это самостоятельно."
+      # Every statement below restates copy already published on this site (this page, the paid-advertising article, the work process).
+      sections:
+      - title: {he: "למי מתאים קידום ממומן בפייסבוק ובאינסטגרם?", en: "Who Is Paid Advertising on Facebook and Instagram For?", ru: "Кому подходит платная реклама в Facebook и Instagram?"}
+        points:
+        - {he: "לעסקים שיודעים מה הם רוצים לקדם: שירות, מוצר, מבצע, סדנה או השקה.", en: "Businesses that know what they want to promote: a service, product, special offer, workshop, or launch.", ru: "Бизнесу, который знает, что хочет продвигать: услугу, продукт, акцию, мастер-класс или запуск."}
+        - {he: "לעסקים שהעמודים שלהם באינסטגרם ובפייסבוק כבר מסבירים בבירור מי הם ומה הם מציעים.", en: "Businesses whose Instagram and Facebook pages already explain clearly who they are and what they offer.", ru: "Бизнесу, чьи страницы в Instagram и Facebook уже ясно объясняют, кто вы и что предлагаете."}
+        - {he: "לבעלי עסקים קטנים שמעדיפים שאנהל עבורם את הפרסום, וגם למי שרוצה ללמוד לנהל אותו בעצמו.", en: "Small business owners who prefer that I manage their advertising, as well as those who want to learn to manage it themselves.", ru: "Владельцам малого бизнеса, которые предпочитают, чтобы рекламу вела я, а также тем, кто хочет научиться вести её самостоятельно."}
+      - title: {he: "שלבי העבודה על קמפיין ממומן", en: "How a Paid Campaign Is Built", ru: "Этапы работы над рекламной кампанией"}
+        points:
+        - {he: "היכרות: מבינים את העסק, את המטרות ואת מה שחשוב לקדם עכשיו.", en: "Introduction: understanding the business, its goals, and what matters to promote now.", ru: "Знакомство: разбираемся в бизнесе, целях и в том, что важно продвигать сейчас."}
+        - {he: "תכנון: בונים אסטרטגיית פרסום לפי המטרה, הקהל הרלוונטי והתקציב.", en: "Planning: building an advertising strategy around the goal, the relevant audience, and the budget.", ru: "Планирование: выстраиваем рекламную стратегию с учётом цели, релевантной аудитории и бюджета."}
+        - {he: "הקמה: מקימים את הקמפיינים במערכת Meta Ads Manager.", en: "Setup: creating the campaigns in Meta Ads Manager.", ru: "Запуск: создаём кампании в Meta Ads Manager."}
+        - {he: "מעקב ואופטימיזציה: בודקים את הביצועים ומבצעים התאמות כדי לשפר את התוצאות.", en: "Monitoring and optimisation: checking performance and making adjustments to improve results.", ru: "Мониторинг и оптимизация: проверяем показатели и вносим изменения, чтобы улучшить результаты."}
+      - title: {he: "איך נקבע תקציב הפרסום?", en: "How Is the Advertising Budget Set?", ru: "Как определяется рекламный бюджет?"}
+        paragraphs:
+        - {he: "אין תקציב אחד שמתאים לכל עסק. העלות תלויה בתחום הפעילות, בתחרות, במטרת הקמפיין ובגורמים נוספים.", en: "There is no single budget that suits every business. The cost depends on the field, the competition, the campaign goal, and other factors.", ru: "Нет единого бюджета, который подходит каждому бизнесу. Стоимость зависит от сферы деятельности, конкуренции, цели кампании и других факторов."}
+        - {he: "לכן מתחילים מהשאלה מה נחשב לתוצאה טובה עבור העסק שלכם ואיך מודדים אותה, ורק אחר כך קובעים כמה להשקיע.", en: "So we start by asking what counts as a good result for your business and how to measure it, and only then decide how much to invest.", ru: "Поэтому сначала мы определяем, какой результат считается хорошим для вашего бизнеса и как его измерять, и только потом решаем, сколько вкладывать."}
+      - title: {he: "איך יודעים שהקמפיין עובד?", en: "How Do You Know the Campaign Is Working?", ru: "Как понять, что кампания работает?"}
+        paragraphs:
+        - {he: "צפיות והקלקות הן רק חלק מהתמונה. המספרים שחשוב לעקוב אחריהם הם:", en: "Views and clicks are only part of the picture. The numbers worth following are:", ru: "Просмотры и клики показывают только часть картины. Важно следить за такими числами:"}
+        points:
+        - {he: "כמה פניות התקבלו.", en: "How many enquiries were received.", ru: "Сколько обращений получено."}
+        - {he: "כמה מהפניות היו רלוונטיות, וכמה עלתה כל פנייה כזאת.", en: "How many of them were relevant, and how much each relevant enquiry cost.", ru: "Сколько из них были релевантными и сколько стоило каждое такое обращение."}
+        - {he: "כמה פניות הפכו ללקוחות משלמים.", en: "How many enquiries became paying clients.", ru: "Сколько обращений превратилось в платящих клиентов."}
       results:
         # Four unchanged originals (full = lossless WebP, -768/-1152 = thumbnails) live in assets/images/paid-advertising/;
         # test/paid-advertising.test.mjs verifies every file. Image 1143 (January leads) is intentionally excluded.
@@ -875,6 +903,11 @@ services:
       - he: ההרצאות והסדנאות מתקיימות בקבוצות קטנות או גדולות, במפגשים פרונטליים או אונליין, בהתאם לתוכנית שנקבעה.
         en: The lectures and workshops take place in small or large groups, in person or online, according to the agreed programme.
         ru: Лекции и мастер-классы проводятся в малых или больших группах, очно или онлайн, в соответствии с согласованной программой.
+      sections:
+      - title: {he: "איך נראית הרצאת שיווק דיגיטלי לארגון?", en: "What Does a Digital Marketing Lecture for an Organisation Look Like?", ru: "Как проходит лекция по цифровому маркетингу для организации?"}
+        paragraphs:
+        - {he: "מתחילים מהמטרה של הארגון ומרמת הידע של המשתתפים, ולפיהן בוחרים את הנושאים: אסטרטגיה שיווקית, יצירת תוכן, קידום אורגני או פרסום ממומן.", en: "We start with the organisation’s goal and the participants’ level of knowledge, and choose the topics accordingly: marketing strategy, content creation, organic promotion, or paid advertising.", ru: "Мы начинаем с цели организации и уровня знаний участников и в соответствии с ними выбираем темы: маркетинговая стратегия, создание контента, органическое продвижение или платная реклама."}
+        - {he: "בהרצאה עצמה משולבים הסברים, דוגמאות מהשטח וכלים שאפשר ליישם בעבודה. היא יכולה להתקיים באופן פרונטלי או אונליין, לקבוצה קטנה או גדולה.", en: "The lecture itself combines explanations, real-world examples, and tools that can be applied at work. It can take place in person or online, for a small or large group.", ru: "Сама лекция сочетает объяснения, примеры из практики и инструменты, которые можно применять в работе. Она может проходить очно или онлайн, для небольшой или большой группы."}
       closing_title:
         he: רוצים להזמין הרצאה או סדנה בשיווק דיגיטלי?
         en: Would You Like to Book a Digital Marketing Lecture or Workshop?
@@ -1000,6 +1033,11 @@ services:
       he: בואו נבנה יחד את הדרך שבה תוכלו לשווק את העסק שלכם בעצמכם.
       en: Let’s build together the way you can market your business yourself.
       ru: Давайте вместе выстроим путь, который позволит вам самостоятельно продвигать свой бизнес.
+    group_note:
+      text: {he: "מחפשים הדרכה לקבוצה או לארגון, ולא לעסק אחד? כאן אפשר לקרוא על הרצאות וסדנאות בשיווק דיגיטלי.", en: "Looking for training for a group or an organisation rather than a single business? Here you can read about digital marketing lectures and workshops.", ru: "Ищете обучение для группы или организации, а не для одного бизнеса? Здесь можно прочитать про лекции и мастер-классы по цифровому маркетингу."}
+      service_link:
+        slug: lectures-workshops
+        text: {he: "הרצאות וסדנאות בשיווק דיגיטלי", en: "digital marketing lectures and workshops", ru: "лекции и мастер-классы по цифровому маркетингу"}
     contact_cta: *personal_training_contact
 
   learn_more:
@@ -1294,3 +1332,28 @@ footer:
     he: כל הזכויות שמורות
     en: All rights reserved
     ru: Все права защищены
+
+# Google Analytics 4. While the ID is null no analytics code reaches any page.
+# Before setting it (format G-XXXXXXXXXX), update form.privacy_notice in content/workshop.yaml: it lists the data processors.
+analytics:
+  ga4_measurement_id: null
+
+# Structured data about Katya. same_as lists only official profile addresses that are already published in the site footer.
+person:
+  job_title:
+    he: "יועצת ואסטרטגית שיווקית"
+    en: "Marketing consultant and strategist"
+    ru: "Маркетинговый консультант и стратег"
+  same_as:
+  - https://www.instagram.com/kate_alon_marketing/
+
+# 404.html: GitHub Pages serves one file for every unknown address, so it carries all three languages.
+not_found:
+  title:
+    he: "העמוד לא נמצא"
+    en: "Page not found"
+    ru: "Страница не найдена"
+  text:
+    he: "ייתכן שהכתובת השתנתה או שהקישור שגוי. אפשר להמשיך מכאן:"
+    en: "The address may have changed or the link may be wrong. You can continue from here:"
+    ru: "Возможно, адрес изменился или ссылка неверна. Отсюда можно продолжить:"

@@ -53,6 +53,8 @@
 /* Marketing-strategy long-form page: a calm editorial reading rhythm with distinct decision points. */
 .service-rich-lead { max-width: 52rem; font-size: clamp(1.2rem, 2.5vw, 1.42rem); color: #ecdfE0; }
 .service-intro { max-width: 52rem; }
+.article-body .service-extra h2 { font-size: clamp(1.4rem, 3.5vw, 1.8rem); }
+.article-body .not-found h1 { color: #ecdfE0; font-size: clamp(2.1rem, 6vw, 3.25rem); font-weight: 800; line-height: 1.15; }
 .article-body .service-rich-panel { margin-top: 2.5rem; padding: clamp(1.25rem, 3vw, 2rem); }
 .article-body .service-rich-panel h2, .article-body .service-rich-contact h2 { font-size: clamp(1.5rem, 4vw, 2rem); }
 .service-rich-points { gap: 0.85rem; }

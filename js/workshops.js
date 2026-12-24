@@ -753,6 +753,7 @@
         form.reset();
         newIdempotencyKey();
         setFormStatus('success');
+        window.gtag?.('event', 'generate_lead', { method: 'registration_form' });
       } else {
         setFormStatus('failure');
       }

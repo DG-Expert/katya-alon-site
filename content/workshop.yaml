@@ -13,7 +13,7 @@ event:
 registration: {enabled: true, endpoint: "https://katya-workshop-registration.arielbenzikri.workers.dev/api/register", timeout_ms: 28000, turnstile_site_key: "0x4AAAAAAFi1EQCo_Swcfmj0", turnstile_action: workshop_register, consent_version: "2026-10-v1"}
 meta:
   title: {he: "הכשרה לעורכי דין לשיווק עצמאי | קטיה אלון", en: "Self-Marketing Training for Lawyers | Katya Alon", ru: "Обучение самостоятельному маркетингу для юристов | Катя Алон"}
-  description: {he: "הכשרה מעשית לעורכי דין לשיווק עצמאי ברשתות החברתיות.", en: "Practical social-media self-marketing training for lawyers.", ru: "Практическое обучение самостоятельному маркетингу в соцсетях для юристов."}
+  description: {he: "סדנה מעשית לעורכי דין: איך לשווק את המשרד לבד ברשתות החברתיות, לבנות תוכן מקצועי ולהגיע ללקוחות חדשים. הדרכה עם קטיה אלון.", en: "A practical workshop for lawyers: how to market your firm yourself on social media, create professional content, and reach new clients. Training with Katya Alon.", ru: "Практический мастер-класс для юристов: как самостоятельно продвигать фирму в соцсетях, создавать профессиональный контент и находить новых клиентов. Ведёт Катя Алон."}
 accessibility: {skip_to_content: {he: "דילוג לתוכן הראשי", en: "Skip to main content", ru: "Перейти к основному содержанию"}}
 nav:
   brand_alt: {he: "קטיה אלון, שיווק דיגיטלי", en: "Katya Alon, Digital Marketing", ru: "Катя Алон, цифровой маркетинг"}

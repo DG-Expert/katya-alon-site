@@ -2,6 +2,10 @@
 
 The workshops page is driven by one manual content file: `content/workshop.yaml`. Do not edit `workshops.html` to change a workshop, layout, section, CTA label, image, or form message.
 
+## Publish or hide the workshop page
+
+`workshop_page.enabled` in `content/content.yaml` decides whether the page is public. While it is `false`, `/workshops.html` is not published in any language, its menu and footer links and sitemap entries disappear, and the skeleton stays in the repository. For a new workshop, update `content/workshop.yaml` (or the Sheet) and review the date, then set the switch to `true`. After each change of the switch run `node scripts/build-pages.mjs --write-sitemap` and the tests.
+
 ## Choose a layout
 
 Set `layout` to exactly one of these values (the Sheet publisher may serialize it with quotes):

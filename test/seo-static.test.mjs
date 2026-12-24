@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import yaml from 'js-yaml';
-import { buildPages, enabledServices, LANGUAGES, renderHome, renderSitemap, renderWorkshops, routeFor, urlFor } from '../scripts/build-pages.mjs';
+import { buildPages, enabledServices, LANGUAGES, renderHome, renderSitemap, renderWorkshops, routeFor, urlFor, workshopPageEnabled } from '../scripts/build-pages.mjs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const projectRoot = new URL('../', import.meta.url);
 const readProjectFile = path => readFileSync(new URL(path, projectRoot), 'utf8');
+const withWorkshop = workshopPageEnabled(yaml.load(readProjectFile('content/content.yaml')));
+const workshopFiles = withWorkshop ? ['workshops.html'] : [];
+const pageCount = LANGUAGES.length * (withWorkshop ? 17 : 16);
 const serviceSlugs = enabledServices(yaml.load(readProjectFile('content/content.yaml'))).map(service => service.slug);
 
 test('robots.txt allows Googlebot and advertises the canonical sitemap', () => {
@@ -19,14 +22,14 @@ test('robots.txt allows Googlebot and advertises the canonical sitemap', () => {
   assert.doesNotMatch(robots, /^Disallow:/m);
 });
 
-test('sitemap contains exactly 51 reciprocal multilingual canonical endpoints', () => {
+test('sitemap contains exactly the reciprocal multilingual canonical endpoints', () => {
   const sitemap = readProjectFile('sitemap.xml');
   assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9" xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml">/);
 
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.equal(locations.length, 51);
-  assert.equal(new Set(locations).size, 51);
+  assert.equal(locations.length, pageCount);
+  assert.equal(new Set(locations).size, pageCount);
   for (const lang of LANGUAGES) {
     for (const slug of serviceSlugs) assert.ok(locations.includes(urlFor(lang, 'service', slug)), `${lang}/${slug} missing from sitemap`);
   }
@@ -79,25 +82,25 @@ test('Pages staging ships prerendered HTML, crawl-control files and nothing priv
     }
 
     const stage = join(runnerTemp, 'pages');
-    assert.deepEqual(readdirSync(stage).sort(), ['articles', 'assets', 'content', 'css', 'en', 'index.html', 'js', 'podcasts', 'robots.txt', 'ru', 'services', 'sitemap.xml', 'workshops.html']);
-    assert.deepEqual(readdirSync(join(stage, 'en')).sort(), ['articles', 'index.html', 'podcasts', 'services', 'workshops.html']);
-    assert.deepEqual(readdirSync(join(stage, 'ru')).sort(), ['articles', 'index.html', 'podcasts', 'services', 'workshops.html']);
+    assert.deepEqual(readdirSync(stage).sort(), ['404.html', 'articles', 'assets', 'content', 'css', 'en', 'index.html', 'js', 'podcasts', 'privacy', 'robots.txt', 'ru', 'services', 'sitemap.xml', ...workshopFiles]);
+    assert.deepEqual(readdirSync(join(stage, 'en')).sort(), ['articles', 'index.html', 'podcasts', 'privacy', 'services', ...workshopFiles]);
+    assert.deepEqual(readdirSync(join(stage, 'ru')).sort(), ['articles', 'index.html', 'podcasts', 'privacy', 'services', ...workshopFiles]);
     for (const directory of ['services', 'en/services', 'ru/services']) assert.deepEqual(readdirSync(join(stage, directory)).sort(), serviceSlugs.sort());
-    assert.deepEqual(readdirSync(join(stage, 'content')).sort(), ['articles.yaml', 'content.yaml', 'podcasts.yaml', 'workshop.yaml']);
+    assert.deepEqual(readdirSync(join(stage, 'content')).sort(), ['articles.yaml', 'content.yaml', 'podcasts.yaml', ...(withWorkshop ? ['workshop.yaml'] : [])]);
     assert.equal(unversioned(readFileSync(join(stage, 'index.html'), 'utf8')), renderHome(readProjectFile('index.html'), readProjectFile('content/content.yaml')));
-    assert.equal(unversioned(readFileSync(join(stage, 'workshops.html'), 'utf8')), renderWorkshops(readProjectFile('workshops.html'), readProjectFile('content/workshop.yaml')));
+    if (withWorkshop) assert.equal(unversioned(readFileSync(join(stage, 'workshops.html'), 'utf8')), renderWorkshops(readProjectFile('workshops.html'), readProjectFile('content/workshop.yaml')));
     for (const [lang, directory] of [['he', ''], ['en', 'en'], ['ru', 'ru']]) {
       const prefix = directory ? `${directory}/` : '';
       assert.equal(unversioned(readFileSync(join(stage, prefix, 'index.html'), 'utf8')), renderHome(readProjectFile('index.html'), readProjectFile('content/content.yaml'), lang));
-      assert.equal(unversioned(readFileSync(join(stage, prefix, 'workshops.html'), 'utf8')), renderWorkshops(readProjectFile('workshops.html'), readProjectFile('content/workshop.yaml'), lang));
+      if (withWorkshop) assert.equal(unversioned(readFileSync(join(stage, prefix, 'workshops.html'), 'utf8')), renderWorkshops(readProjectFile('workshops.html'), readProjectFile('content/workshop.yaml'), lang));
     }
-    for (const file of ['index.html', 'workshops.html', 'en/index.html', 'en/workshops.html', 'ru/index.html', 'ru/workshops.html']) {
+    for (const file of ['', 'en/', 'ru/'].flatMap(prefix => ['index.html', ...workshopFiles].map(name => `${prefix}${name}`))) {
       const html = readFileSync(join(stage, file), 'utf8');
       assert.match(html, /<link rel="canonical" href="https:\/\/katya-alon\.com\/(?:en\/|ru\/)?(?:workshops\.html)?">/);
       assert.equal((html.match(/rel="alternate"/g) || []).length, 4);
       assert.doesNotMatch(html, /HMAC|SECRET|CLOUDFLARE_|GAS_URL|script\.google|workers\.dev|turnstile_site_key/i);
       assert.doesNotMatch(html, /(?:href|src)="\.\//);
-      assert.match(html, /<meta property="og:image" content="https:\/\/katya-alon\.com\/assets\/images\/katya-1\.webp">/);
+      assert.match(html, /<meta property="og:image" content="https:\/\/katya-alon\.com\/assets\/images\/share-(?:he|en|ru)\.jpg">/);
       assert.match(html, /<script type="application\/ld\+json">/);
       assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
     }
@@ -109,16 +112,16 @@ test('Pages staging ships prerendered HTML, crawl-control files and nothing priv
   }
 });
 
-test('51-page generation is deterministic', () => {
+test('page generation is deterministic', () => {
   const first = mkdtempSync(join(tmpdir(), 'katya-pages-first-'));
   const second = mkdtempSync(join(tmpdir(), 'katya-pages-second-'));
   const slugs = ['organic-instagram-marketing', 'instagram-facebook-paid-advertising', 'instagram-followers-no-customers', 'social-media-marketing-yourself', 'marketing-consultant-small-business', 'instagram-marketing-myths-2026', 'instagram-marketing-funnel', 'instagram-posting-frequency-2026'];
   const paths = LANGUAGES.flatMap(lang => {
     const prefix = lang === 'he' ? '' : `${lang}/`;
-    return [`${prefix}index.html`, `${prefix}workshops.html`, `${prefix}articles/index.html`, `${prefix}podcasts/index.html`, ...slugs.map(slug => `${prefix}articles/${slug}/index.html`),
+    return [`${prefix}index.html`, ...workshopFiles.map(file => `${prefix}${file}`), `${prefix}articles/index.html`, `${prefix}podcasts/index.html`, ...slugs.map(slug => `${prefix}articles/${slug}/index.html`),
       ...serviceSlugs.map(slug => `${prefix}services/${slug}/index.html`)];
   });
-  assert.equal(paths.length, 51);
+  assert.equal(paths.length, pageCount);
   try {
     buildPages(first);
     buildPages(second);

@@ -19,11 +19,12 @@ ui:
 articles:
   - slug: organic-instagram-marketing
     order: 1
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-24"
     service_anchor: service-social-media-content
-    title: {he: "איך לקדם עסק באינסטגרם בצורה אורגנית ולהביא לקוחות ?", en: "How to Promote a Business Organically on Instagram and Bring in Clients?", ru: "Как органически продвигать бизнес в Instagram и привлекать клиентов?"}
-    seo_title: {he: "קידום אורגני באינסטגרם לעסקים: איך להביא לקוחות ב-2026?", en: "Organic Instagram Marketing for Businesses: How to Bring in Clients in 2026", ru: "Органическое продвижение бизнеса в Instagram: как привлекать клиентов в 2026 году"}
-    meta_description: {he: "איך לקדם עסק באינסטגרם בלי פרסום ממומן? גלו איך להגיע לקהל רלוונטי ולשלב רילסים, פוסטים וסטוריז כדי להביא פניות.", en: "How can you promote a business on Instagram without paid advertising? Discover how to reach a relevant audience and combine reels, posts, and stories to bring in enquiries.", ru: "Как продвигать бизнес в Instagram без платной рекламы? Узнайте, как охватить релевантную аудиторию и сочетать reels, посты и stories, чтобы получать обращения."}
+    title: {he: "קידום עסקים באינסטגרם: איך להביא לקוחות בלי פרסום ממומן", en: "How to Promote a Business Organically on Instagram and Bring in Clients?", ru: "Как органически продвигать бизнес в Instagram и привлекать клиентов?"}
+    seo_title: {he: "קידום עסקים באינסטגרם: איך להביא לקוחות באופן אורגני", en: "Organic Instagram Marketing for Businesses: How to Bring in Clients in 2026", ru: "Органическое продвижение бизнеса в Instagram: как привлекать клиентов в 2026 году"}
+    meta_description: {he: "איך עושים קידום עסקים באינסטגרם בלי תקציב פרסום? מדריך מעשי: איזה תוכן להעלות, איך לסדר את הפרופיל ואיך להפוך צפיות לפניות מלקוחות.", en: "How can you promote a business on Instagram without paid advertising? Discover how to reach a relevant audience and combine reels, posts, and stories to bring in enquiries.", ru: "Как продвигать бизнес в Instagram без платной рекламы? Узнайте, как охватить релевантную аудиторию и сочетать reels, посты и stories, чтобы получать обращения."}
     blocks:
       - p: {he: "יש לכם אינסטגרם עסקי, אתם מעלים רילסים, פוסטים וסטוריז, אבל הלקוחות לא מגיעים?", en: "You have a business Instagram account and publish reels, posts, and stories, but clients are not coming?", ru: "У вас есть бизнес-аккаунт в Instagram, вы публикуете reels, посты и stories, но клиенты не приходят?"}
       - p: {he: "הרבה בעלי עסקים משקיעים זמן ביצירת תוכן, אבל לא תמיד מבינים איך להפוך את האינסטגרם לכלי שיווקי שמביא לקוחות.", en: "Many business owners invest time in creating content but do not always understand how to turn Instagram into a marketing tool that brings in clients.", ru: "Многие владельцы бизнеса тратят время на создание контента, но не всегда понимают, как превратить Instagram в маркетинговый инструмент, который приводит клиентов."}
@@ -45,6 +46,32 @@ articles:
       - p: {he: "כשאדם מגיע לפרופיל העסקי שלכם, הוא צריך להבין במה אתם עוסקים, מה אתם מציעים ולמה כדאי לו לבחור דווקא בכם.", en: "When someone reaches your business profile, they need to understand what you do, what you offer, and why they should choose you.", ru: "Когда человек попадает в ваш бизнес-профиль, он должен понять, чем вы занимаетесь, что предлагаете и почему ему стоит выбрать именно вас."}
       - p: {he: "לכן חשוב להשקיע גם בנראות של העמוד, ב-BIO ברור, בפוסטים נעוצים ובהיילייטס שמציגים את העסק.", en: "That is why it is important to invest in the page's appearance, a clear bio, pinned posts, and highlights that present the business.", ru: "Поэтому важно уделить внимание оформлению страницы, понятному BIO, закреплённым постам и highlights, которые представляют бизнес."}
       - p: {he: "והכי חשוב, ליצור תוכן שמחבר בין החשיפה ברשתות החברתיות לבין המטרות העסקיות שלכם.", en: "Most importantly, create content that connects social media exposure with your business goals.", ru: "И самое главное, создавать контент, который связывает охват в социальных сетях с вашими бизнес-целями."}
+      - h2: {he: "רשימת בדיקה לפרופיל עסקי באינסטגרם", en: "A Checklist for Your Instagram Business Profile", ru: "Чек-лист для бизнес-профиля в Instagram"}
+      - p: {he: "לפני שמעלים עוד תוכן, כדאי לעבור על הפרופיל בעיניים של מישהו שמגיע אליו בפעם הראשונה:", en: "Before publishing more content, look at your profile through the eyes of someone visiting it for the first time:", ru: "Прежде чем публиковать новый контент, посмотрите на профиль глазами человека, который зашёл на него впервые:"}
+      - ul:
+          - {he: "שם הפרופיל כולל את תחום העיסוק, ולא רק את שם העסק.", en: "The profile name includes your field, not only the business name.", ru: "В имени профиля указана сфера деятельности, а не только название бизнеса."}
+          - {he: "ה-BIO מסביר במשפט אחד מה אתם מציעים ולמי.", en: "The bio explains in one sentence what you offer and to whom.", ru: "BIO в одном предложении объясняет, что и кому вы предлагаете."}
+          - {he: "יש דרך אחת ברורה ליצירת קשר: קישור, וואטסאפ או הודעה.", en: "There is one clear way to get in touch: a link, WhatsApp, or a message.", ru: "Есть один понятный способ связаться: ссылка, WhatsApp или сообщение."}
+          - {he: "הפוסטים הנעוצים מציגים את השירות המרכזי ועונים על השאלה הנפוצה ביותר.", en: "The pinned posts present your main service and answer the most common question.", ru: "Закреплённые посты представляют основную услугу и отвечают на самый частый вопрос."}
+          - {he: "ההיילייטס מסודרים לפי נושאים, למשל שירותים, המלצות ושאלות נפוצות.", en: "The highlights are organised by topic, such as services, testimonials, and frequently asked questions.", ru: "Highlights распределены по темам, например: услуги, отзывы и частые вопросы."}
+      - h2: {he: "קידום העסק באינסטגרם: תוכנית תוכן לשבוע הראשון", en: "Promoting Your Business on Instagram: A Content Plan for the First Week", ru: "Продвижение бизнеса в Instagram: контент-план на первую неделю"}
+      - p: {he: "לא צריך לפרסם כל יום. שלושה פרסומים וכמה סטוריז, כשלכל אחד מהם יש מטרה ברורה, מספיקים כדי להתחיל:", en: "You do not need to publish every day. Three posts and a few stories, each with a clear purpose, are enough to get started:", ru: "Не нужно публиковать каждый день. Для начала достаточно трёх публикаций и нескольких stories, у каждой из которых есть ясная цель:"}
+      - ul:
+          - {he: "יום ראשון: רילס קצר שעונה על שאלה שלקוחות שואלים אתכם שוב ושוב.", en: "Day 1: a short reel that answers a question clients ask you again and again.", ru: "День 1: короткий reel с ответом на вопрос, который клиенты задают вам снова и снова."}
+          - {he: "יום שלישי: פוסט שמסביר איך השירות שלכם עובד, שלב אחרי שלב.", en: "Day 3: a post that explains how your service works, step by step.", ru: "День 3: пост, который шаг за шагом объясняет, как работает ваша услуга."}
+          - {he: "יום חמישי: פוסט שבונה אמון, למשל המלצה של לקוח שאישר לפרסם אותה.", en: "Day 5: a post that builds trust, such as a testimonial from a client who agreed to its publication.", ru: "День 5: пост, который формирует доверие, например отзыв клиента, согласившегося на публикацию."}
+          - {he: "לאורך השבוע: סטוריז מהעבודה היומיומית, עם הזמנה לשאול שאלה או לשלוח הודעה.", en: "Throughout the week: stories from your daily work, with an invitation to ask a question or send a message.", ru: "В течение недели: stories из повседневной работы с приглашением задать вопрос или написать сообщение."}
+      - p: {he: "בסוף השבוע בדקו איזה פרסום הביא שאלות והודעות, והתחילו ממנו את התכנון של השבוע הבא.", en: "At the end of the week, check which post brought questions and messages, and start planning the next week from there.", ru: "В конце недели проверьте, какая публикация принесла вопросы и сообщения, и начните с неё планирование следующей недели."}
+      - h2: {he: "טעויות נפוצות בקידום עסקים באינסטגרם", en: "Common Mistakes in Promoting a Business on Instagram", ru: "Частые ошибки при продвижении бизнеса в Instagram"}
+      - ul:
+          - {he: "מפרסמים רק מבצעים ומכירות, בלי תוכן שנותן ערך או בונה אמון.", en: "Publishing only offers and sales posts, without content that provides value or builds trust.", ru: "Публиковать только акции и продажи, без полезного контента и контента, который формирует доверие."}
+          - {he: "מודדים הצלחה לפי לייקים ועוקבים, ולא לפי פניות.", en: "Measuring success by likes and followers instead of enquiries.", ru: "Измерять успех лайками и подписчиками, а не обращениями."}
+          - {he: "לא אומרים לאנשים מה לעשות אחרי שצפו בתוכן: לשלוח הודעה, להשאיר פרטים או לקבוע שיחה.", en: "Not telling people what to do after viewing the content: send a message, leave their details, or schedule a call.", ru: "Не говорить людям, что делать после просмотра: написать сообщение, оставить контакты или назначить звонок."}
+          - {he: "מפרסמים הרבה במשך שבועיים ואז נעלמים, במקום לבחור קצב שאפשר להתמיד בו.", en: "Publishing a lot for two weeks and then disappearing, instead of choosing a pace you can keep.", ru: "Много публиковать две недели, а потом исчезать, вместо того чтобы выбрать посильный темп."}
+      - h2: {he: "איך מודדים פניות מאינסטגרם?", en: "How Do You Measure Enquiries from Instagram?", ru: "Как измерять обращения из Instagram?"}
+      - p: {he: "הדרך הפשוטה ביותר היא לשאול כל פונה חדש: \"איך הגעתם אלינו?\", ולרשום את התשובה.", en: "The simplest way is to ask every new enquirer, \"How did you find us?\", and write down the answer.", ru: "Самый простой способ: спрашивать каждого нового клиента «Как вы о нас узнали?» и записывать ответ."}
+      - p: {he: "פעם בחודש כדאי לסכם שלושה מספרים: כמה פניות הגיעו מאינסטגרם, כמה מהן התאימו לשירות שלכם וכמה הפכו ללקוחות. ליד כל פנייה רשמו גם איזה תוכן הוביל אליה, אם אתם יודעים.", en: "Once a month, summarise three numbers: how many enquiries came from Instagram, how many were a fit for your service, and how many became clients. Next to each enquiry, also note which content led to it, if you know.", ru: "Раз в месяц подводите итог по трём числам: сколько обращений пришло из Instagram, сколько из них подходили вашей услуге и сколько стали клиентами. Рядом с каждым обращением отмечайте, какой контент к нему привёл, если вы это знаете."}
+      - p: {he: "כך תדעו איזה תוכן מביא לקוחות ואיזה תוכן מביא רק צפיות.", en: "That way you will know which content brings in clients and which brings only views.", ru: "Так вы поймёте, какой контент приводит клиентов, а какой приносит только просмотры."}
       - h2: {he: "אפשר ללמוד לקדם את העסק באינסטגרם לבד?", en: "Can You Learn to Promote Your Business on Instagram Yourself?", ru: "Можно ли самостоятельно научиться продвигать бизнес в Instagram?"}
       - p: {he: "בהחלט. אבל בשביל זה לא מספיק לדעת לערוך סרטונים או להעלות פוסטים. צריך להבין איך בונים אסטרטגיה שיווקית ואיך משתמשים בתוכן כדי לפתח את העסק.", en: "Absolutely. But knowing how to edit videos or publish posts is not enough. You need to understand how to build a marketing strategy and use content to develop the business.", ru: "Конечно. Но для этого недостаточно уметь монтировать видео или публиковать посты. Нужно понимать, как строить маркетинговую стратегию и использовать контент для развития бизнеса."}
       - p: {he: "אני קטיה אלון, אסטרטגית שיווקית עם 20 שנות ניסיון בשיווק. אני מלווה בעלי עסקים, מנהלת סושיאל ומלמדת איך לקדם עסקים ברשתות החברתיות באופן עצמאי.", en: "I am Katya Alon, a marketing strategist with 20 years of experience in marketing. I guide business owners, manage social media, and teach people how to promote businesses independently on social media.", ru: "Я Катя Алон, маркетинговый стратег с 20-летним опытом. Я сопровождаю владельцев бизнеса, веду социальные сети и обучаю самостоятельному продвижению бизнеса в соцсетях."}
@@ -57,7 +84,8 @@ articles:
 
   - slug: instagram-facebook-paid-advertising
     order: 2
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-24"
     service_anchor: service-paid-advertising
     title: {he: "פרסום ממומן באינסטגרם ובפייסבוק: מתי כדאי להתחיל ואיך לא לבזבז כסף?", en: "Paid Advertising on Instagram and Facebook: When to Start and How Not to Waste Money", ru: "Платная реклама в Instagram и Facebook: когда начинать и как не тратить деньги впустую"}
     seo_title: {he: "פרסום ממומן באינסטגרם ובפייסבוק: מתי כדאי להתחיל?", en: "Paid Advertising on Instagram and Facebook: When Should You Start?", ru: "Платная реклама в Instagram и Facebook: когда стоит начинать?"}
@@ -65,7 +93,10 @@ articles:
     blocks:
       - p: {he: "יש לכם עסק ואתם רוצים להביא יותר לקוחות? בטח כבר אמרו לכם שאתם חייבים להתחיל פרסום ממומן באינסטגרם ובפייסבוק.", en: "Do you have a business and want to bring in more clients? You have probably already been told that you must start paid advertising on Instagram and Facebook.", ru: "У вас есть бизнес и вы хотите привлечь больше клиентов? Наверняка вам уже говорили, что необходимо запустить платную рекламу в Instagram и Facebook."}
       - p: {he: "אבל האם זה באמת הצעד הנכון עבורכם?", en: "But is that really the right step for you?", ru: "Но действительно ли это правильный шаг для вас?"}
-      - p: {he: "אני מאמינה שלא כל עסק צריך לרוץ ולהשקיע כסף בפרסום ממומן, ובטח שלא לפני שיש לו בסיס שיווקי נכון.", en: "I believe not every business should rush to invest money in paid advertising, certainly not before it has the right marketing foundation.", ru: "Я считаю, что не каждому бизнесу нужно сразу вкладывать деньги в платную рекламу, особенно до того, как создана правильная маркетинговая основа."}
+      - p: {he: "אני מאמינה שלא כל עסק צריך לרוץ ולהשקיע כסף בפרסום ממומן, ובטח שלא לפני שיש לו בסיס שיווקי נכון. אם הבסיס כבר קיים, אפשר לקרוא על ניהול פרסום ממומן בפייסבוק ובאינסטגרם.", en: "I believe not every business should rush to invest money in paid advertising, certainly not before it has the right marketing foundation. If the foundation is already in place, read about paid advertising management on Facebook and Instagram.", ru: "Я считаю, что не каждому бизнесу нужно сразу вкладывать деньги в платную рекламу, особенно до того, как создана правильная маркетинговая основа. Если такая основа уже есть, прочитайте про ведение платной рекламы в Facebook и Instagram."}
+        service_link:
+          slug: paid-advertising
+          text: {he: "ניהול פרסום ממומן בפייסבוק ובאינסטגרם", en: "paid advertising management on Facebook and Instagram", ru: "ведение платной рекламы в Facebook и Instagram"}
       - h2: {he: "קודם קידום אורגני, אחר כך פרסום ממומן", en: "Organic Promotion First, Paid Advertising Second", ru: "Сначала органическое продвижение, затем платная реклама"}
       - p: {he: "לפני שמתחילים קמפיין ממומן במטא (Meta), אני ממליצה להשקיע בנוכחות האורגנית של העסק.", en: "Before starting a paid campaign in Meta, I recommend investing in the business's organic presence.", ru: "Перед запуском платной кампании в Meta я рекомендую вложиться в органическое присутствие бизнеса."}
       - p: {he: "עמודים באינסטגרם  ובפייסבוק עסקי צריך להיות ברור, מקצועי ומלא בתוכן שמציג את השירותים, בונה אמון ועוזר ללקוחות להבין למה כדאי להם לבחור דווקא בכם.", en: "Business pages on Instagram and Facebook should be clear, professional, and filled with content that presents the services, builds trust, and helps clients understand why they should choose you.", ru: "Бизнес-страницы в Instagram и Facebook должны быть понятными, профессиональными и наполненными контентом, который представляет услуги, формирует доверие и помогает клиентам понять, почему стоит выбрать именно вас."}
@@ -96,7 +127,8 @@ articles:
 
   - slug: instagram-followers-no-customers
     order: 3
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-11"
     service_anchor: service-marketing-strategy
     title: {he: "יש לכם עוקבים באינסטגרם אבל אין לקוחות? בואו נבין למה", en: "Do You Have Instagram Followers but No Clients? Let’s Understand Why", ru: "Есть подписчики в Instagram, но нет клиентов? Разберёмся почему"}
     seo_title: {he: "יש עוקבים באינסטגרם אבל אין לקוחות? הסיבות והפתרונות", en: "Instagram Followers but No Clients? Reasons and Solutions", ru: "Есть подписчики в Instagram, но нет клиентов? Причины и решения"}
@@ -126,7 +158,8 @@ articles:
 
   - slug: social-media-marketing-yourself
     order: 4
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-11"
     service_anchor: service-social-media-content
     title: {he: "איך לשווק את העסק לבד ברשתות החברתיות?", en: "How to Market Your Business on Social Media Yourself", ru: "Как самостоятельно продвигать бизнес в социальных сетях"}
     seo_title: {he: "איך לשווק את העסק לבד ברשתות החברתיות?", en: "How to Market Your Business on Social Media Yourself", ru: "Как самостоятельно продвигать бизнес в социальных сетях"}
@@ -156,7 +189,8 @@ articles:
 
   - slug: marketing-consultant-small-business
     order: 5
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-24"
     service_anchor: service-marketing-strategy
     title: {he: "איך לבחור יועץ שיווקי לעסק קטן?", en: "How to Choose a Marketing Consultant for a Small Business", ru: "Как выбрать маркетингового консультанта для малого бизнеса"}
     seo_title: {he: "איך לבחור יועץ שיווקי לעסק קטן? מה חשוב לבדוק", en: "How to Choose a Marketing Consultant for a Small Business: What to Check", ru: "Как выбрать маркетингового консультанта для малого бизнеса: что важно проверить"}
@@ -178,6 +212,16 @@ articles:
       - p: {he: "לפעמים העסק צריך איש מקצוע שינהל עבורו את השיווק הדיגיטלי.", en: "Sometimes a business needs a professional to manage its digital marketing.", ru: "Иногда бизнесу нужен специалист, который будет вести цифровой маркетинг."}
       - p: {he: "אבל לפעמים בעל העסק דווקא רוצה ללמוד לעשות את זה בעצמו, להבין איך ליצור תוכן ואיך להשתמש באינסטגרם ובפייסבוק כדי להביא לקוחות.", en: "But sometimes the business owner wants to learn to do it independently, understand how to create content, and use Instagram and Facebook to bring in clients.", ru: "Но иногда владелец бизнеса хочет научиться делать это самостоятельно, понять, как создавать контент и использовать Instagram и Facebook для привлечения клиентов."}
       - p: {he: "לכן, לפני שבוחרים שירות שיווקי, כדאי להבין מה אתם רוצים להשיג וכמה אתם מעוניינים להיות מעורבים בתהליך.", en: "Before choosing a marketing service, understand what you want to achieve and how involved you want to be in the process.", ru: "Поэтому перед выбором маркетинговой услуги важно понять, чего вы хотите достичь и насколько хотите участвовать в процессе."}
+      - h2: {he: "יועץ שיווקי, מנהל סושיאל או איש שיווק: את מי עסק קטן צריך?", en: "Marketing Consultant, Social Media Manager, or Marketer: Whom Does a Small Business Need?", ru: "Маркетинговый консультант, SMM-менеджер или маркетолог: кто нужен малому бизнесу?"}
+      - p: {he: "כשמחפשים אנשי שיווק לעסקים קטנים, קל להתבלבל בין התפקידים. ההבדל ביניהם הוא בשאלה מה חסר לכם היום:", en: "When looking for marketing people for a small business, it is easy to confuse the roles. The difference lies in what you are missing today:", ru: "Когда ищешь специалистов по маркетингу для малого бизнеса, легко запутаться в ролях. Разница в том, чего вам не хватает сегодня:"}
+      - ul:
+          - {he: "יועץ שיווקי מתאים כשחסר כיוון: מה לקדם, למי לפנות ובמה להשקיע קודם.", en: "A marketing consultant is a fit when you lack direction: what to promote, whom to address, and what to invest in first.", ru: "Маркетинговый консультант подходит, когда не хватает направления: что продвигать, к кому обращаться и во что вкладываться в первую очередь."}
+          - {he: "מנהל סושיאל מתאים כשהכיוון ברור, אבל אין לכם זמן ליצור תוכן ולנהל את האינסטגרם והפייסבוק באופן שוטף.", en: "A social media manager is a fit when the direction is clear but you have no time to create content and manage Instagram and Facebook regularly.", ru: "SMM-менеджер подходит, когда направление понятно, но нет времени регулярно создавать контент и вести Instagram и Facebook."}
+          - {he: "איש שיווק שכיר מתאים כשיש בעסק עבודת שיווק קבועה בהיקף שמצדיק משרה.", en: "An in-house marketer is a fit when the business has enough ongoing marketing work to justify a position.", ru: "Штатный маркетолог подходит, когда в бизнесе достаточно постоянной маркетинговой работы, чтобы оправдать ставку."}
+      - p: {he: "אם אתם עדיין לא יודעים מה חסר, כדאי להתחיל מאסטרטגיה. אחרי שיש תוכנית, קל יותר להחליט מי יבצע אותה. כאן אפשר לקרוא על ייעוץ ואסטרטגיה שיווקית לעסקים.", en: "If you do not yet know what is missing, start with strategy. Once there is a plan, it is easier to decide who will carry it out. Here you can read about marketing consulting and strategy for businesses.", ru: "Если вы пока не знаете, чего не хватает, начните со стратегии. Когда есть план, проще решить, кто будет его выполнять. Здесь можно прочитать про маркетинговый консалтинг и стратегию для бизнеса."}
+        service_link:
+          slug: marketing-strategy
+          text: {he: "ייעוץ ואסטרטגיה שיווקית לעסקים", en: "marketing consulting and strategy for businesses", ru: "маркетинговый консалтинг и стратегию для бизнеса"}
       - h2: {he: "מחפשים ייעוץ שיווקי לעסק שלכם?", en: "Looking for Marketing Consulting for Your Business?", ru: "Ищете маркетинговый консалтинг для своего бизнеса?"}
       - p: {he: "אני קטיה אלון, אסטרטגית שיווקית עם 20 שנות ניסיון בשיווק ו-10 שנות ניסיון בתחום הרשתות החברתיות.", en: "I am Katya Alon, a marketing strategist with 20 years of marketing experience and 10 years of experience in social media.", ru: "Я Катя Алон, маркетинговый стратег с 20-летним опытом в маркетинге и 10-летним опытом в социальных сетях."}
       - p: {he: "אני מציעה ייעוץ ואסטרטגיה שיווקית, ניהול סושיאל, הדרכות מקצועיות וליווי אישי לבעלי עסקים שרוצים ללמוד לקדם את העסק בעצמם.", en: "I offer marketing consulting and strategy, social media management, professional training, and personal guidance for business owners who want to learn to promote their business independently.", ru: "Я предлагаю маркетинговый консалтинг и стратегию, ведение соцсетей, профессиональное обучение и индивидуальное сопровождение владельцев бизнеса, которые хотят самостоятельно продвигать своё дело."}
@@ -186,7 +230,7 @@ articles:
 
   - slug: instagram-marketing-myths-2026
     order: 6
-    published: null
+    published: "2026-11-09"
     service_anchor: service-social-media-content
     title: {he: "5 מיתוסים על קידום באינסטגרם ב-2026 שכדאי להפסיק להאמין להם", en: "5 Instagram Marketing Myths in 2026 You Should Stop Believing", ru: "5 мифов о продвижении в Instagram в 2026 году, в которые пора перестать верить"}
     seo_title: {he: "5 מיתוסים על קידום באינסטגרם ב-2026 | קטיה אלון", en: "5 Instagram Marketing Myths in 2026 | Katya Alon", ru: "5 мифов о продвижении в Instagram в 2026 году | Катя Алон"}
@@ -225,7 +269,7 @@ articles:
 
   - slug: instagram-marketing-funnel
     order: 7
-    published: null
+    published: "2026-11-09"
     service_anchor: service-marketing-strategy
     title: {he: "משפך שיווקי באינסטגרם: איך הופכים צפיות ללקוחות משלמים?", en: "Marketing Funnel on Instagram: How Do You Turn Views into Paying Clients?", ru: "Маркетинговая воронка в Instagram: как превратить просмотры в платящих клиентов?"}
     seo_title: {he: "משפך שיווקי באינסטגרם: איך להפוך עוקבים ללקוחות?", en: "Marketing Funnel on Instagram: How to Turn Followers into Clients?", ru: "Маркетинговая воронка в Instagram: как превратить подписчиков в клиентов?"}
@@ -263,7 +307,7 @@ articles:
 
   - slug: instagram-posting-frequency-2026
     order: 8
-    published: null
+    published: "2026-11-09"
     service_anchor: service-social-media-content
     title: {he: "כמה פעמים בשבוע צריך לפרסם באינסטגרם כדי להביא לקוחות ב-2026?", en: "How Many Times a Week Should You Post on Instagram to Bring in Clients in 2026?", ru: "Сколько раз в неделю нужно публиковать в Instagram, чтобы привлекать клиентов в 2026 году?"}
     seo_title: {he: "כמה פעמים בשבוע צריך לפרסם באינסטגרם ב-2026?", en: "How Many Times a Week Should You Post on Instagram in 2026?", ru: "Сколько раз в неделю нужно публиковать в Instagram в 2026 году?"}

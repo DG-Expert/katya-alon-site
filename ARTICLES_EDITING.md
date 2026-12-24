@@ -6,11 +6,11 @@ Each article requires:
 
 - a unique lowercase ASCII `slug`;
 - a stable editorial `order`;
-- `published: null` until the owner supplies a real publication date;
+- `published: null` until the owner supplies a real publication date (`YYYY-MM-DD`); set the optional `updated` date when the article text really changes. Dates feed the Article structured data and `lastmod` in the sitemap;
 - complete `he`, `en`, and `ru` values for the title, SEO title, description, every heading, and every paragraph;
 - a valid `service_anchor` matching a rendered service on the home page.
 
-Use `h2` blocks for section headings, `p` blocks for paragraphs, `strong` blocks for a fully bold paragraph, and `ul` blocks (a list of `{he, en, ru}` items) for bullet lists. Text is always HTML-escaped; never write Markdown or HTML in the YAML. Keep the source paragraph order. A paragraph may use `link_slug` to link its full supplied text to another article.
+Use `h2` blocks for section headings, `p` blocks for paragraphs, `strong` blocks for a fully bold paragraph, and `ul` blocks (a list of `{he, en, ru}` items) for bullet lists. Text is always HTML-escaped; never write Markdown or HTML in the YAML. Keep the source paragraph order. A paragraph may use `link_slug` to link its full supplied text to another article, or `service_link` (`slug` plus a localized `text`) to link one exact phrase of the paragraph to a service page.
 
 After editing, regenerate the checked-in sitemap and run the build and tests:
 

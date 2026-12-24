@@ -1333,10 +1333,10 @@ footer:
     en: All rights reserved
     ru: Все права защищены
 
-# Google Analytics 4. While the ID is null no analytics code reaches any page.
+# Google Analytics 4. Setting the ID to null removes all analytics code from the site.
 # With an ID (format G-XXXXXXXXXX) it runs on every page, and the /privacy/ pages add the privacy.analytics_* text below.
 analytics:
-  ga4_measurement_id: null
+  ga4_measurement_id: G-5XZEXLMEBJ
 
 # Structured data about Katya. same_as lists only official profile addresses that are already published in the site footer.
 person:

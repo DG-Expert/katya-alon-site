@@ -1309,9 +1309,9 @@ footer:
     en: Business Marketing Articles and Tips
     ru: Статьи и советы по маркетингу бизнеса
   privacy_notice:
-    he: מידע על פרטיות ההרשמה לסדנה
-    en: Workshop registration privacy information
-    ru: Информация о конфиденциальности регистрации на мастер-класс
+    he: הודעת פרטיות
+    en: Privacy notice
+    ru: Уведомление о конфиденциальности
   whatsapp:
     he: WhatsApp
     en: WhatsApp
@@ -1334,7 +1334,7 @@ footer:
     ru: Все права защищены
 
 # Google Analytics 4. While the ID is null no analytics code reaches any page.
-# Before setting it (format G-XXXXXXXXXX), update form.privacy_notice in content/workshop.yaml: it lists the data processors.
+# With an ID (format G-XXXXXXXXXX) it runs on every page, and the /privacy/ pages add the privacy.analytics_* text below.
 analytics:
   ga4_measurement_id: null
 
@@ -1357,3 +1357,34 @@ not_found:
     he: "ייתכן שהכתובת השתנתה או שהקישור שגוי. אפשר להמשיך מכאן:"
     en: "The address may have changed or the link may be wrong. You can continue from here:"
     ru: "Возможно, адрес изменился или ссылка неверна. Отсюда можно продолжить:"
+
+# The public workshop page (/workshops.html). false = not published: no page, no menu or footer link, not in the sitemap.
+# The skeleton (workshops.html, content/workshop.yaml, js, css) stays in the repository and is still validated by every build.
+# For a new workshop: update content/workshop.yaml (or the Sheet), then set this to true. See WORKSHOPS_EDITING.md.
+workshop_page:
+  enabled: false
+
+# /privacy/ (all languages, not indexed). The registration text itself comes from form.privacy_notice in content/workshop.yaml.
+privacy:
+  description:
+    he: "איך נשמרים ומעובדים הפרטים שנמסרים באתר של קטיה אלון."
+    en: "How details submitted on Katya Alon's website are stored and processed."
+    ru: "Как хранятся и обрабатываются данные, переданные на сайте Кати Алон."
+  registration_title:
+    he: "הרשמה לסדנאות"
+    en: "Workshop registration"
+    ru: "Регистрация на мастер-классы"
+  analytics_title:
+    he: "מדידת השימוש באתר"
+    en: "Website usage measurement"
+    ru: "Измерение использования сайта"
+  analytics_paragraphs:
+  - he: "האתר משתמש ב-Google Analytics כדי להבין כמה אנשים מבקרים בו, באילו עמודים הם צופים, מאיפה הגיעו, וכמה מהם לוחצים על קישור ה-WhatsApp או שולחים את טופס ההרשמה."
+    en: "The website uses Google Analytics to understand how many people visit, which pages they view, where they came from, and how many click the WhatsApp link or submit the registration form."
+    ru: "Сайт использует Google Analytics, чтобы понимать, сколько людей его посещает, какие страницы они просматривают, откуда приходят и сколько из них нажимают на ссылку WhatsApp или отправляют форму регистрации."
+  - he: "לשם כך Google שומרת קובצי Cookie בדפדפן ומעבדת נתונים כמו סוג המכשיר, אזור משוער והעמודים שנצפו. השם, הטלפון, הדוא״ל ושאר הפרטים שממלאים בטופס אינם נשלחים ל-Google Analytics."
+    en: "For this purpose, Google stores cookies in the browser and processes data such as device type, approximate location, and pages viewed. The name, phone number, email address, and other details entered in the form are not sent to Google Analytics."
+    ru: "Для этого Google сохраняет файлы cookie в браузере и обрабатывает такие данные, как тип устройства, приблизительное местоположение и просмотренные страницы. Имя, телефон, электронная почта и другие данные из формы не передаются в Google Analytics."
+  - he: "אפשר לחסום או למחוק קובצי Cookie בהגדרות הדפדפן. האתר ימשיך לפעול כרגיל."
+    en: "You can block or delete cookies in your browser settings. The website will continue to work as usual."
+    ru: "Файлы cookie можно заблокировать или удалить в настройках браузера. Сайт продолжит работать как обычно."

@@ -2,7 +2,7 @@
 // Source HTML and content/*.yaml stay the only truth; the output is never committed. JS still hydrates/replaces the same nodes.
 // Usage: node scripts/build-pages.mjs <stage-dir>
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -24,12 +24,13 @@ const shareImage = lang => ({ url: new URL(`assets/images/share-${lang}.jpg`, SI
 
 export const routeFor = (lang, page, slug = '') => {
   if (!LANGUAGES.includes(lang)) throw new Error(`build-pages: unsupported language ${lang}`);
-  if (!['home', 'workshops', 'articles', 'article', 'podcasts', 'service'].includes(page)) throw new Error(`build-pages: unsupported page ${page}`);
+  if (!['home', 'workshops', 'articles', 'article', 'podcasts', 'service', 'privacy'].includes(page)) throw new Error(`build-pages: unsupported page ${page}`);
   const prefix = lang === 'he' ? '/' : `/${lang}/`;
   if (page === 'home') return prefix;
   if (page === 'workshops') return `${prefix}workshops.html`;
   if (page === 'articles') return `${prefix}articles/`;
   if (page === 'podcasts') return `${prefix}podcasts/`;
+  if (page === 'privacy') return `${prefix}privacy/`;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`build-pages: unsafe ${page} slug ${slug}`);
   return `${prefix}${page === 'service' ? 'services' : 'articles'}/${slug}/`;
 };
@@ -41,6 +42,13 @@ export const urlFor = (lang, page, slug = '') => new URL(routeFor(lang, page, sl
 export const enabledServices = site => [...site.services.items, ...(site.services.standalone_pages || [])]
   .filter(item => item.enabled !== false)
   .sort((a, b) => a.display_order - b.display_order);
+
+// The workshop page is a reusable skeleton: published only while a workshop is open for registration.
+export const workshopPageEnabled = site => {
+  const enabled = site.workshop_page?.enabled;
+  if (typeof enabled !== 'boolean') throw new Error('build-pages: workshop_page.enabled must be true or false');
+  return enabled;
+};
 
 const serviceCardTitle = service => service.card_title || service.title;
 
@@ -198,6 +206,7 @@ export function renderHome(html, contentYaml, lang = 'he', mainJs = read('js/mai
   for (const id of containers) out = fillById(out, id, required(node(`#${id}`).innerHTML, `#${id}`));
   out = replaceOnce(out, /<div id="process-list" /, `<div id="process-list" dir="${node('#process-list').attributes.dir}" `, '#process-list');
   out = fillSiteNav(out, rawContent, lang, 'home');
+  if (!workshopPageEnabled(rawContent)) out = replaceOnce(out, /<li><a [^>]*data-workshops-link[^>]*>[^<]*<\/a><\/li>/, '', 'footer workshops link');
   out = replaceOnce(out, /<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`, '<html language>');
   out = setPageLinks(out, lang, 'home');
   out = setLanguageLinks(out, lang, 'home');
@@ -341,7 +350,8 @@ function setLanguageLinks(html, activeLang, page, slug = '') {
 function setPageLinks(html, lang, page) {
   return html.replace(/<a\b[^>]*>/g, tag => {
     let href;
-    if (tag.includes('data-workshops-link')) href = `${routeFor(lang, 'workshops')}${tag.includes('data-privacy-fragment') ? '#registration-privacy' : ''}`;
+    if (tag.includes('data-workshops-link')) href = routeFor(lang, 'workshops');
+    if (tag.includes('data-privacy-link')) href = routeFor(lang, 'privacy');
     if (tag.includes('data-articles-link')) href = routeFor(lang, 'articles');
     if (tag.includes('data-home-link')) href = routeFor(lang, 'home');
     if (tag.includes('data-home-anchor=')) {
@@ -364,7 +374,7 @@ function siteNav(site, lang, page, slug, menuId) {
   const services = enabledServices(site).map(service => `<li><a href="${routeFor(lang, 'service', service.slug)}"${current(page === 'service' && service.slug === slug)}>${escapeHtml(localized(serviceCardTitle(service), lang))}</a></li>`).join('');
   return `<a href="${routeFor(lang, 'home')}" class="nav-link" data-home-link${current(page === 'home')}>${label('home')}</a>`
     + `<div class="nav-dropdown"><button type="button" class="nav-link nav-dropdown-toggle${page === 'service' ? ' nav-link-current' : ''}" aria-expanded="false" aria-controls="${menuId}" data-nav-dropdown>${label('services')}${CHEVRON}</button><ul id="${menuId}" class="nav-dropdown-menu" hidden>${services}</ul></div>`
-    + `<a href="${routeFor(lang, 'workshops')}" class="nav-link" data-workshops-link${current(page === 'workshops')}>${label('workshops')}</a>`
+    + (workshopPageEnabled(site) ? `<a href="${routeFor(lang, 'workshops')}" class="nav-link" data-workshops-link${current(page === 'workshops')}>${label('workshops')}</a>` : '')
     + `<a href="${routeFor(lang, 'articles')}" class="nav-link" data-articles-link${current(page === 'articles' || page === 'article')}>${label('articles')}</a>`;
 }
 
@@ -403,8 +413,8 @@ function shellFooter(site, lang) {
   return `<footer class="site-footer footer-theme"><div class="max-w-6xl mx-auto px-5"><div class="footer-grid">
     <div class="footer-intro"><p class="footer-brand-name">Katya Alon</p><p>${escapeHtml(localized(f.summary, lang))}</p></div>
     <nav aria-label="${escapeHtml(localized(f.navigation_label, lang))}"><h2>${escapeHtml(localized(f.navigation_label, lang))}</h2><ul><li><a href="${home}">${escapeHtml(localized(f.home, lang))}</a></li><li><a href="${home}#about">${escapeHtml(localized(site.nav.about, lang))}</a></li><li><a href="${home}#process">${escapeHtml(localized(site.nav.process, lang))}</a></li></ul></nav>
-    <nav aria-label="${escapeHtml(localized(f.services_label, lang))}"><h2>${escapeHtml(localized(f.services_label, lang))}</h2><ul><li><a href="${home}#services">${escapeHtml(localized(site.nav.services, lang))}</a></li><li><a href="${routeFor(lang, 'workshops')}">${escapeHtml(localized(site.nav.workshops, lang))}</a></li><li><a href="${routeFor(lang, 'articles')}">${escapeHtml(localized(f.articles, lang))}</a></li></ul></nav>
-    <div aria-label="${escapeHtml(localized(f.contact_label, lang))}"><h2>${escapeHtml(localized(f.contact_label, lang))}</h2><ul><li><a href="https://wa.me/972547838645">${escapeHtml(localized(f.whatsapp, lang))}</a></li><li><a href="mailto:katya.shivuk@gmail.com" class="footer-email">katya.shivuk@gmail.com</a></li><li><a href="${routeFor(lang, 'workshops')}#registration-privacy">${escapeHtml(localized(f.privacy_notice, lang))}</a></li></ul>${socialIcons(localized(f.instagram, lang), localized(f.facebook, lang))}</div>
+    <nav aria-label="${escapeHtml(localized(f.services_label, lang))}"><h2>${escapeHtml(localized(f.services_label, lang))}</h2><ul><li><a href="${home}#services">${escapeHtml(localized(site.nav.services, lang))}</a></li>${workshopPageEnabled(site) ? `<li><a href="${routeFor(lang, 'workshops')}">${escapeHtml(localized(site.nav.workshops, lang))}</a></li>` : ''}<li><a href="${routeFor(lang, 'articles')}">${escapeHtml(localized(f.articles, lang))}</a></li></ul></nav>
+    <div aria-label="${escapeHtml(localized(f.contact_label, lang))}"><h2>${escapeHtml(localized(f.contact_label, lang))}</h2><ul><li><a href="https://wa.me/972547838645">${escapeHtml(localized(f.whatsapp, lang))}</a></li><li><a href="mailto:katya.shivuk@gmail.com" class="footer-email">katya.shivuk@gmail.com</a></li><li><a href="${routeFor(lang, 'privacy')}">${escapeHtml(localized(f.privacy_notice, lang))}</a></li></ul>${socialIcons(localized(f.instagram, lang), localized(f.facebook, lang))}</div>
     </div><div class="footer-bottom"><p>Katya Alon &copy; <span data-current-year></span></p><p>${escapeHtml(localized(f.rights, lang))}</p></div></div></footer>`;
 }
 
@@ -690,16 +700,35 @@ export function renderNotFound(template, contentYaml) {
   return out.replace('</head>', `${analyticsTags(site).map(tag => `  ${tag}\n`).join('')}</head>`);
 }
 
+// Not indexed and not in the sitemap; the footer of every page links here.
+export function renderPrivacy(template, contentYaml, workshopYaml, lang = 'he') {
+  const site = yaml.load(contentYaml);
+  assertLocaleMaps(site);
+  const text = value => escapeHtml(localized(value, lang));
+  const { privacy } = site;
+  const title = text(site.footer.privacy_notice);
+  const measurement = analyticsTags(site).length
+    ? `<h2>${text(privacy.analytics_title)}</h2>${privacy.analytics_paragraphs.map(paragraph => `<p>${text(paragraph)}</p>`).join('')}` : '';
+  const out = replaceTemplate(template, {
+    TITLE: title,
+    HEADER: shellHeader(site, lang, 'privacy'),
+    FOOTER: shellFooter(site, lang),
+    BODY: `<header class="article-header"><h1>${title}</h1></header><div class="article-body"><h2>${text(privacy.registration_title)}</h2><p>${text(yaml.load(workshopYaml).form.privacy_notice)}</p>${measurement}</div>`
+  }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
+  return withHead(out, { site, title: `${title} | ${text(site.hero.name)}`, description: text(privacy.description), url: urlFor(lang, 'privacy'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'privacy' });
+}
+
 export function renderSitemap(articlesYaml = read('content/articles.yaml'), contentYaml = read('content/content.yaml')) {
   const source = yaml.load(articlesYaml);
+  const site = yaml.load(contentYaml);
   const lastmod = new Map(source.articles.map(article => [article.slug, articleDates(article).modified]));
   const pages = [
     ['home', ''],
-    ['workshops', ''],
+    ...(workshopPageEnabled(site) ? [['workshops', '']] : []),
     ['articles', ''],
     ['podcasts', ''],
     ...source.articles.map(article => ['article', article.slug]),
-    ...enabledServices(yaml.load(contentYaml)).map(service => ['service', service.slug])
+    ...enabledServices(site).map(service => ['service', service.slug])
   ];
   const entries = LANGUAGES.flatMap(lang => pages.map(([page, slug]) => {
     const alternates = [...LANGUAGES.map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${urlFor(code, page, slug)}" />`), `<xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('he', page, slug)}" />`].join('');
@@ -721,17 +750,28 @@ export function buildPages(stageDir) {
   const articlesYaml = read('content/articles.yaml');
   const podcastsYaml = read('content/podcasts.yaml');
   const articleSource = yaml.load(articlesYaml);
+  const site = yaml.load(contentYaml);
+  const withWorkshop = workshopPageEnabled(site);
+  if (!withWorkshop) {
+    // The release stages the raw sources first; a hidden workshop must not stay reachable through them.
+    for (const file of ['workshops.html', 'content/workshop.yaml']) rmSync(join(stageDir, file), { force: true });
+  }
   const slugs = articleSource.articles.map(article => article.slug);
   if (new Set(slugs).size !== slugs.length) throw new Error('build-pages: article slugs must be unique');
-  const serviceSlugs = enabledServices(yaml.load(contentYaml)).map(service => service.slug);
+  const serviceSlugs = enabledServices(site).map(service => service.slug);
   if (new Set(serviceSlugs).size !== serviceSlugs.length) throw new Error('build-pages: service slugs must be unique');
   writeFileSync(join(stageDir, 'sitemap.xml'), renderSitemap(articlesYaml, contentYaml));
-  writeFileSync(join(stageDir, '404.html'), renderNotFound(read('scripts/templates/404.html'), contentYaml));
+  const noIndexTemplate = read('scripts/templates/noindex.html');
+  writeFileSync(join(stageDir, '404.html'), renderNotFound(noIndexTemplate, contentYaml));
   for (const lang of LANGUAGES) {
     const outputDir = lang === 'he' ? stageDir : join(stageDir, lang);
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(join(outputDir, 'index.html'), renderHome(homeTemplate, contentYaml, lang, undefined, articlesYaml));
-    writeFileSync(join(outputDir, 'workshops.html'), renderWorkshops(workshopTemplate, workshopYaml, lang, contentYaml));
+    // Rendered even while hidden, so the skeleton is still valid when the next workshop needs it.
+    const workshopHtml = renderWorkshops(workshopTemplate, workshopYaml, lang, contentYaml);
+    if (withWorkshop) writeFileSync(join(outputDir, 'workshops.html'), workshopHtml);
+    mkdirSync(join(outputDir, 'privacy'), { recursive: true });
+    writeFileSync(join(outputDir, 'privacy', 'index.html'), renderPrivacy(noIndexTemplate, contentYaml, workshopYaml, lang));
     const articlesDir = join(outputDir, 'articles');
     mkdirSync(articlesDir, { recursive: true });
     writeFileSync(join(articlesDir, 'index.html'), renderArticlesIndex(articlesTemplate, contentYaml, articlesYaml, lang));
@@ -764,7 +804,7 @@ export function buildPages(stageDir) {
     throw new Error(`build-pages: Tailwind CSS compilation failed: ${result.stderr || result.stdout}`);
   }
   versionAssets(stageDir);
-  return LANGUAGES.length * (4 + slugs.length + serviceSlugs.length);
+  return LANGUAGES.length * (3 + Number(withWorkshop) + slugs.length + serviceSlugs.length);
 }
 
 // Cache-bust local CSS/JS: HTML is revalidated quickly while assets are cached longer, so a new page must never

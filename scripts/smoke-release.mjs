@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { enabledServices } from './build-pages.mjs';
+import { enabledServices, workshopPageEnabled } from './build-pages.mjs';
 import { parseTopLevelFlowMap } from './validate-workshop.mjs';
 
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -42,7 +42,7 @@ export async function checkPages(baseUrl, fetchImpl = fetch) {
     const prefix = lang === 'he' ? '' : `${lang}/`;
     return [
       [`${prefix}`, lang],
-      [`${prefix}workshops.html`, lang],
+      ...(workshopPageEnabled(content) ? [[`${prefix}workshops.html`, lang]] : []),
       [`${prefix}articles/`, lang],
       [`${prefix}podcasts/`, lang],
       ...articles.map(article => [`${prefix}articles/${article.slug}/`, lang]),

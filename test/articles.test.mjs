@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import yaml from 'js-yaml';
-import { buildPages, enabledServices, escapeHtml, LANGUAGES, renderArticle, renderPodcasts, routeFor, urlFor } from '../scripts/build-pages.mjs';
+import { buildPages, enabledServices, workshopPageEnabled, escapeHtml, LANGUAGES, renderArticle, renderPodcasts, routeFor, urlFor } from '../scripts/build-pages.mjs';
 
 const root = new URL('../', import.meta.url);
 const source = yaml.load(readFileSync(new URL('content/articles.yaml', root), 'utf8'));
@@ -12,6 +12,8 @@ const site = yaml.load(readFileSync(new URL('content/content.yaml', root), 'utf8
 const count = (html, pattern) => (html.match(pattern) || []).length;
 const languageTag = { he: 'he-IL', en: 'en-GB', ru: 'ru-RU' };
 const services = enabledServices(site);
+const corePages = ['home', ...(workshopPageEnabled(site) ? ['workshops'] : []), 'articles', 'podcasts'];
+const pageCount = LANGUAGES.length * (corePages.length + source.articles.length + services.length);
 
 function outputPath(stage, lang, page, slug = '') {
   const prefix = lang === 'he' ? '' : lang;
@@ -29,7 +31,7 @@ test('article source has safe unique slugs, complete translations and no invente
   for (const article of source.articles) {
     assert.match(article.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     // Dates come only from the owner; see ARTICLES_EDITING.md.
-    assert.equal(article.published, null);
+    for (const date of [article.published, article.updated ?? null]) assert.ok(date === null || /^\d{4}-\d{2}-\d{2}$/.test(date), `${article.slug} date`);
     assert.ok(site.services.items.some(service => service.anchor === article.service_anchor && service.enabled !== false));
     for (const field of ['title', 'seo_title', 'meta_description']) {
       for (const lang of LANGUAGES) assert.ok(article[field][lang].trim(), `${article.slug}.${field}.${lang}`);
@@ -43,11 +45,11 @@ test('article source has safe unique slugs, complete translations and no invente
   }
 });
 
-test('all 51 pages expose one H1, main and top-level footer with valid local links', () => {
+test('all canonical pages expose one H1, main and top-level footer with valid local links', () => {
   const stage = mkdtempSync(join(tmpdir(), 'katya-articles-'));
   try {
     buildPages(stage);
-    const pages = ['home', 'workshops', 'articles', 'podcasts'];
+    const pages = corePages;
     for (const lang of LANGUAGES) {
       for (const page of pages) {
         const html = readFileSync(outputPath(stage, lang, page), 'utf8');
@@ -64,7 +66,7 @@ test('all 51 pages expose one H1, main and top-level footer with valid local lin
     }
 
     const social = ['https://www.instagram.com/kate_alon_marketing/', 'https://www.facebook.com/share/1QT8QYg3Gn/'];
-    const allPages = lang => [outputPath(stage, lang, 'home'), outputPath(stage, lang, 'workshops'), outputPath(stage, lang, 'articles'), outputPath(stage, lang, 'podcasts'),
+    const allPages = lang => [...corePages.map(page => outputPath(stage, lang, page)),
       ...source.articles.map(article => outputPath(stage, lang, 'article', article.slug)),
       ...services.map(service => outputPath(stage, lang, 'service', service.slug))];
     for (const lang of LANGUAGES) {
@@ -75,7 +77,7 @@ test('all 51 pages expose one H1, main and top-level footer with valid local lin
         const contact = footer.slice(footer.indexOf('https://wa.me'), footer.indexOf('footer-bottom'));
         const order = [...contact.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
         assert.deepEqual(order.slice(-2), social, `${file}: social icons are last, Instagram then Facebook`);
-        assert.ok(order.findIndex(href => href.includes('registration-privacy')) < order.length - 2, `${file}: privacy link precedes the icons`);
+        assert.ok(order.findIndex(href => /privacy/.test(href)) < order.length - 2, `${file}: privacy link precedes the icons`);
         assert.equal(count(contact, /footer-social-link/g), 2, `${file}: icons share one row`);
         for (const [index, href] of social.entries()) {
           const label = escapeHtml(site.footer[index ? 'facebook' : 'instagram'][lang]);
@@ -86,7 +88,7 @@ test('all 51 pages expose one H1, main and top-level footer with valid local lin
     }
 
     const generated = LANGUAGES.flatMap(allPages);
-    assert.equal(generated.length, 51);
+    assert.equal(generated.length, pageCount);
     for (const file of generated) {
       const html = readFileSync(file, 'utf8');
       for (const href of [...html.matchAll(/href="(\/[^"?#]*)(?:#[^"]*)?"/g)].map(match => match[1])) {
@@ -154,7 +156,8 @@ test('every article retains its complete language body and SEO graph', () => {
         assert.deepEqual(articleData.author, { '@id': 'https://katya-alon.com/#person' });
         assert.equal(articleData.mainEntityOfPage['@id'], urlFor(lang, 'article', article.slug));
         assert.equal(articleData.image, `https://katya-alon.com/assets/images/share-${lang}.jpg`);
-        for (const field of ['datePublished', 'dateModified']) assert.ok(!Object.hasOwn(articleData, field));
+        assert.equal(articleData.datePublished, article.published ?? undefined);
+        assert.equal(articleData.dateModified, article.updated ?? article.published ?? undefined);
         assert.equal(breadcrumbs.itemListElement.length, 3);
       }
     }

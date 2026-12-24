@@ -19,7 +19,8 @@ ui:
 articles:
   - slug: organic-instagram-marketing
     order: 1
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-24"
     service_anchor: service-social-media-content
     title: {he: "קידום עסקים באינסטגרם: איך להביא לקוחות בלי פרסום ממומן", en: "How to Promote a Business Organically on Instagram and Bring in Clients?", ru: "Как органически продвигать бизнес в Instagram и привлекать клиентов?"}
     seo_title: {he: "קידום עסקים באינסטגרם: איך להביא לקוחות באופן אורגני", en: "Organic Instagram Marketing for Businesses: How to Bring in Clients in 2026", ru: "Органическое продвижение бизнеса в Instagram: как привлекать клиентов в 2026 году"}
@@ -83,7 +84,8 @@ articles:
 
   - slug: instagram-facebook-paid-advertising
     order: 2
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-24"
     service_anchor: service-paid-advertising
     title: {he: "פרסום ממומן באינסטגרם ובפייסבוק: מתי כדאי להתחיל ואיך לא לבזבז כסף?", en: "Paid Advertising on Instagram and Facebook: When to Start and How Not to Waste Money", ru: "Платная реклама в Instagram и Facebook: когда начинать и как не тратить деньги впустую"}
     seo_title: {he: "פרסום ממומן באינסטגרם ובפייסבוק: מתי כדאי להתחיל?", en: "Paid Advertising on Instagram and Facebook: When Should You Start?", ru: "Платная реклама в Instagram и Facebook: когда стоит начинать?"}
@@ -125,7 +127,8 @@ articles:
 
   - slug: instagram-followers-no-customers
     order: 3
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-11"
     service_anchor: service-marketing-strategy
     title: {he: "יש לכם עוקבים באינסטגרם אבל אין לקוחות? בואו נבין למה", en: "Do You Have Instagram Followers but No Clients? Let’s Understand Why", ru: "Есть подписчики в Instagram, но нет клиентов? Разберёмся почему"}
     seo_title: {he: "יש עוקבים באינסטגרם אבל אין לקוחות? הסיבות והפתרונות", en: "Instagram Followers but No Clients? Reasons and Solutions", ru: "Есть подписчики в Instagram, но нет клиентов? Причины и решения"}
@@ -155,7 +158,8 @@ articles:
 
   - slug: social-media-marketing-yourself
     order: 4
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-11"
     service_anchor: service-social-media-content
     title: {he: "איך לשווק את העסק לבד ברשתות החברתיות?", en: "How to Market Your Business on Social Media Yourself", ru: "Как самостоятельно продвигать бизнес в социальных сетях"}
     seo_title: {he: "איך לשווק את העסק לבד ברשתות החברתיות?", en: "How to Market Your Business on Social Media Yourself", ru: "Как самостоятельно продвигать бизнес в социальных сетях"}
@@ -185,7 +189,8 @@ articles:
 
   - slug: marketing-consultant-small-business
     order: 5
-    published: null
+    published: "2026-10-28"
+    updated: "2026-12-24"
     service_anchor: service-marketing-strategy
     title: {he: "איך לבחור יועץ שיווקי לעסק קטן?", en: "How to Choose a Marketing Consultant for a Small Business", ru: "Как выбрать маркетингового консультанта для малого бизнеса"}
     seo_title: {he: "איך לבחור יועץ שיווקי לעסק קטן? מה חשוב לבדוק", en: "How to Choose a Marketing Consultant for a Small Business: What to Check", ru: "Как выбрать маркетингового консультанта для малого бизнеса: что важно проверить"}
@@ -225,7 +230,7 @@ articles:
 
   - slug: instagram-marketing-myths-2026
     order: 6
-    published: null
+    published: "2026-11-09"
     service_anchor: service-social-media-content
     title: {he: "5 מיתוסים על קידום באינסטגרם ב-2026 שכדאי להפסיק להאמין להם", en: "5 Instagram Marketing Myths in 2026 You Should Stop Believing", ru: "5 мифов о продвижении в Instagram в 2026 году, в которые пора перестать верить"}
     seo_title: {he: "5 מיתוסים על קידום באינסטגרם ב-2026 | קטיה אלון", en: "5 Instagram Marketing Myths in 2026 | Katya Alon", ru: "5 мифов о продвижении в Instagram в 2026 году | Катя Алон"}
@@ -264,7 +269,7 @@ articles:
 
   - slug: instagram-marketing-funnel
     order: 7
-    published: null
+    published: "2026-11-09"
     service_anchor: service-marketing-strategy
     title: {he: "משפך שיווקי באינסטגרם: איך הופכים צפיות ללקוחות משלמים?", en: "Marketing Funnel on Instagram: How Do You Turn Views into Paying Clients?", ru: "Маркетинговая воронка в Instagram: как превратить просмотры в платящих клиентов?"}
     seo_title: {he: "משפך שיווקי באינסטגרם: איך להפוך עוקבים ללקוחות?", en: "Marketing Funnel on Instagram: How to Turn Followers into Clients?", ru: "Маркетинговая воронка в Instagram: как превратить подписчиков в клиентов?"}
@@ -302,7 +307,7 @@ articles:
 
   - slug: instagram-posting-frequency-2026
     order: 8
-    published: null
+    published: "2026-11-09"
     service_anchor: service-social-media-content
     title: {he: "כמה פעמים בשבוע צריך לפרסם באינסטגרם כדי להביא לקוחות ב-2026?", en: "How Many Times a Week Should You Post on Instagram to Bring in Clients in 2026?", ru: "Сколько раз в неделю нужно публиковать в Instagram, чтобы привлекать клиентов в 2026 году?"}
     seo_title: {he: "כמה פעמים בשבוע צריך לפרסם באינסטגרם ב-2026?", en: "How Many Times a Week Should You Post on Instagram in 2026?", ru: "Сколько раз в неделю нужно публиковать в Instagram в 2026 году?"}

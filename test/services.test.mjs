@@ -6,12 +6,13 @@ import { tmpdir } from 'node:os';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import yaml from 'js-yaml';
-import { buildPages, enabledServices, escapeHtml, LANGUAGES, renderService, routeFor, urlFor } from '../scripts/build-pages.mjs';
+import { buildPages, enabledServices, escapeHtml, LANGUAGES, renderService, routeFor, urlFor, workshopPageEnabled } from '../scripts/build-pages.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const site = yaml.load(read('content/content.yaml'));
 const { articles } = yaml.load(read('content/articles.yaml'));
 const services = enabledServices(site);
+const withWorkshop = workshopPageEnabled(site);
 const standalonePages = site.services.standalone_pages;
 const count = (html, needle) => html.split(needle).length - 1;
 const meta = (html, attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`))?.[1];
@@ -25,7 +26,7 @@ const EXPECTED = [
 ];
 
 const pages = LANGUAGES.flatMap(lang => [
-  [lang, 'home', ''], [lang, 'workshops', ''], [lang, 'articles', ''], [lang, 'podcasts', ''],
+  [lang, 'home', ''], ...(withWorkshop ? [[lang, 'workshops', '']] : []), [lang, 'articles', ''], [lang, 'podcasts', ''],
   ...articles.map(article => [lang, 'article', article.slug]),
   ...services.map(service => [lang, 'service', service.slug])
 ]);
@@ -248,8 +249,8 @@ test('personal social media training is an enabled fifth service with its origin
   assert.ok(!escaped.includes('<h1><script>'));
 });
 
-test('all 51 pages share the accessible top navigation and keep the old footer links', () => {
-  assert.equal(pages.length, 51);
+test('all canonical pages share the accessible top navigation and keep the old footer links', () => {
+  assert.equal(pages.length, LANGUAGES.length * (withWorkshop ? 17 : 16));
   for (const [lang, page, slug] of pages) {
     const html = readFileSync(fileFor(lang, page, slug), 'utf8');
     const header = siteHeader(html);
@@ -266,7 +267,7 @@ test('all 51 pages share the accessible top navigation and keep the old footer l
       const menu = nav.match(new RegExp(`<ul id="${menuId}" class="nav-dropdown-menu" hidden>([\\s\\S]*?)</ul>`))?.[1];
       assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]), services.map(service => routeFor(lang, 'service', service.slug)), `${label}: all service pages`);
       for (const service of services) assert.ok(menu.includes(`>${escapeHtml((service.card_title || service.title)[lang])}</a>`));
-      assert.ok(nav.includes(`<a href="${routeFor(lang, 'workshops')}" class="nav-link" data-workshops-link`));
+      assert.equal(nav.includes(`<a href="${routeFor(lang, 'workshops')}" class="nav-link" data-workshops-link`), withWorkshop);
       assert.ok(nav.includes(`>${escapeHtml(site.nav.articles[lang])}</a>`), `${label}: short articles label`);
       assert.deepEqual([...nav.matchAll(/<a href="([^"]+)"[^>]*aria-current="page"/g)].map(match => match[1]), page === 'podcasts' ? [] : [expectedCurrent], `${label}: current page`);
     }

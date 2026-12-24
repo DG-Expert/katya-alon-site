@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import vm from 'node:vm';
 import yaml from 'js-yaml';
-import { escapeHtml, LANGUAGES, renderArticle, renderHome, renderNotFound, renderService, renderSitemap, routeFor } from '../scripts/build-pages.mjs';
+import { buildPages, workshopPageEnabled, renderPrivacy, escapeHtml, LANGUAGES, renderArticle, renderHome, renderNotFound, renderService, renderSitemap, routeFor } from '../scripts/build-pages.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const contentYaml = read('content/content.yaml');
@@ -37,18 +39,18 @@ test('extra service sections render every heading, paragraph and point', () => {
 });
 
 test('owner-supplied dates reach the Article data and the sitemap, and bad dates fail the build', () => {
-  const dated = (published, updated) => articlesYaml.replace(/(slug: organic-instagram-marketing\n    order: 1\n    published: )null/, `$1${published}${updated ? `\n    updated: ${updated}` : ''}`);
+  const dated = (published, updated) => articlesYaml.replace(/(slug: organic-instagram-marketing\n    order: 1\n    published: ).*(?:\n    updated: .*)?/, `$1${published}${updated ? `\n    updated: ${updated}` : ''}`);
   const source = dated('2026-01-05', '"2026-02-01"');
   const html = article('organic-instagram-marketing', 'he', source);
   assert.match(html, /"datePublished":"2026-01-05","dateModified":"2026-02-01"/);
   assert.equal(renderSitemap(source).split('<lastmod>2026-02-01</lastmod>').length - 1, 3);
-  assert.doesNotMatch(renderSitemap(), /lastmod/);
+  assert.doesNotMatch(renderSitemap(articlesYaml.replace(/^    (published|updated): .*$/gm, '    $1: null')), /lastmod/);
   assert.throws(() => renderSitemap(dated('"05/01/2026"')), /YYYY-MM-DD/);
   assert.throws(() => renderSitemap(dated('2026-02-01', '2026-01-05')), /earlier published date/);
 });
 
 test('404 page is not indexable and links home, services and articles in every language', () => {
-  const html = renderNotFound(read('scripts/templates/404.html'), contentYaml);
+  const html = renderNotFound(read('scripts/templates/noindex.html'), contentYaml);
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.doesNotMatch(html, /rel="(?:canonical|alternate)"|\{\{/);
   assert.equal(html.split('<h1').length - 1, 1);
@@ -59,7 +61,7 @@ test('404 page is not indexable and links home, services and articles in every l
 test('analytics stays off without an ID, and with one it loads on the page and counts WhatsApp clicks', () => {
   const home = source => renderHome(read('index.html'), source);
   const withId = id => contentYaml.replace('ga4_measurement_id: null', `ga4_measurement_id: ${id}`);
-  assert.doesNotMatch(renderNotFound(read('scripts/templates/404.html'), contentYaml) + service('paid-advertising', 'he'), /googletagmanager|analytics\.js/);
+  assert.doesNotMatch(renderNotFound(read('scripts/templates/noindex.html'), contentYaml) + service('paid-advertising', 'he'), /googletagmanager|analytics\.js/);
   assert.match(home(withId('G-TEST123')), /gtag\/js\?id=G-TEST123"><\/script>\s*<script defer src="\/js\/analytics\.js" data-ga4-id="G-TEST123">/);
   assert.throws(() => home(withId('UA-1')), /ga4_measurement_id/);
 
@@ -71,4 +73,43 @@ test('analytics stays off without an ID, and with one it loads on the page and c
   assert.equal(window.dataLayer.length, 2);
   click({ target: { closest: () => ({}) } });
   assert.deepEqual([...window.dataLayer[2]], ['event', 'whatsapp_click']);
+});
+
+test('the workshop switch removes or restores every public trace of the page', () => {
+  const as = enabled => contentYaml.replace(/(workshop_page:\n  enabled: )(?:true|false)/, `$1${enabled}`);
+  for (const enabled of [true, false]) {
+    const outputs = [renderHome(read('index.html'), as(enabled)), service('paid-advertising', 'he', as(enabled)), renderSitemap(articlesYaml, as(enabled))];
+    for (const html of outputs) assert.equal(html.includes('workshops.html'), enabled);
+  }
+  assert.throws(() => renderSitemap(articlesYaml, as('maybe').replace('enabled: maybe', 'enabled: "no"')), /workshop_page/);
+
+  const stage = mkdtempSync(join(tmpdir(), 'katya-workshop-'));
+  try {
+    mkdirSync(join(stage, 'content'));
+    for (const file of ['workshops.html', 'content/workshop.yaml']) cpSync(new URL(`../${file}`, import.meta.url), join(stage, file));
+    buildPages(stage);
+    const enabled = workshopPageEnabled(site);
+    for (const file of ['workshops.html', 'en/workshops.html', 'ru/workshops.html']) assert.equal(existsSync(join(stage, file)), enabled, file);
+    assert.equal(existsSync(join(stage, 'content/workshop.yaml')), enabled);
+    if (!enabled) for (const file of readdirSync(stage, { recursive: true }).filter(name => name.endsWith('.html'))) assert.doesNotMatch(readFileSync(join(stage, file), 'utf8'), /workshops\.html/, file);
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+});
+
+test('privacy page carries the registration notice, and the measurement text only while analytics is on', () => {
+  const workshopYaml = read('content/workshop.yaml');
+  const notice = yaml.load(workshopYaml).form.privacy_notice;
+  for (const lang of LANGUAGES) {
+    const render = source => renderPrivacy(read('scripts/templates/noindex.html'), source, workshopYaml, lang);
+    const off = render(contentYaml.replace(/ga4_measurement_id: .*/, 'ga4_measurement_id: null'));
+    const on = render(contentYaml.replace(/ga4_measurement_id: .*/, 'ga4_measurement_id: G-TEST123'));
+    assert.match(off, /<meta name="robots" content="noindex">/);
+    assert.ok(off.includes(escapeHtml(notice[lang])));
+    for (const paragraph of site.privacy.analytics_paragraphs) {
+      assert.ok(!off.includes(escapeHtml(paragraph[lang])));
+      assert.ok(on.includes(escapeHtml(paragraph[lang])));
+    }
+    assert.ok(service('paid-advertising', lang).includes(`href="${routeFor(lang, 'privacy')}"`));
+  }
 });

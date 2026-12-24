@@ -6,7 +6,7 @@ Each article requires:
 
 - a unique lowercase ASCII `slug`;
 - a stable editorial `order`;
-- `published: null` until the owner supplies a real publication date (`YYYY-MM-DD`); an optional `updated` date may follow later. Dates feed the Article structured data and `lastmod` in the sitemap;
+- `published: null` until the owner supplies a real publication date (`YYYY-MM-DD`); set the optional `updated` date when the article text really changes. Dates feed the Article structured data and `lastmod` in the sitemap;
 - complete `he`, `en`, and `ru` values for the title, SEO title, description, every heading, and every paragraph;
 - a valid `service_anchor` matching a rendered service on the home page.
 

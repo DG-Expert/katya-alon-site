@@ -792,7 +792,7 @@ function closeRecommendationModal() {
 
 function updatePageLinks(lang) {
   document.querySelectorAll('[data-workshops-link]').forEach(link => {
-    link.href = `${workshopsPath(lang)}${link.hasAttribute('data-privacy-fragment') ? '#registration-privacy' : ''}`;
+    link.href = workshopsPath(lang);
   });
   document.querySelectorAll('[data-articles-link]').forEach(link => {
     link.href = articlesPath(lang);

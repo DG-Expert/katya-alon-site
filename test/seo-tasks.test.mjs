@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import yaml from 'js-yaml';
-import { buildPages, workshopPageEnabled, renderPrivacy, escapeHtml, LANGUAGES, renderArticle, renderHome, renderNotFound, renderService, renderSitemap, routeFor } from '../scripts/build-pages.mjs';
+import { buildPages, enabledServices, workshopPageEnabled, renderPrivacy, escapeHtml, LANGUAGES, renderArticle, renderHome, renderNotFound, renderService, renderSitemap, routeFor } from '../scripts/build-pages.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const contentYaml = read('content/content.yaml');
@@ -112,5 +112,37 @@ test('privacy page carries the registration notice, and the measurement text onl
       assert.ok(on.includes(escapeHtml(paragraph[lang])));
     }
     assert.ok(service('paid-advertising', lang).includes(`href="${routeFor(lang, 'privacy')}"`));
+  }
+});
+
+test('every WhatsApp link opens with a message about the topic of its page', () => {
+  const hrefs = html => [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]*)"/g)].map(match => match[1].replaceAll('&#39;', "'").replaceAll('&amp;', '&'));
+  const text = href => new URL(href).searchParams.get('text');
+  const messages = site.whatsapp_messages;
+  for (const lang of LANGUAGES) {
+    const home = hrefs(renderHome(read('index.html'), contentYaml, lang));
+    assert.equal(home.length, 3);
+    for (const href of home) assert.equal(text(href), messages.home[lang]);
+    for (const item of yaml.load(articlesYaml).articles) {
+      const links = hrefs(article(item.slug, lang));
+      assert.ok(links.length, item.slug);
+      for (const href of links) assert.ok(text(href).includes(item.title[lang]), `${lang}/${item.slug}`);
+    }
+    const footers = new Set();
+    for (const item of enabledServices(site)) {
+      const footer = hrefs(service(item.slug, lang).match(/<footer\b[\s\S]*<\/footer>/)[0]);
+      assert.deepEqual(footer, [item.details.contact_cta.href[lang]], `${lang}/${item.slug}`);
+      footers.add(text(footer[0]));
+    }
+    assert.equal(footers.size, enabledServices(site).length, 'each service has its own message');
+  }
+  const stage = mkdtempSync(join(tmpdir(), 'katya-whatsapp-'));
+  try {
+    buildPages(stage);
+    for (const file of readdirSync(stage, { recursive: true }).filter(name => name.endsWith('.html'))) {
+      for (const href of hrefs(readFileSync(join(stage, file), 'utf8'))) assert.ok(text(href) && !text(href).includes('{title}'), `${file}: ${href}`);
+    }
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
   }
 });

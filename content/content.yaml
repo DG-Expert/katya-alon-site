@@ -240,9 +240,9 @@ services:
           en: Contact me
           ru: Связаться с нами
         href:
-          he: "https://wa.me/972547838645?text=שלום%20קטיה%2C%20אני%20מעוניין%20לקבל%20פרטים%20נוספים%20על%20האסטרטגיה%20השיווקית."
-          en: "https://wa.me/972547838645?text=Hello%20Katya%2C%20I%20would%20like%20to%20get%20more%20details%20about%20your%20marketing%20strategy."
-          ru: "https://wa.me/972547838645?text=Здравствуйте%20Катя%2C%20я%20хочу%20получить%20больше%20информации%20о%20вашей%20маркетинговой%20стратегии."
+          he: "https://wa.me/972547838645?text=שלום%20קטיה%2C%20אני%20מעוניין%20לקבל%20פרטים%20נוספים%20על%20ייעוץ%20ואסטרטגיה%20שיווקית%20לעסק%20שלי."
+          en: "https://wa.me/972547838645?text=Hello%20Katya%2C%20I%20would%20like%20to%20get%20more%20details%20about%20marketing%20consulting%20and%20strategy%20for%20my%20business."
+          ru: "https://wa.me/972547838645?text=Здравствуйте%20Катя%2C%20я%20хочу%20получить%20больше%20информации%20о%20маркетинговом%20консалтинге%20и%20стратегии%20для%20моего%20бизнеса."
     # Opt-in long-form page. `details` above remains the source for the home card and modal.
     marketing_page:
       heading:
@@ -533,6 +533,7 @@ services:
         en: "You choose: I manage the advertising for you, or I teach you to do it yourselves."
         ru: "Вы выбираете: я веду рекламу за вас или учу вас делать это самостоятельно."
       # Every statement below restates copy already published on this site (this page, the paid-advertising article, the work process).
+      # Exception: the ongoing-work section comes from the owner's description of the service (2026-12-27).
       sections:
       - title: {he: "למי מתאים קידום ממומן בפייסבוק ובאינסטגרם?", en: "Who Is Paid Advertising on Facebook and Instagram For?", ru: "Кому подходит платная реклама в Facebook и Instagram?"}
         points:
@@ -545,6 +546,15 @@ services:
         - {he: "תכנון: בונים אסטרטגיית פרסום לפי המטרה, הקהל הרלוונטי והתקציב.", en: "Planning: building an advertising strategy around the goal, the relevant audience, and the budget.", ru: "Планирование: выстраиваем рекламную стратегию с учётом цели, релевантной аудитории и бюджета."}
         - {he: "הקמה: מקימים את הקמפיינים במערכת Meta Ads Manager.", en: "Setup: creating the campaigns in Meta Ads Manager.", ru: "Запуск: создаём кампании в Meta Ads Manager."}
         - {he: "מעקב ואופטימיזציה: בודקים את הביצועים ומבצעים התאמות כדי לשפר את התוצאות.", en: "Monitoring and optimisation: checking performance and making adjustments to improve results.", ru: "Мониторинг и оптимизация: проверяем показатели и вносим изменения, чтобы улучшить результаты."}
+      - title: {he: "מה כולל הליווי השוטף?", en: "What Does Ongoing Work Together Include?", ru: "Что входит в постоянное сопровождение?"}
+        paragraphs:
+        - {he: "היקף העבודה ותדירות המפגשים נקבעים בהסכם, לפי הצורך והתקציב של העסק.", en: "The scope of work and how often we meet are set in the agreement, according to the needs and budget of the business.", ru: "Объём работы и частота встреч определяются в договоре, исходя из потребностей и бюджета бизнеса."}
+        - {he: "יש עסקים שמספיק להם ניהול של הפרסום הממומן ומפגש קבוע, למשל פעם בשבוע, שבו עוברים על נתוני הלידים שהגיעו מהקמפיינים. עסקים אחרים צריכים ליווי רחב יותר, שיכול לכלול:", en: "For some businesses, paid advertising management and a regular meeting are enough, for example once a week, to go over the data on leads from the campaigns. Others need broader support, which can include:", ru: "Одним бизнесам достаточно ведения платной рекламы и регулярной встречи, например раз в неделю, на которой мы разбираем данные о лидах из кампаний. Другим нужно более широкое сопровождение, которое может включать:"}
+        points:
+        - {he: "צילום ועריכה של סרטונים.", en: "Filming and editing videos.", ru: "Съёмку и монтаж видео."}
+        - {he: "שיווק אורגני לצד הפרסום הממומן, באינסטגרם, בפייסבוק או בשניהם במקביל.", en: "Organic marketing alongside paid advertising, on Instagram, Facebook, or both in parallel.", ru: "Органическое продвижение наряду с платной рекламой: в Instagram, Facebook или на обеих площадках одновременно."}
+        - {he: "מפגשים אישיים בזום או אצלכם בעסק.", en: "One-on-one meetings on Zoom or at your business.", ru: "Индивидуальные встречи в Zoom или у вас на месте."}
+        - {he: "תוכנית אסטרטגית לכמה חודשים קדימה.", en: "A strategic plan for several months ahead.", ru: "Стратегический план на несколько месяцев вперёд."}
       - title: {he: "איך נקבע תקציב הפרסום?", en: "How Is the Advertising Budget Set?", ru: "Как определяется рекламный бюджет?"}
         paragraphs:
         - {he: "אין תקציב אחד שמתאים לכל עסק. העלות תלויה בתחום הפעילות, בתחרות, במטרת הקמפיין ובגורמים נוספים.", en: "There is no single budget that suits every business. The cost depends on the field, the competition, the campaign goal, and other factors.", ru: "Нет единого бюджета, который подходит каждому бизнесу. Стоимость зависит от сферы деятельности, конкуренции, цели кампании и других факторов."}
@@ -904,6 +914,10 @@ services:
         en: The lectures and workshops take place in small or large groups, in person or online, according to the agreed programme.
         ru: Лекции и мастер-классы проводятся в малых или больших группах, очно или онлайн, в соответствии с согласованной программой.
       sections:
+      - title: {he: "הדרכות שיווק לקבוצות וארגונים", en: "Marketing Training for Groups and Organisations", ru: "Обучение маркетингу для групп и организаций"}
+        paragraphs:
+        - {he: "אני מעבירה הדרכות שיווק גם לקבוצות גדולות. המשתתפים לא חייבים לעסוק בשיווק או לעבוד באותו ארגון, ומספיק שיש להם מכנה משותף, למשל בעלי עסקים מאותו תחום, חברי קהילה עסקית או קבוצה מקצועית.", en: "I also give marketing training to large groups. Participants do not have to work in marketing or in the same organisation. A common denominator is enough, such as business owners in the same field, members of a business community, or a professional group.", ru: "Я провожу обучение маркетингу и для больших групп. Участникам не обязательно работать в маркетинге или в одной организации: достаточно того, что их объединяет, например общая сфера бизнеса, деловое сообщество или профессиональная группа."}
+        - {he: "את הדוגמאות והתרגול מתאימים למה שמשותף למשתתפים, כדי שכל אחד יוכל ליישם את הדברים אצלו.", en: "The examples and exercises are adapted to what the participants have in common, so that everyone can apply them in their own work.", ru: "Примеры и упражнения подбираются с учётом того, что объединяет участников, чтобы каждый мог применить их у себя."}
       - title: {he: "איך נראית הרצאת שיווק דיגיטלי לארגון?", en: "What Does a Digital Marketing Lecture for an Organisation Look Like?", ru: "Как проходит лекция по цифровому маркетингу для организации?"}
         paragraphs:
         - {he: "מתחילים מהמטרה של הארגון ומרמת הידע של המשתתפים, ולפיהן בוחרים את הנושאים: אסטרטגיה שיווקית, יצירת תוכן, קידום אורגני או פרסום ממומן.", en: "We start with the organisation’s goal and the participants’ level of knowledge, and choose the topics accordingly: marketing strategy, content creation, organic promotion, or paid advertising.", ru: "Мы начинаем с цели организации и уровня знаний участников и в соответствии с ними выбираем темы: маркетинговая стратегия, создание контента, органическое продвижение или платная реклама."}
@@ -966,9 +980,9 @@ services:
       contact_cta: &personal_training_contact
         label: {he: "לפרטים על הדרכה אישית", en: "Details about personal training", ru: "Подробнее об индивидуальном обучении"}
         href:
-          he: "https://wa.me/972547838645?text=שלום%20קטיה%2C%20אני%20מעוניין%20לקבל%20פרטים%20על%20הדרכה%20אישית%20לפרסום%20ממומן."
-          en: "https://wa.me/972547838645?text=Hello%20Katya%2C%20I%20would%20like%20to%20get%20details%20about%20personal%20training%20in%20paid%20advertising."
-          ru: "https://wa.me/972547838645?text=Здравствуйте%20Катя%2C%20я%20хочу%20узнать%20подробнее%20об%20индивидуальном%20обучении%20платной%20рекламе."
+          he: "https://wa.me/972547838645?text=שלום%20קטיה%2C%20אני%20מעוניין%20לקבל%20פרטים%20על%20הדרכה%20אישית%20לשיווק%20ברשתות%20החברתיות."
+          en: "https://wa.me/972547838645?text=Hello%20Katya%2C%20I%20would%20like%20to%20get%20details%20about%20personal%20social%20media%20marketing%20training."
+          ru: "https://wa.me/972547838645?text=Здравствуйте%20Катя%2C%20я%20хочу%20узнать%20подробнее%20об%20индивидуальном%20обучении%20маркетингу%20в%20социальных%20сетях."
     title:
       he: הדרכה אישית לשיווק ברשתות החברתיות לבעלי עסקים
       en: Personal Social Media Marketing Training for Business Owners
@@ -1388,3 +1402,13 @@ privacy:
   - he: "אפשר לחסום או למחוק קובצי Cookie בהגדרות הדפדפן. האתר ימשיך לפעול כרגיל."
     en: "You can block or delete cookies in your browser settings. The website will continue to work as usual."
     ru: "Файлы cookie можно заблокировать или удалить в настройках браузера. Сайт продолжит работать как обычно."
+
+# Prefilled WhatsApp text for links that are not a service CTA: the home page buttons and the footer of every page.
+# On a service page the footer uses that service's contact_cta. {title} is the article title.
+whatsapp_messages:
+  home: {he: "שלום קטיה, הגעתי דרך האתר ואשמח לתאם פגישת ייעוץ שיווקי.", en: "Hello Katya, I found you through your website and would like to schedule a marketing consultation.", ru: "Здравствуйте Катя, пишу с вашего сайта. Хочу записаться на маркетинговую консультацию."}
+  article: {he: "שלום קטיה, קראתי באתר את המאמר \"{title}\" ואשמח לקבל פרטים נוספים.", en: "Hello Katya, I read the article \"{title}\" on your website and would like to get more details.", ru: "Здравствуйте Катя, хочу узнать подробнее о теме статьи «{title}» на вашем сайте."}
+  articles: {he: "שלום קטיה, הגעתי דרך המאמרים באתר ואשמח לקבל פרטים על השירותים שלך.", en: "Hello Katya, I found you through the articles on your website and would like to get details about your services.", ru: "Здравствуйте Катя, пишу после знакомства со статьями на вашем сайте. Хочу узнать подробнее о ваших услугах."}
+  podcasts: {he: "שלום קטיה, הגעתי דרך עמוד הפודקאסטים באתר ואשמח לקבל פרטים על השירותים שלך.", en: "Hello Katya, I found you through the podcasts page on your website and would like to get details about your services.", ru: "Здравствуйте Катя, пишу со страницы подкастов на вашем сайте. Хочу узнать подробнее о ваших услугах."}
+  workshops: {he: "שלום קטיה, אשמח לקבל פרטים על הסדנה שמופיעה באתר.", en: "Hello Katya, I would like to get details about the workshop on your website.", ru: "Здравствуйте Катя, хочу узнать подробнее о мастер-классе на вашем сайте."}
+  general: {he: "שלום קטיה, הגעתי דרך האתר ואשמח לקבל פרטים נוספים.", en: "Hello Katya, I found you through your website and would like to get more details.", ru: "Здравствуйте Катя, пишу с вашего сайта. Хочу узнать подробнее."}

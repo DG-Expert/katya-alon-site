@@ -533,6 +533,7 @@ services:
         en: "You choose: I manage the advertising for you, or I teach you to do it yourselves."
         ru: "Вы выбираете: я веду рекламу за вас или учу вас делать это самостоятельно."
       # Every statement below restates copy already published on this site (this page, the paid-advertising article, the work process).
+      # Exception: the ongoing-work section comes from the owner's description of the service (2026-12-27).
       sections:
       - title: {he: "למי מתאים קידום ממומן בפייסבוק ובאינסטגרם?", en: "Who Is Paid Advertising on Facebook and Instagram For?", ru: "Кому подходит платная реклама в Facebook и Instagram?"}
         points:
@@ -545,6 +546,15 @@ services:
         - {he: "תכנון: בונים אסטרטגיית פרסום לפי המטרה, הקהל הרלוונטי והתקציב.", en: "Planning: building an advertising strategy around the goal, the relevant audience, and the budget.", ru: "Планирование: выстраиваем рекламную стратегию с учётом цели, релевантной аудитории и бюджета."}
         - {he: "הקמה: מקימים את הקמפיינים במערכת Meta Ads Manager.", en: "Setup: creating the campaigns in Meta Ads Manager.", ru: "Запуск: создаём кампании в Meta Ads Manager."}
         - {he: "מעקב ואופטימיזציה: בודקים את הביצועים ומבצעים התאמות כדי לשפר את התוצאות.", en: "Monitoring and optimisation: checking performance and making adjustments to improve results.", ru: "Мониторинг и оптимизация: проверяем показатели и вносим изменения, чтобы улучшить результаты."}
+      - title: {he: "מה כולל הליווי השוטף?", en: "What Does Ongoing Work Together Include?", ru: "Что входит в постоянное сопровождение?"}
+        paragraphs:
+        - {he: "היקף העבודה ותדירות המפגשים נקבעים בהסכם, לפי הצורך והתקציב של העסק.", en: "The scope of work and how often we meet are set in the agreement, according to the needs and budget of the business.", ru: "Объём работы и частота встреч определяются в договоре, исходя из потребностей и бюджета бизнеса."}
+        - {he: "יש עסקים שמספיק להם ניהול של הפרסום הממומן ומפגש קבוע, למשל פעם בשבוע, שבו עוברים על נתוני הלידים שהגיעו מהקמפיינים. עסקים אחרים צריכים ליווי רחב יותר, שיכול לכלול:", en: "For some businesses, paid advertising management and a regular meeting are enough, for example once a week, to go over the data on leads from the campaigns. Others need broader support, which can include:", ru: "Одним бизнесам достаточно ведения платной рекламы и регулярной встречи, например раз в неделю, на которой мы разбираем данные о лидах из кампаний. Другим нужно более широкое сопровождение, которое может включать:"}
+        points:
+        - {he: "צילום ועריכה של סרטונים.", en: "Filming and editing videos.", ru: "Съёмку и монтаж видео."}
+        - {he: "שיווק אורגני לצד הפרסום הממומן, באינסטגרם, בפייסבוק או בשניהם במקביל.", en: "Organic marketing alongside paid advertising, on Instagram, Facebook, or both in parallel.", ru: "Органическое продвижение наряду с платной рекламой: в Instagram, Facebook или на обеих площадках одновременно."}
+        - {he: "מפגשים אישיים בזום או אצלכם בעסק.", en: "One-on-one meetings on Zoom or at your business.", ru: "Индивидуальные встречи в Zoom или у вас на месте."}
+        - {he: "תוכנית אסטרטגית לכמה חודשים קדימה.", en: "A strategic plan for several months ahead.", ru: "Стратегический план на несколько месяцев вперёд."}
       - title: {he: "איך נקבע תקציב הפרסום?", en: "How Is the Advertising Budget Set?", ru: "Как определяется рекламный бюджет?"}
         paragraphs:
         - {he: "אין תקציב אחד שמתאים לכל עסק. העלות תלויה בתחום הפעילות, בתחרות, במטרת הקמפיין ובגורמים נוספים.", en: "There is no single budget that suits every business. The cost depends on the field, the competition, the campaign goal, and other factors.", ru: "Нет единого бюджета, который подходит каждому бизнесу. Стоимость зависит от сферы деятельности, конкуренции, цели кампании и других факторов."}

@@ -144,8 +144,19 @@ function analyticsTags(site) {
   ];
 }
 
-function withHead(html, { site, title, description, url, lang, siteName, imageAlt, page = 'home', slug = '', ogType = 'website', extraGraph = [] }) {
-  const stripped = html
+const WHATSAPP_URL = 'https://wa.me/972547838645';
+
+// Points every plain WhatsApp link of a page (home buttons, footer) at a message about that page's topic.
+function fillWhatsApp(html, site, lang, page, item) {
+  const messages = site.whatsapp_messages;
+  const message = localized(messages[page] || messages.general, lang);
+  const href = page === 'service' ? localized(item.details.contact_cta.href, lang)
+    : `${WHATSAPP_URL}?text=${encodeURIComponent(item ? message.replace('{title}', () => localized(item.title, lang)) : message)}`;
+  return html.replaceAll(`href="${WHATSAPP_URL}"`, `href="${escapeHtml(href)}"`);
+}
+
+function withHead(html, { site, title, description, url, lang, siteName, imageAlt, page = 'home', slug = '', ogType = 'website', extraGraph = [], topic = null }) {
+  const stripped = fillWhatsApp(html, site, lang, page, topic)
     .replace(/^[ \t]*<meta (?:name="(?:description|twitter:[a-z]+)"|property="og:[a-z_:]+")[^>]*>\n/gm, '')
     .replace(/^[ \t]*<link rel="(?:canonical|alternate)"[^>]*>\n/gm, '');
   const alternates = [...LANGUAGES.map(code => `<link rel="alternate" hreflang="${code}" href="${urlFor(code, page, slug)}">`),
@@ -553,7 +564,7 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     BODY: body,
     RELATED: related
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
-  return withHead(out, { site, title: escapeHtml(localized(article.seo_title, lang)), description: escapeHtml(localized(article.meta_description, lang)), url: urlFor(lang, 'article', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'article', slug, ogType: 'article', extraGraph: articleExtraGraph(article, lang) });
+  return withHead(out, { site, title: escapeHtml(localized(article.seo_title, lang)), description: escapeHtml(localized(article.meta_description, lang)), url: urlFor(lang, 'article', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'article', slug, ogType: 'article', extraGraph: articleExtraGraph(article, lang), topic: article });
 }
 
 function serviceExtraGraph(site, service, lang, page = null) {
@@ -678,7 +689,7 @@ export function renderService(template, contentYaml, articlesYaml, slug, lang = 
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
   const metadata = service.marketing_page || (training ? service : null);
   const seoTitle = metadata?.seo_title || service.page?.seo_title;
-  return withHead(out, { site, title: seoTitle ? text(seoTitle) : `${text(serviceCardTitle(service))} | ${text(site.hero.name)}`, description: metadata ? text(metadata.meta_description) : text(service.description), url: urlFor(lang, 'service', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'service', slug, extraGraph: serviceExtraGraph(site, service, lang, metadata) });
+  return withHead(out, { site, title: seoTitle ? text(seoTitle) : `${text(serviceCardTitle(service))} | ${text(site.hero.name)}`, description: metadata ? text(metadata.meta_description) : text(service.description), url: urlFor(lang, 'service', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'service', slug, extraGraph: serviceExtraGraph(site, service, lang, metadata), topic: service });
 }
 
 // GitHub Pages serves this one file for every unknown address: Hebrew shell, links in all three languages, never indexed.
@@ -697,7 +708,7 @@ export function renderNotFound(template, contentYaml) {
     FOOTER: shellFooter(site, 'he'),
     BODY: `<div class="article-body">${blocks}</div>`
   });
-  return out.replace('</head>', `${analyticsTags(site).map(tag => `  ${tag}\n`).join('')}</head>`);
+  return fillWhatsApp(out, site, 'he', 'not-found').replace('</head>', `${analyticsTags(site).map(tag => `  ${tag}\n`).join('')}</head>`);
 }
 
 // Not indexed and not in the sitemap; the footer of every page links here.

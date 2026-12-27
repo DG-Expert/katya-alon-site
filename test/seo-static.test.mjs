@@ -11,7 +11,7 @@ const projectRoot = new URL('../', import.meta.url);
 const readProjectFile = path => readFileSync(new URL(path, projectRoot), 'utf8');
 const withWorkshop = workshopPageEnabled(yaml.load(readProjectFile('content/content.yaml')));
 const workshopFiles = withWorkshop ? ['workshops.html'] : [];
-const pageCount = LANGUAGES.length * (withWorkshop ? 17 : 16);
+const pageCount = LANGUAGES.length * (withWorkshop ? 18 : 17);
 const serviceSlugs = enabledServices(yaml.load(readProjectFile('content/content.yaml'))).map(service => service.slug);
 
 test('robots.txt allows Googlebot and advertises the canonical sitemap', () => {
@@ -115,7 +115,7 @@ test('Pages staging ships prerendered HTML, crawl-control files and nothing priv
 test('page generation is deterministic', () => {
   const first = mkdtempSync(join(tmpdir(), 'katya-pages-first-'));
   const second = mkdtempSync(join(tmpdir(), 'katya-pages-second-'));
-  const slugs = ['organic-instagram-marketing', 'instagram-facebook-paid-advertising', 'instagram-followers-no-customers', 'social-media-marketing-yourself', 'marketing-consultant-small-business', 'instagram-marketing-myths-2026', 'instagram-marketing-funnel', 'instagram-posting-frequency-2026'];
+  const slugs = ['organic-instagram-marketing', 'instagram-facebook-paid-advertising', 'instagram-followers-no-customers', 'social-media-marketing-yourself', 'marketing-consultant-small-business', 'instagram-marketing-myths-2026', 'instagram-marketing-funnel', 'instagram-posting-frequency-2026', 'facebook-instagram-advertising-cost'];
   const paths = LANGUAGES.flatMap(lang => {
     const prefix = lang === 'he' ? '' : `${lang}/`;
     return [`${prefix}index.html`, ...workshopFiles.map(file => `${prefix}${file}`), `${prefix}articles/index.html`, `${prefix}podcasts/index.html`, ...slugs.map(slug => `${prefix}articles/${slug}/index.html`),

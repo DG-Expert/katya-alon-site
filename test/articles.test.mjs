@@ -26,8 +26,8 @@ function outputPath(stage, lang, page, slug = '') {
 }
 
 test('article source has safe unique slugs, complete translations and no invented dates', () => {
-  assert.equal(source.articles.length, 8);
-  assert.equal(new Set(source.articles.map(article => article.slug)).size, 8);
+  assert.equal(source.articles.length, 9);
+  assert.equal(new Set(source.articles.map(article => article.slug)).size, 9);
   for (const article of source.articles) {
     assert.match(article.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     // Dates come only from the owner; see ARTICLES_EDITING.md.
@@ -172,7 +172,7 @@ test('article listing and homepage expose the expected editorial order and five 
     buildPages(stage);
     for (const lang of LANGUAGES) {
       const listing = readFileSync(outputPath(stage, lang, 'articles'), 'utf8');
-      assert.equal(count(listing, /class="article-card"/g), 8);
+      assert.equal(count(listing, /class="article-card"/g), 9);
       assert.ok(listing.includes(`href="${routeFor(lang, 'podcasts')}"`));
       const positions = source.articles.map(article => listing.indexOf(routeFor(lang, 'article', article.slug)));
       assert.deepEqual([...positions].sort((a, b) => a - b), positions);

@@ -539,6 +539,16 @@ export function renderPodcasts(template, contentYaml, podcastsYaml, lang = 'he')
   return withHead(out, { site, title: text(source.page.seo_title), description: text(source.page.meta_description), url: urlFor(lang, 'podcasts'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'podcasts', extraGraph: podcastsExtraGraph(source, lang) });
 }
 
+// Reader-facing dates under the author line; the same values feed the Article structured data.
+function articleDatesHtml(article, ui, lang) {
+  const published = articleDate(article, 'published');
+  if (!published) return '';
+  const updated = articleDate(article, 'updated');
+  const format = new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const item = (label, date) => `<span>${escapeHtml(localized(label, lang))} <time datetime="${date}">${escapeHtml(format.format(new Date(`${date}T00:00:00Z`)))}</time></span>`;
+  return `<p class="article-dates">${item(ui.published_label, published)}${updated && updated !== published ? item(ui.updated_label, updated) : ''}</p>`;
+}
+
 export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 'he') {
   const site = yaml.load(contentYaml);
   const source = yaml.load(articlesYaml);
@@ -561,6 +571,7 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     BREADCRUMBS: breadcrumbs,
     TITLE: escapeHtml(localized(article.title, lang)),
     AUTHOR: `${escapeHtml(localized(source.ui.author_label, lang))} <a href="${routeFor(lang, 'home')}#about">${escapeHtml(localized(source.ui.author, lang))}</a>`,
+    DATES: articleDatesHtml(article, source.ui, lang),
     BODY: body,
     RELATED: related
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);

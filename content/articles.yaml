@@ -10,6 +10,8 @@ ui:
   all_articles: {he: "כל המאמרים והטיפים", en: "All articles and tips", ru: "Все статьи и советы"}
   author_label: {he: "מאת", en: "By", ru: "Автор"}
   author: {he: "קטיה אלון", en: "Katya Alon", ru: "Катя Алон"}
+  published_label: {he: "פורסם:", en: "Published:", ru: "Опубликовано:"}
+  updated_label: {he: "עודכן:", en: "Updated:", ru: "Обновлено:"}
   related_title: {he: "להמשך קריאה וייעוץ", en: "Continue Reading and Get Guidance", ru: "Продолжить чтение и получить консультацию"}
   related_service: {he: "לשירות המתאים", en: "View the relevant service", ru: "Перейти к подходящей услуге"}
   contact: {he: "ליצירת קשר", en: "Contact Katya", ru: "Связаться с Катей"}
@@ -355,7 +357,7 @@ articles:
 
   - slug: facebook-instagram-advertising-cost
     order: 9
-    published: null
+    published: "2026-12-27"
     service_anchor: service-paid-advertising
     title: {he: "כמה עולה פרסום בפייסבוק ובאינסטגרם לעסק קטן?", en: "How Much Does Facebook and Instagram Advertising Cost for a Small Business?", ru: "Сколько стоит реклама в Facebook и Instagram для малого бизнеса?"}
     seo_title: {he: "כמה עולה פרסום בפייסבוק ובאינסטגרם לעסק קטן?", en: "Facebook and Instagram Advertising Cost for Small Businesses", ru: "Сколько стоит реклама в Facebook и Instagram для бизнеса?"}

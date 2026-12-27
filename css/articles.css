@@ -31,6 +31,7 @@
 .article-header h1 { font-size: clamp(2.1rem, 6vw, 3.75rem); line-height: 1.15; }
 .article-author { margin-top: 1.25rem; color: #c9c4ce; }
 .article-author a { color: #d7b8ff; text-decoration: underline; text-underline-offset: 0.2em; }
+.article-dates { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.35rem; color: #c9c4ce; font-size: 0.92rem; }
 .article-body { padding-top: 1rem; font-size: 1.08rem; line-height: 1.85; }
 .article-body h2 { margin: 3rem 0 1rem; color: #ecdfE0; font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.3; font-weight: 750; text-wrap: balance; }
 .article-body p { margin-block: 1.15rem; }

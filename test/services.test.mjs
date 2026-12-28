@@ -250,7 +250,7 @@ test('personal social media training is an enabled fifth service with its origin
 });
 
 test('all canonical pages share the accessible top navigation and keep the old footer links', () => {
-  assert.equal(pages.length, LANGUAGES.length * (withWorkshop ? 18 : 17));
+  assert.equal(pages.length, LANGUAGES.length * (withWorkshop ? 19 : 18));
   for (const [lang, page, slug] of pages) {
     const html = readFileSync(fileFor(lang, page, slug), 'utf8');
     const header = siteHeader(html);

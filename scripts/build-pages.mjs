@@ -485,14 +485,12 @@ function articleExtraGraph(article, lang) {
   ];
 }
 
-const RECOVIBES_SCRIPT = '<script src="https://api.recovibes.com/loader.js" data-id="rv_5caee053"></script>';
-
 export function renderArticlesIndex(template, contentYaml, articlesYaml, lang = 'he') {
   const site = yaml.load(contentYaml);
   const source = yaml.load(articlesYaml);
   assertLocaleMaps(source, 'articles', { allowEmpty: true });
   const cards = [...source.articles].sort((a, b) => a.order - b.order).map(article => `<article class="article-card"><h2><a href="${routeFor(lang, 'article', article.slug)}">${escapeHtml(localized(article.title, lang))}</a></h2><p>${escapeHtml(localized(article.meta_description, lang))}</p><a class="article-card-link" href="${routeFor(lang, 'article', article.slug)}">${escapeHtml(localized(source.ui.read_article, lang))}</a></article>`).join('');
-  let out = replaceTemplate(template, {
+  const out = replaceTemplate(template, {
     HEADER: shellHeader(site, lang, 'articles'),
     FOOTER: shellFooter(site, lang),
     TITLE: escapeHtml(localized(source.ui.listing_title, lang)),
@@ -500,10 +498,6 @@ export function renderArticlesIndex(template, contentYaml, articlesYaml, lang = 
     ARTICLES: cards,
     PODCASTS_PROMO: `<aside class="articles-podcasts-promo" aria-labelledby="podcasts-promo-title"><p class="articles-podcasts-kicker">${escapeHtml(localized(source.ui.podcasts_promo_kicker, lang))}</p><h2 id="podcasts-promo-title"><a href="${routeFor(lang, 'podcasts')}">${escapeHtml(localized(source.ui.podcasts_promo_title, lang))}</a></h2><p>${escapeHtml(localized(source.ui.podcasts_promo_description, lang))}</p><a class="article-card-link" href="${routeFor(lang, 'podcasts')}">${escapeHtml(localized(source.ui.podcasts_promo_link, lang))}</a></aside>`
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
-  // User-requested third-party widget: the three articles listing routes only (he/en/ru; vendor snippet verbatim).
-  out = out
-    .replace('</head>', `  ${RECOVIBES_SCRIPT}\n</head>`)
-    .replace('</aside>\n    </div>\n  </main>', '</aside>\n      <div class="articles-recovibes"><div data-recovibes></div></div>\n    </div>\n  </main>');
   return withHead(out, { site, title: escapeHtml(localized(source.ui.listing_seo_title, lang)), description: escapeHtml(localized(source.ui.listing_description, lang)), url: urlFor(lang, 'articles'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'articles' });
 }
 

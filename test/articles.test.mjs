@@ -215,32 +215,18 @@ test('article listing and homepage expose the expected editorial order and five 
   }
 });
 
-test('RecoVibes widget exists only on the three articles listings (he/en/ru), after the cards and before the footer', () => {
+test('the discontinued RecoVibes widget is on no page, and the articles listings keep all their cards', () => {
   const stage = mkdtempSync(join(tmpdir(), 'recovibes-'));
   try {
     buildPages(stage);
-    const tag = '<script src="https://api.recovibes.com/loader.js" data-id="rv_5caee053"></script>';
     const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []);
     const pages = walk(stage);
     assert.ok(pages.length >= 24);
-    const targets = ['articles', 'en/articles', 'ru/articles'].map(p => join(stage, p, 'index.html'));
-    for (const page of pages) {
-      if (targets.includes(page)) continue;
-      assert.doesNotMatch(readFileSync(page, 'utf8'), /recovibes|rv_5caee053/i, page);
-    }
-    for (const target of targets) {
-      assert.ok(pages.includes(target), target);
-      const html = readFileSync(target, 'utf8');
-      assert.equal(count(html, /api\.recovibes\.com\/loader\.js/g), 1, target);
-      assert.equal(html.split(tag).length - 1, 1, target);
-      assert.ok(html.indexOf(tag) < html.indexOf('</head>'), target);
-      assert.equal(count(html, /<div data-recovibes><\/div>/g), 1, target);
-      assert.equal(count(html, /<div class="articles-recovibes"><div data-recovibes><\/div><\/div>/g), 1, target);
-      const at = html.indexOf('<div data-recovibes></div>');
-      assert.ok(at > html.indexOf('articles-index-grid'), target);
-      assert.ok(at > html.lastIndexOf('</article>'), target);
-      assert.ok(at < html.indexOf('<footer'), target);
-      assert.equal(count(html, /<article class="article-card"/g), source.articles.length, target);
+    for (const page of pages) assert.doesNotMatch(readFileSync(page, 'utf8'), /recovibes|rv_5caee053/i, page);
+    for (const lang of LANGUAGES) {
+      const html = readFileSync(outputPath(stage, lang, 'articles'), 'utf8');
+      assert.equal(count(html, /<article class="article-card"/g), source.articles.length, lang);
+      assert.equal(count(html, /class="articles-podcasts-promo"/g), 1, lang);
     }
   } finally { rmSync(stage, { recursive: true, force: true }); }
 });

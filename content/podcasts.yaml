@@ -16,6 +16,7 @@ ui:
 episodes:
   - slug: katya-alon-podcast-interview
     youtube_id: mqJPD6FFGIk
+    uploaded: "2026-10-30"
     source_url: https://www.youtube.com/watch?v=mqJPD6FFGIk
     start_seconds: {he: 29, en: 29, ru: 0}
     title: {he: "קטיה אלון מתארחת בפודקאסט", en: "Katya Alon on a Podcast", ru: "Катя Алон в подкасте"}

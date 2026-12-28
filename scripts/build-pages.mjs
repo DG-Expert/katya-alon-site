@@ -24,7 +24,7 @@ const shareImage = lang => ({ url: new URL(`assets/images/share-${lang}.jpg`, SI
 
 export const routeFor = (lang, page, slug = '') => {
   if (!LANGUAGES.includes(lang)) throw new Error(`build-pages: unsupported language ${lang}`);
-  if (!['home', 'workshops', 'articles', 'article', 'podcasts', 'service', 'privacy'].includes(page)) throw new Error(`build-pages: unsupported page ${page}`);
+  if (!['home', 'workshops', 'articles', 'article', 'podcasts', 'episode', 'service', 'privacy'].includes(page)) throw new Error(`build-pages: unsupported page ${page}`);
   const prefix = lang === 'he' ? '/' : `/${lang}/`;
   if (page === 'home') return prefix;
   if (page === 'workshops') return `${prefix}workshops.html`;
@@ -32,7 +32,7 @@ export const routeFor = (lang, page, slug = '') => {
   if (page === 'podcasts') return `${prefix}podcasts/`;
   if (page === 'privacy') return `${prefix}privacy/`;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`build-pages: unsafe ${page} slug ${slug}`);
-  return `${prefix}${page === 'service' ? 'services' : 'articles'}/${slug}/`;
+  return `${prefix}${{ service: 'services', episode: 'podcasts' }[page] || 'articles'}/${slug}/`;
 };
 
 export const urlFor = (lang, page, slug = '') => new URL(routeFor(lang, page, slug), SITE_URL).href;
@@ -149,7 +149,7 @@ const WHATSAPP_URL = 'https://wa.me/972547838645';
 // Points every plain WhatsApp link of a page (home buttons, footer) at a message about that page's topic.
 function fillWhatsApp(html, site, lang, page, item) {
   const messages = site.whatsapp_messages;
-  const message = localized(messages[page] || messages.general, lang);
+  const message = localized(messages[page === 'episode' ? 'podcasts' : page] || messages.general, lang);
   const href = page === 'service' ? localized(item.details.contact_cta.href, lang)
     : `${WHATSAPP_URL}?text=${encodeURIComponent(item ? message.replace('{title}', () => localized(item.title, lang)) : message)}`;
   return html.replaceAll(`href="${WHATSAPP_URL}"`, `href="${escapeHtml(href)}"`);
@@ -518,25 +518,83 @@ function podcastsExtraGraph(source, lang) {
   ];
 }
 
+function loadPodcasts(podcastsYaml) {
+  const source = yaml.load(podcastsYaml);
+  assertLocaleMaps({ ...source, episodes: source.episodes.map(({ youtube_id, start_seconds, ...episode }) => episode) }, 'podcasts');
+  return source;
+}
+
+// Player and copy of one episode, shared by the hub and the episode's own watch page.
+function episodeParts(source, episode, lang, { lazy }) {
+  const text = value => escapeHtml(localized(value, lang));
+  if (!/^[\w-]{11}$/.test(episode.youtube_id)) throw new Error('build-pages: invalid YouTube video ID');
+  if (episode.source_url !== `https://www.youtube.com/watch?v=${episode.youtube_id}`) throw new Error('build-pages: invalid podcast source URL');
+  const start = Number(episode.start_seconds?.[lang]);
+  if (!Number.isInteger(start) || start < 0) throw new Error(`build-pages: invalid podcast start time for ${lang}`);
+  const embed = `https://www.youtube-nocookie.com/embed/${episode.youtube_id}?start=${start}`;
+  const watch = `${episode.source_url}${start ? `&t=${start}s` : ''}`;
+  return {
+    player: `<div class="podcast-player"><iframe src="${embed}" title="${text(episode.iframe_title)}"${lazy ? ' loading="lazy"' : ''} allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe></div>`,
+    copy: `<p>${text(episode.description)}</p><p class="podcast-language-note"><em>${text(episode.language_note)}</em></p><p><a class="podcast-watch-link" href="${watch}" target="_blank" rel="noopener noreferrer">${text(source.ui.watch_on_youtube)}</a></p>`
+  };
+}
+
 export function renderPodcasts(template, contentYaml, podcastsYaml, lang = 'he') {
   const site = yaml.load(contentYaml);
-  const source = yaml.load(podcastsYaml);
+  const source = loadPodcasts(podcastsYaml);
   assertLocaleMaps(site);
-  assertLocaleMaps({ ...source, episodes: source.episodes.map(({ youtube_id, start_seconds, ...episode }) => episode) }, 'podcasts');
   const text = value => escapeHtml(localized(value, lang));
   const episodes = source.episodes.map(episode => {
-    if (!/^[\w-]{11}$/.test(episode.youtube_id)) throw new Error('build-pages: invalid YouTube video ID');
-    if (episode.source_url !== `https://www.youtube.com/watch?v=${episode.youtube_id}`) throw new Error('build-pages: invalid podcast source URL');
-    const start = Number(episode.start_seconds?.[lang]);
-    if (!Number.isInteger(start) || start < 0) throw new Error(`build-pages: invalid podcast start time for ${lang}`);
-    const embed = `https://www.youtube-nocookie.com/embed/${episode.youtube_id}?start=${start}`;
-    const watch = `${episode.source_url}${start ? `&t=${start}s` : ''}`;
-    return `<article class="podcast-episode"><div class="podcast-player"><iframe src="${embed}" title="${text(episode.iframe_title)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe></div><div class="podcast-episode-copy"><h2>${text(episode.title)}</h2><p>${text(episode.description)}</p><p class="podcast-language-note"><em>${text(episode.language_note)}</em></p><p><a class="podcast-watch-link" href="${watch}" target="_blank" rel="noopener noreferrer">${text(source.ui.watch_on_youtube)}</a></p></div></article>`;
+    const { player, copy } = episodeParts(source, episode, lang, { lazy: true });
+    return `<article class="podcast-episode">${player}<div class="podcast-episode-copy"><h2><a href="${routeFor(lang, 'episode', episode.slug)}">${text(episode.title)}</a></h2>${copy}</div></article>`;
   }).join('');
   const breadcrumbs = `<nav class="article-breadcrumbs" aria-label="${BREADCRUMB_LABEL[lang]}"><ol><li><a href="${routeFor(lang, 'home')}">${text(source.ui.breadcrumbs_home)}</a></li><li aria-current="page">${text(source.page.title)}</li></ol></nav>`;
   const out = replaceTemplate(template, { HEADER: shellHeader(site, lang, 'podcasts'), FOOTER: shellFooter(site, lang), BREADCRUMBS: breadcrumbs, TITLE: text(source.page.title), INTRO: source.page.intro.map(paragraph => `<p>${text(paragraph)}</p>`).join(''), EPISODES: episodes })
     .replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
   return withHead(out, { site, title: text(source.page.seo_title), description: text(source.page.meta_description), url: urlFor(lang, 'podcasts'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'podcasts', extraGraph: podcastsExtraGraph(source, lang) });
+}
+
+// Google indexes a video only on a page whose main purpose is that one video, so every episode has its own watch page.
+// VideoObject needs the real YouTube upload date (`uploaded`); without it the page ships without video markup.
+function episodeExtraGraph(source, episode, lang) {
+  const url = urlFor(lang, 'episode', episode.slug);
+  const uploadDate = articleDate(episode, 'uploaded');
+  const name = localized(episode.title, lang);
+  return [
+    ...(uploadDate ? [{
+      '@type': 'VideoObject',
+      '@id': `${url}#video`,
+      name,
+      description: localized(episode.meta_description, lang),
+      thumbnailUrl: [`https://i.ytimg.com/vi/${episode.youtube_id}/hqdefault.jpg`],
+      uploadDate,
+      embedUrl: `https://www.youtube.com/embed/${episode.youtube_id}`,
+      url,
+      about: { '@id': PERSON_ID }
+    }] : []),
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: localized(source.ui.breadcrumbs_home, lang), item: urlFor(lang, 'home') },
+      { '@type': 'ListItem', position: 2, name: localized(source.page.title, lang), item: urlFor(lang, 'podcasts') },
+      { '@type': 'ListItem', position: 3, name, item: url }
+    ] }
+  ];
+}
+
+export function renderEpisode(template, contentYaml, podcastsYaml, slug, lang = 'he') {
+  const site = yaml.load(contentYaml);
+  const source = loadPodcasts(podcastsYaml);
+  assertLocaleMaps(site);
+  const episode = source.episodes.find(item => item.slug === slug);
+  if (!episode) throw new Error(`build-pages: unknown podcast episode ${slug}`);
+  const text = value => escapeHtml(localized(value, lang));
+  const { player, copy } = episodeParts(source, episode, lang, { lazy: false });
+  const hub = routeFor(lang, 'podcasts');
+  const breadcrumbs = `<nav class="article-breadcrumbs" aria-label="${BREADCRUMB_LABEL[lang]}"><ol><li><a href="${routeFor(lang, 'home')}">${text(source.ui.breadcrumbs_home)}</a></li><li><a href="${hub}">${text(source.page.title)}</a></li><li aria-current="page">${text(episode.title)}</li></ol></nav>`;
+  const body = `<article class="podcast-episode">${player}<div class="podcast-episode-copy">${copy}<p><a class="podcast-watch-link" href="${hub}">${text(source.ui.all_episodes)}</a></p></div></article>`;
+  const out = replaceTemplate(template, { HEADER: shellHeader(site, lang, 'episode', slug), FOOTER: shellFooter(site, lang), BREADCRUMBS: breadcrumbs, TITLE: text(episode.title), INTRO: '', EPISODES: body })
+    .replace('<div class="podcast-intro"></div>', '')
+    .replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
+  return withHead(out, { site, title: text(episode.seo_title), description: text(episode.meta_description), url: urlFor(lang, 'episode', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'episode', slug, extraGraph: episodeExtraGraph(source, episode, lang) });
 }
 
 // Reader-facing dates under the author line; the same values feed the Article structured data.
@@ -740,7 +798,7 @@ export function renderPrivacy(template, contentYaml, workshopYaml, lang = 'he') 
   return withHead(out, { site, title: `${title} | ${text(site.hero.name)}`, description: text(privacy.description), url: urlFor(lang, 'privacy'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'privacy' });
 }
 
-export function renderSitemap(articlesYaml = read('content/articles.yaml'), contentYaml = read('content/content.yaml')) {
+export function renderSitemap(articlesYaml = read('content/articles.yaml'), contentYaml = read('content/content.yaml'), podcastsYaml = read('content/podcasts.yaml')) {
   const source = yaml.load(articlesYaml);
   const site = yaml.load(contentYaml);
   const lastmod = new Map(source.articles.map(article => [article.slug, articleDates(article).modified]));
@@ -750,7 +808,8 @@ export function renderSitemap(articlesYaml = read('content/articles.yaml'), cont
     ['articles', ''],
     ['podcasts', ''],
     ...source.articles.map(article => ['article', article.slug]),
-    ...enabledServices(site).map(service => ['service', service.slug])
+    ...enabledServices(site).map(service => ['service', service.slug]),
+    ...yaml.load(podcastsYaml).episodes.map(episode => ['episode', episode.slug])
   ];
   const entries = LANGUAGES.flatMap(lang => pages.map(([page, slug]) => {
     const alternates = [...LANGUAGES.map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${urlFor(code, page, slug)}" />`), `<xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('he', page, slug)}" />`].join('');
@@ -782,7 +841,9 @@ export function buildPages(stageDir) {
   if (new Set(slugs).size !== slugs.length) throw new Error('build-pages: article slugs must be unique');
   const serviceSlugs = enabledServices(site).map(service => service.slug);
   if (new Set(serviceSlugs).size !== serviceSlugs.length) throw new Error('build-pages: service slugs must be unique');
-  writeFileSync(join(stageDir, 'sitemap.xml'), renderSitemap(articlesYaml, contentYaml));
+  const episodeSlugs = yaml.load(podcastsYaml).episodes.map(episode => episode.slug);
+  if (new Set(episodeSlugs).size !== episodeSlugs.length) throw new Error('build-pages: podcast episode slugs must be unique');
+  writeFileSync(join(stageDir, 'sitemap.xml'), renderSitemap(articlesYaml, contentYaml, podcastsYaml));
   const noIndexTemplate = read('scripts/templates/noindex.html');
   writeFileSync(join(stageDir, '404.html'), renderNotFound(noIndexTemplate, contentYaml));
   for (const lang of LANGUAGES) {
@@ -800,6 +861,11 @@ export function buildPages(stageDir) {
     const podcastsDir = join(outputDir, 'podcasts');
     mkdirSync(podcastsDir, { recursive: true });
     writeFileSync(join(podcastsDir, 'index.html'), renderPodcasts(podcastsTemplate, contentYaml, podcastsYaml, lang));
+    for (const slug of episodeSlugs) {
+      const episodeDir = join(podcastsDir, slug);
+      mkdirSync(episodeDir, { recursive: true });
+      writeFileSync(join(episodeDir, 'index.html'), renderEpisode(podcastsTemplate, contentYaml, podcastsYaml, slug, lang));
+    }
     for (const slug of slugs) {
       const articleDir = join(articlesDir, slug);
       mkdirSync(articleDir, { recursive: true });
@@ -826,7 +892,7 @@ export function buildPages(stageDir) {
     throw new Error(`build-pages: Tailwind CSS compilation failed: ${result.stderr || result.stdout}`);
   }
   versionAssets(stageDir);
-  return LANGUAGES.length * (3 + Number(withWorkshop) + slugs.length + serviceSlugs.length);
+  return LANGUAGES.length * (3 + Number(withWorkshop) + slugs.length + serviceSlugs.length + episodeSlugs.length);
 }
 
 // Cache-bust local CSS/JS: HTML is revalidated quickly while assets are cached longer, so a new page must never

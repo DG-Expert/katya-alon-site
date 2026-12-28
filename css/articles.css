@@ -20,6 +20,7 @@
 .podcast-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .podcast-episode-copy { padding: clamp(1.25rem, 4vw, 2rem); }
 .podcast-episode-copy h2 { color: #ecdfE0; font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 750; }
+.podcast-episode-copy h2 a { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
 .podcast-episode-copy p { margin-top: .8rem; line-height: 1.75; }
 .podcast-language-note { color: #c9c4ce; }
 .articles-index-grid .article-card h2 { color: #ecdfE0; font-size: 1.35rem; line-height: 1.4; font-weight: 700; }

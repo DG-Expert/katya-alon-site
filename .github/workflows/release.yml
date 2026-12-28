@@ -1,9 +1,8 @@
 name: Release
 
+# Manual only: merging to main does not deploy. One run publishes everything
+# that was merged to main since the previous release.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -29,6 +28,9 @@ jobs:
     name: Validate release from a clean checkout
     needs: main-guard
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -46,12 +48,15 @@ jobs:
 
       - name: Validate event and protected registration configuration
         env:
-          PUSH_BASE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          base_ref="$PUSH_BASE"
-          if [ -z "$base_ref" ] || [ "$base_ref" = "0000000000000000000000000000000000000000" ]; then
+          # A release can hold several merges, so compare with the last released
+          # commit and not only with the previous commit on main.
+          base_ref="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
+          if [ -z "$base_ref" ]; then
             base_ref="HEAD^"
           fi
+          echo "Comparing with $base_ref"
           node scripts/validate-workshop.mjs --base-ref "$base_ref"
 
       - name: Generate Worker event metadata

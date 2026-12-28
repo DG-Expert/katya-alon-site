@@ -133,6 +133,12 @@ test('page generation is deterministic', () => {
   }
 });
 
+test('release runs only when started manually', () => {
+  const workflow = readProjectFile('.github/workflows/release.yml');
+  const triggers = workflow.match(/\non:\n([\s\S]*?)(?=\n\S)/)?.[1] || '';
+  assert.deepEqual(triggers.match(/^  [a-z_]+(?=:)/gm), ['  workflow_dispatch']);
+});
+
 test('release keeps validate -> prerender check -> Worker -> Pages order', () => {
   const workflow = readProjectFile('.github/workflows/release.yml');
   const job = name => workflow.match(new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  [a-z-]+:\\n|$)`))?.[1] || '';

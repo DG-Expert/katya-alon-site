@@ -132,8 +132,8 @@ clients:
     logo: "./assets/clients/דר_עומר_וולף.png"
   - name:
       he: 'ד"ר עלא מלחם'
-      en: "Dr. Alaa Makhoul"
-      ru: "Доктор Алаа Махул"
+      en: "Dr. Alla Melhem"
+      ru: "Доктор Алла Мелхем"
     logo: "./assets/clients/דר_עלא_מלחם.png"
   - name:
       he: "מעדנה סדנאות שף"
@@ -533,7 +533,7 @@ services:
         en: "You choose: I manage the advertising for you, or I teach you to do it yourselves."
         ru: "Вы выбираете: я веду рекламу за вас или учу вас делать это самостоятельно."
       # Every statement below restates copy already published on this site (this page, the paid-advertising article, the work process).
-      # Exception: the ongoing-work section comes from the owner's description of the service (2026-12-27).
+      # Exception: the ongoing-work section comes from the owner's description of the service (2026-12-27) and Katya's own answers (2026-12-28).
       sections:
       - title: {he: "למי מתאים קידום ממומן בפייסבוק ובאינסטגרם?", en: "Who Is Paid Advertising on Facebook and Instagram For?", ru: "Кому подходит платная реклама в Facebook и Instagram?"}
         points:
@@ -549,7 +549,8 @@ services:
       - title: {he: "מה כולל הליווי השוטף?", en: "What Does Ongoing Work Together Include?", ru: "Что входит в постоянное сопровождение?"}
         paragraphs:
         - {he: "היקף העבודה ותדירות המפגשים נקבעים בהסכם, לפי הצורך והתקציב של העסק.", en: "The scope of work and how often we meet are set in the agreement, according to the needs and budget of the business.", ru: "Объём работы и частота встреч определяются в договоре, исходя из потребностей и бюджета бизнеса."}
-        - {he: "יש עסקים שמספיק להם ניהול של הפרסום הממומן ומפגש קבוע, למשל פעם בשבוע, שבו עוברים על נתוני הלידים שהגיעו מהקמפיינים. עסקים אחרים צריכים ליווי רחב יותר, שיכול לכלול:", en: "For some businesses, paid advertising management and a regular meeting are enough, for example once a week, to go over the data on leads from the campaigns. Others need broader support, which can include:", ru: "Одним бизнесам достаточно ведения платной рекламы и регулярной встречи, например раз в неделю, на которой мы разбираем данные о лидах из кампаний. Другим нужно более широкое сопровождение, которое может включать:"}
+        - {he: "הדיווח כולל את נתוני הביצוע של הקמפיינים: התקציב שנוצל, חשיפות, חשיפה לקהל, מספר הפניות, עלות לפנייה ושיעור ההקלקות. אני בוחנת את התוצאות, משווה בין תקופות ומבצעת אופטימיזציה בהתאם למטרות הקמפיין. תדירות הדיווח נקבעת בסיכום איתכם, ואפשר לקבל דוח חודשי מסודר.", en: "Reporting covers the campaign performance data: budget spent, impressions, reach, number of enquiries, cost per enquiry, and click-through rate. I review the results, compare periods, and optimise according to the campaign goals. We agree together on how often you receive reports, and an organised monthly report is available.", ru: "Отчёт включает показатели кампаний: израсходованный бюджет, показы, охват, количество обращений, стоимость обращения и кликабельность. Я анализирую результаты, сравниваю периоды и оптимизирую кампании в соответствии с их целями. Частоту отчётов мы согласовываем вместе, можно получать подробный ежемесячный отчёт."}
+        - {he: "יש עסקים שצריכים ליווי רחב יותר, שיכול לכלול:", en: "Some businesses need broader support, which can include:", ru: "Некоторым бизнесам нужно более широкое сопровождение, которое может включать:"}
         points:
         - {he: "צילום ועריכה של סרטונים.", en: "Filming and editing videos.", ru: "Съёмку и монтаж видео."}
         - {he: "שיווק אורגני לצד הפרסום הממומן, באינסטגרם, בפייסבוק או בשניהם במקביל.", en: "Organic marketing alongside paid advertising, on Instagram, Facebook, or both in parallel.", ru: "Органическое продвижение наряду с платной рекламой: в Instagram, Facebook или на обеих площадках одновременно."}
@@ -672,9 +673,9 @@ services:
       - he: כתיבה ובניית קריאייטיב שמושך תשומת לב
         en: Writing and creating attention-grabbing creatives
         ru: Создание текстов и креативов, которые привлекают внимание
-      - he: הקמה וניהול קמפיינים בפלטפורמות השונות
-        en: Setting up and managing campaigns across platforms
-        ru: Запуск и ведение кампаний на разных платформах
+      - he: "הקמה וניהול קמפיינים בפייסבוק ובאינסטגרם"
+        en: "Setting up and managing campaigns on Facebook and Instagram"
+        ru: "Запуск и ведение кампаний в Facebook и Instagram"
       - he: אופטימיזציה ושיפור ביצועים באופן שוטף
         en: Ongoing optimization and performance improvement
         ru: Постоянная оптимизация и улучшение результатов
@@ -798,9 +799,9 @@ services:
         - he: בניית מערכת שיווקית שמובילה לפניות ומכירות
           en: Building a marketing system that leads to inquiries and sales
           ru: Построение маркетинговой системы, которая приводит к обращениям и продажам
-        - he: למידה מעשית בקבוצה קטנה ופרונטלית
-          en: Practical learning in a small in-person group
-          ru: Практическое обучение в небольшой очной группе
+        - he: "למידה מעשית בקבוצה, באופן פרונטלי או אונליין"
+          en: "Practical group learning, in person or online"
+          ru: "Практическое обучение в группе, очно или онлайн"
       second_tech_points:
         - he: הבנה אמיתית של איך שיווק עובד
           en: A real understanding of how marketing works
@@ -815,9 +816,9 @@ services:
           en: A solid foundation for independent and accurate marketing work
           ru: Надёжная основа для самостоятельной и точной маркетинговой работы
       body:
-        - he: הקורס מתקיים בקבוצות קטנות של עד 10 משתתפים, במפגשים פרונטליים, ומיועד לבעלי עסקים שמוכנים להעמיק, להבין על מה צריך לשים דגש, ולבנות שיווק שמביא תוצאות.
-          en: The course takes place in small groups of up to 10 participants, in face-to-face sessions, and is intended for business owners who are ready to go deeper, understand what really matters, and build marketing that delivers results.
-          ru: Курс проходит в небольших группах до 10 участников, в очных встречах, и предназначен для владельцев бизнеса, которые готовы глубже разобраться, понять, на чём действительно нужно делать акцент, и выстроить маркетинг, который приносит результаты.
+        - he: "ההדרכה מתקיימת באופן פרונטלי או אונליין, בקבוצות קטנות החל מ-5 משתתפים וגם בקבוצות גדולות, ללא הגבלת מספר משתתפים. להדרכה מעשית, הקבוצה האידיאלית היא עד 10 משתתפים. ההדרכה מיועדת לבעלי עסקים שמוכנים להעמיק, להבין על מה צריך לשים דגש, ולבנות שיווק שמביא תוצאות."
+          en: "The training takes place in person or online, in small groups starting from 5 participants and also in large groups, with no limit on the number of participants. For hands-on training, the ideal group is up to 10 participants. It is intended for business owners who are ready to go deeper, understand what really matters, and build marketing that delivers results."
+          ru: "Обучение проходит очно или онлайн, в небольших группах от 5 участников, а также в больших группах без ограничения числа участников. Для практического обучения идеальна группа до 10 участников. Оно предназначено для владельцев бизнеса, которые готовы глубже разобраться, понять, на чём действительно нужно делать акцент, и выстроить маркетинг, который приносит результаты."
         - he: רוצים ללמוד איך לבנות שיווק שעובד באמת?
           en: Want to learn how to build marketing that truly works?
           ru: Хотите научиться выстраивать маркетинг, который действительно работает?
@@ -910,14 +911,14 @@ services:
       - he: ניתן להתאים את נושאי ההרצאה, התכנים והתרגול לצרכים של הקבוצה, לרמת הידע של המשתתפים ולמטרות הארגון.
         en: The lecture topics, content, and practical exercises can be adapted to the group’s needs, participants’ level of knowledge, and the organisation’s goals.
         ru: Темы лекции, содержание и практические упражнения можно адаптировать к потребностям группы, уровню знаний участников и целям организации.
-      - he: ההרצאות והסדנאות מתקיימות בקבוצות קטנות או גדולות, במפגשים פרונטליים או אונליין, בהתאם לתוכנית שנקבעה.
-        en: The lectures and workshops take place in small or large groups, in person or online, according to the agreed programme.
-        ru: Лекции и мастер-классы проводятся в малых или больших группах, очно или онлайн, в соответствии с согласованной программой.
+      - he: "ההרצאות והסדנאות מתקיימות באופן פרונטלי או אונליין, בקבוצות קטנות החל מ-5 משתתפים וגם בקבוצות גדולות, ללא הגבלת מספר משתתפים. להדרכה מעשית, הקבוצה האידיאלית היא עד 10 משתתפים."
+        en: "The lectures and workshops take place in person or online, in small groups starting from 5 participants and also in large groups, with no limit on the number of participants. For hands-on training, the ideal group is up to 10 participants."
+        ru: "Лекции и мастер-классы проводятся очно или онлайн, в небольших группах от 5 участников, а также в больших группах без ограничения числа участников. Для практического обучения идеальна группа до 10 участников."
       sections:
-      - title: {he: "הדרכות שיווק לקבוצות וארגונים", en: "Marketing Training for Groups and Organisations", ru: "Обучение маркетингу для групп и организаций"}
+      - title: {he: "הדרכות שיווק לקבוצות של בעלי עסקים", en: "Marketing Training for Groups of Business Owners", ru: "Обучение маркетингу для групп владельцев бизнеса"}
         paragraphs:
-        - {he: "אני מעבירה הדרכות שיווק גם לקבוצות גדולות. המשתתפים לא חייבים לעסוק בשיווק או לעבוד באותו ארגון, ומספיק שיש להם מכנה משותף, למשל בעלי עסקים מאותו תחום, חברי קהילה עסקית או קבוצה מקצועית.", en: "I also give marketing training to large groups. Participants do not have to work in marketing or in the same organisation. A common denominator is enough, such as business owners in the same field, members of a business community, or a professional group.", ru: "Я провожу обучение маркетингу и для больших групп. Участникам не обязательно работать в маркетинге или в одной организации: достаточно того, что их объединяет, например общая сфера бизнеса, деловое сообщество или профессиональная группа."}
-        - {he: "את הדוגמאות והתרגול מתאימים למה שמשותף למשתתפים, כדי שכל אחד יוכל ליישם את הדברים אצלו.", en: "The examples and exercises are adapted to what the participants have in common, so that everyone can apply them in their own work.", ru: "Примеры и упражнения подбираются с учётом того, что объединяет участников, чтобы каждый мог применить их у себя."}
+        - {he: "אני מתמחה בהדרכת בעלי ובעלות עסקים, כדי שיוכלו לשווק ולקדם את העסק שלהם ברשתות החברתיות באופן עצמאי. ההדרכה מתאימה לקבוצות קטנות וגדולות שיש להן מכנה משותף, למשל בעלי עסקים מאותו תחום, חברי קהילה עסקית או קבוצה מקצועית.", en: "I specialise in training business owners so that they can market and promote their business on social media independently. The training suits small and large groups with a common denominator, such as business owners in the same field, members of a business community, or a professional group.", ru: "Я специализируюсь на обучении владельцев бизнеса, чтобы они могли самостоятельно продвигать своё дело в социальных сетях. Обучение подходит небольшим и большим группам, которые что-то объединяет, например общая сфера бизнеса, деловое сообщество или профессия."}
+        - {he: "את הדוגמאות והתרגול מתאימים למה שמשותף למשתתפים, כדי שכל אחד יוכל ליישם את הדברים בעסק שלו.", en: "The examples and exercises are adapted to what the participants have in common, so that everyone can apply them in their own business.", ru: "Примеры и упражнения подбираются с учётом того, что объединяет участников, чтобы каждый мог применить их в своём бизнесе."}
       - title: {he: "איך נראית הרצאת שיווק דיגיטלי לארגון?", en: "What Does a Digital Marketing Lecture for an Organisation Look Like?", ru: "Как проходит лекция по цифровому маркетингу для организации?"}
         paragraphs:
         - {he: "מתחילים מהמטרה של הארגון ומרמת הידע של המשתתפים, ולפיהן בוחרים את הנושאים: אסטרטגיה שיווקית, יצירת תוכן, קידום אורגני או פרסום ממומן.", en: "We start with the organisation’s goal and the participants’ level of knowledge, and choose the topics accordingly: marketing strategy, content creation, organic promotion, or paid advertising.", ru: "Мы начинаем с цели организации и уровня знаний участников и в соответствии с ними выбираем темы: маркетинговая стратегия, создание контента, органическое продвижение или платная реклама."}
@@ -980,9 +981,9 @@ services:
       contact_cta: &personal_training_contact
         label: {he: "לפרטים על הדרכה אישית", en: "Details about personal training", ru: "Подробнее об индивидуальном обучении"}
         href:
-          he: "https://wa.me/972547838645?text=שלום%20קטיה%2C%20אני%20מעוניין%20לקבל%20פרטים%20על%20הדרכה%20אישית%20לשיווק%20ברשתות%20החברתיות."
-          en: "https://wa.me/972547838645?text=Hello%20Katya%2C%20I%20would%20like%20to%20get%20details%20about%20personal%20social%20media%20marketing%20training."
-          ru: "https://wa.me/972547838645?text=Здравствуйте%20Катя%2C%20я%20хочу%20узнать%20подробнее%20об%20индивидуальном%20обучении%20маркетингу%20в%20социальных%20сетях."
+          he: "https://wa.me/972547838645?text=שלום%20קטיה%2C%20אשמח%20לקבל%20פרטים%20על%20הדרכה%20אישית%20לשיווק%20וקידום%20העסק%20ברשתות%20החברתיות."
+          en: "https://wa.me/972547838645?text=Hello%20Katya%2C%20I%20would%20like%20to%20get%20details%20about%20personal%20training%20in%20marketing%20and%20promoting%20my%20business%20on%20social%20media."
+          ru: "https://wa.me/972547838645?text=Здравствуйте%20Катя%2C%20хочу%20узнать%20подробнее%20об%20индивидуальном%20обучении%20маркетингу%20и%20продвижению%20бизнеса%20в%20социальных%20сетях."
     title:
       he: הדרכה אישית לשיווק ברשתות החברתיות לבעלי עסקים
       en: Personal Social Media Marketing Training for Business Owners

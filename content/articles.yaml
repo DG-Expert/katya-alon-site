@@ -278,6 +278,7 @@ articles:
   - slug: instagram-marketing-funnel
     order: 7
     published: "2026-11-09"
+    updated: "2026-12-28"
     service_anchor: service-marketing-strategy
     title: {he: "משפך שיווקי באינסטגרם: איך הופכים צפיות ללקוחות משלמים?", en: "Marketing Funnel on Instagram: How Do You Turn Views into Paying Clients?", ru: "Маркетинговая воронка в Instagram: как превратить просмотры в платящих клиентов?"}
     seo_title: {he: "משפך שיווקי באינסטגרם: איך להפוך עוקבים ללקוחות?", en: "Marketing Funnel on Instagram: How to Turn Followers into Clients?", ru: "Маркетинговая воронка в Instagram: как превратить подписчиков в клиентов?"}
@@ -293,10 +294,10 @@ articles:
       - p: {he: "לכן, אסטרטגיית תוכן נכונה צריכה להתייחס לצרכים השונים של האנשים שנחשפים לעסק.", en: "That is why a proper content strategy needs to address the different needs of the people who are exposed to the business.", ru: "Поэтому правильная контент-стратегия должна учитывать разные потребности людей, которые знакомятся с бизнесом."}
       - h2: {he: "איך בונים משפך שיווקי באינסטגרם?", en: "How Do You Build a Marketing Funnel on Instagram?", ru: "Как построить маркетинговую воронку в Instagram?"}
       - p: {he: "אני עובדת עם ארבעה סוגי תוכן מרכזיים:", en: "I work with four main types of content:", ru: "Я работаю с четырьмя основными типами контента:"}
-      - strong: {he: "1. תוכן שמושך תשומת לב", en: "1. Content that attracts attention", ru: "1. Контент, который привлекает внимание"}
-      - p: {he: "בשלב הראשון המטרה היא להגיע לקהל רחב ורלוונטי ולגרום לאנשים חדשים להכיר את העסק.", en: "At the first stage, the goal is to reach a broad, relevant audience and get new people to get to know the business.", ru: "На первом этапе цель — охватить широкую и релевантную аудиторию и познакомить новых людей с бизнесом."}
+      - strong: {he: "1. תוכן שמזהה את הבעיה", en: "1. Content that identifies the problem", ru: "1. Контент, который называет проблему"}
+      - p: {he: "בשלב הראשון מדברים על בעיה שהלקוחות מזהים אצל עצמם. כך מושכים תשומת לב, מגיעים לקהל רחב ורלוונטי וגורמים לאנשים חדשים להכיר את העסק.", en: "At the first stage, you talk about a problem that clients recognise in themselves. This attracts attention, reaches a broad, relevant audience, and introduces new people to the business.", ru: "На первом этапе вы говорите о проблеме, которую клиенты узнают у себя. Так вы привлекаете внимание, охватываете широкую и релевантную аудиторию и знакомите новых людей с бизнесом."}
       - strong: {he: "2. תוכן שנותן מידע וערך", en: "2. Content that provides information and value", ru: "2. Контент, который даёт информацию и ценность"}
-      - p: {he: "כאן אנחנו עוזרים לאנשים להבין את הבעיה שלהם, להכיר פתרונות ולגלות את הידע והמקצועיות שלנו.", en: "Here we help people understand their problem, learn about solutions, and discover our knowledge and professionalism.", ru: "Здесь мы помогаем людям понять свою проблему, узнать о решениях и увидеть наши знания и профессионализм."}
+      - p: {he: "כאן אנחנו עוזרים לאנשים להבין את הבעיה לעומק, להכיר פתרונות ולגלות את הידע והמקצועיות שלנו.", en: "Here we help people understand the problem in depth, learn about solutions, and discover our knowledge and professionalism.", ru: "Здесь мы помогаем людям глубже понять проблему, узнать о решениях и увидеть наши знания и профессионализм."}
       - strong: {he: "3. תוכן שבונה אמון", en: "3. Content that builds trust", ru: "3. Контент, который формирует доверие"}
       - p: {he: "המלצות, סיפורי לקוחות והצגת הניסיון המקצועי עוזרים לאנשים להרגיש בטוחים יותר בבחירה בעסק.", en: "Recommendations, client stories, and showcasing professional experience help people feel more confident choosing the business.", ru: "Рекомендации, истории клиентов и демонстрация профессионального опыта помогают людям увереннее выбирать бизнес."}
       - strong: {he: "4. תוכן שמניע למכירה", en: "4. Content that drives a sale", ru: "4. Контент, который подталкивает к покупке"}
@@ -358,13 +359,15 @@ articles:
   - slug: facebook-instagram-advertising-cost
     order: 9
     published: "2026-12-27"
+    updated: "2026-12-28"
     service_anchor: service-paid-advertising
     title: {he: "כמה עולה פרסום בפייסבוק ובאינסטגרם לעסק קטן?", en: "How Much Does Facebook and Instagram Advertising Cost for a Small Business?", ru: "Сколько стоит реклама в Facebook и Instagram для малого бизнеса?"}
     seo_title: {he: "כמה עולה פרסום בפייסבוק ובאינסטגרם לעסק קטן?", en: "Facebook and Instagram Advertising Cost for Small Businesses", ru: "Сколько стоит реклама в Facebook и Instagram для бизнеса?"}
     meta_description: {he: "כמה עולה פרסום בפייסבוק ובאינסטגרם? עם איזה תקציב יומי כדאי לעבוד, ממה מושפע מחיר הפנייה ואיך מחשבים אם הפרסום משתלם לעסק.", en: "How much does Facebook and Instagram advertising cost? The daily budget I recommend, what affects the cost of an enquiry, and how to check that it pays off.", ru: "Сколько стоит реклама в Facebook и Instagram? Какой дневной бюджет я рекомендую, от чего зависит цена обращения и как понять, окупается ли реклама."}
     blocks:
       - p: {he: "כמעט כל בעל עסק ששוקל לפרסם בפייסבוק ובאינסטגרם שואל קודם כול: כמה זה יעלה לי?", en: "Almost every business owner who is considering advertising on Facebook and Instagram asks first: how much will it cost me?", ru: "Почти каждый владелец бизнеса, который думает о рекламе в Facebook и Instagram, сначала спрашивает: сколько это будет стоить?"}
-      - p: {he: "התשובה הקצרה: את התקציב קובעים אתם. אני ממליצה להשקיע לפחות 50 ש״ח ביום בפרסום ממומן במטא, כלומר כ-1,500 ש״ח בחודש.", en: "The short answer: you set the budget. I recommend investing at least ILS 50 a day in paid advertising on Meta, which is about ILS 1,500 a month.", ru: "Короткий ответ: бюджет определяете вы. Я рекомендую вкладывать в платную рекламу в Meta не менее 50 ILS в день, то есть около 1 500 ILS в месяц."}
+      - p: {he: "התשובה הקצרה: את התקציב קובעים אתם. נקודת הפתיחה שאני ממליצה עליה לעסק קטן היא תקציב מדיה של 50 ש״ח ביום, כלומר כ-1,500 ש״ח לחודש של 30 יום.", en: "The short answer: you set the budget. The starting point I recommend for a small business is a media budget of ILS 50 a day, which is about ILS 1,500 for a 30-day month.", ru: "Короткий ответ: бюджет определяете вы. Для малого бизнеса я рекомендую начать с рекламного бюджета 50 ILS в день, то есть около 1 500 ILS за месяц из 30 дней."}
+      - p: {he: "תקציב נמוך יותר עלול להגביל את היכולת לאסוף נתונים ולבחון את הקמפיין. התקציב המדויק תלוי בתחום, במוצר, במטרת הקמפיין ובתחרות.", en: "A lower budget may limit your ability to collect data and evaluate the campaign. The exact budget depends on the field, the product, the campaign goal, and the competition.", ru: "Меньший бюджет может ограничить возможность собрать данные и оценить кампанию. Точный бюджет зависит от сферы, продукта, цели кампании и конкуренции."}
       - p: {he: "אבל השאלה החשובה יותר היא מה אתם מקבלים תמורת הכסף הזה.", en: "But the more important question is what you get for that money.", ru: "Но важнее другой вопрос: что вы получаете за эти деньги."}
       - h2: {he: "על מה משלמים כשמפרסמים בפייסבוק ובאינסטגרם?", en: "What Do You Pay for When You Advertise on Facebook and Instagram?", ru: "За что вы платите, когда рекламируетесь в Facebook и Instagram?"}
       - p: {he: "כשמדברים על מחיר הפרסום, כדאי להפריד בין שלוש עלויות:", en: "When you talk about the price of advertising, separate three costs:", ru: "Говоря о цене рекламы, стоит разделять три вида расходов:"}

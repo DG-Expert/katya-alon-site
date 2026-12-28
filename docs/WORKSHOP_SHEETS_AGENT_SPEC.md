@@ -26,7 +26,7 @@ Sheet tab "ניהול סדנאות"  --(bound Apps Script Publish.gs, custom men
    canonical JSON -> gzip -> base64 + sha256 + base blob SHA
    --(workflow_dispatch, fine-grained PAT Actions:write)--> GitHub Action
    Action: schema validate -> safe YAML AST update -> sync-event -> node tests -> branch + PR
-   Human reviewer merges -> Pages deploy; Worker/GAS deploy via gated workflows
+   Human reviewer merges -> owner runs Release manually -> Worker, then Pages; GAS by hand
 ```
 
 Trust model: sheet editors == trusted. Bound-script editors can read Script Properties, so the PAT is privileged; the PR review is the real gate. Stronger option (phase 3, optional): a separate standalone Apps Script / Worker "admin proxy" holding the PAT, with the Sheet calling it with a signed request; then sheet editors cannot read the PAT.
@@ -119,7 +119,7 @@ Phase 1 must not be described to the user as "fully automatic".
 ## 8. Rollback
 
 - Sheet: Restore from `main`, or version history; PR not merged: close it.
-- Merged: `git revert` via PR → Pages redeploys; Worker/GAS: redeploy previous commit through the gated workflow; GAS: previous deployment version.
+- Merged: `git revert` via PR, then run Release manually; Worker/GAS: redeploy previous commit through the gated workflow; GAS: previous deployment version.
 - Remove access: delete the PAT in GitHub, delete `GH_DISPATCH_TOKEN` property, remove the menu by deleting `Publish.gs`.
 
 ## 9. Open decisions for the owner

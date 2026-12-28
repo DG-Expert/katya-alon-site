@@ -6,9 +6,9 @@
 
 הזרימה המחייבת היא:
 
-`Google Sheets → sheet-workshop-drafts → CI → סקירת PR ואישור ידני → מיזוג ל-main → אישור production (אם הוגדר) → Worker → Pages`
+`Google Sheets → sheet-workshop-drafts → CI → סקירת PR ואישור ידני → מיזוג ל-main → הפעלה ידנית של Release → אישור production (אם הוגדר) → Worker → Pages`
 
-רק מיזוג ל-`main` או הפעלה ידנית של workflow מהענף `main` יכולים להפעיל פריסה. PR אינו מקבל סודות ואינו פורס דבר.
+רק הפעלה ידנית של ה-workflow בשם `Release` מהענף `main` מפעילה פריסה. מיזוג ל-`main` אינו מפרסם דבר. PR אינו מקבל סודות ואינו פורס דבר.
 
 ## מה CI בודק
 
@@ -43,20 +43,22 @@
 
 השינוי הדינמי לאירוע נשמר ב-`Code.gs` החי, אך ה-Web App **עדיין לא קיבל גרסת deployment חדשה**. שמירת הקוד בעורך אינה מעדכנת את ה-URL הפעיל.
 
-לפני המיזוג שמפעיל Worker עם payload האירוע החדש:
+לפני הפעלת Release שמפרסם Worker עם payload האירוע החדש:
 
 1. בדקו את `gas/Code.gs` ואת ה-patch שנוצר ב-`node scripts/make-gas-patch.mjs`.
 2. ב-Apps Script פתחו `Deploy → Manage deployments → Edit`.
 3. בחרו `New version`, פרסו, וודאו שה-URL הפעיל נשאר אותו URL.
 4. בצעו בדיקה מבוקרת רק באישור בעלת המערכת. ה-workflow עצמו אינו שולח הרשמת ניסיון.
 
-כל שינוי עתידי ב-GAS מחייב גרסת Web App חדשה באופן ידני. סדר הבטיחות הוא GAS תחילה, אחר כך מיזוג שמפרסם Worker, ולבסוף Pages.
+כל שינוי עתידי ב-GAS מחייב גרסת Web App חדשה באופן ידני. סדר הבטיחות הוא GAS תחילה, אחר כך Release שמפרסם Worker, ולבסוף Pages.
 
-## פריסה אחרי מיזוג
+## פריסה ידנית אחרי מיזוג
+
+אפשר למזג כמה PRים ברצף ולפרסם את כולם יחד: ב-GitHub נכנסים ל-`Actions → Release → Run workflow`, משאירים את הענף `main` ומאשרים. ריצה אחת מפרסמת את כל מה שמוזג ל-`main` עד לרגע ההפעלה.
 
 `.github/workflows/release.yml` רץ בסדר קשיח וללא ביטול ריצה קודמת:
 
-1. מאמת שה-ref הוא `main`, מייצר metadata ובודק את הקוד ב-checkout נקי.
+1. מאמת שה-ref הוא `main`, משווה את הגדרות ההרשמה המוגנות לגרסה האחרונה שפורסמה בהצלחה, מייצר metadata ובודק את הקוד ב-checkout נקי.
 2. נכנס ל-environment `production`, בודק קיום credentials ומפרסם את ה-Worker באמצעות `cloudflare/wrangler-action@v4` מתוך `worker/`.
 3. מבצע בקשת `OPTIONS` בלבד ל-endpoint ובודק CORS. אין POST ואין הרשמה אמיתית.
 4. רק אחרי הצלחת ה-Worker, בונה ארטיפקט סטטי מצומצם ומפרסם ל-GitHub Pages.
@@ -84,7 +86,7 @@
 ## חזרה לאחור
 
 - לפני מיזוג: מתקנים בדחיפת Sheet נוספת לאותו ענף, או סוגרים את ה-PR. production לא השתנה.
-- אחרי מיזוג: יוצרים `Revert` כ-PR, בודקים וממזגים. המיזוג מפרסם מחדש Worker ולאחריו Pages מהמצב הקודם.
-- אם Worker נכשל אחרי פריסה ולפני Pages: משתמשים מיד ב-Cloudflare Rollback לגרסה הקודמת או ממזגים revert מאושר; לא מפעילים רישום אמיתי לצורך בדיקה.
+- אחרי מיזוג: יוצרים `Revert` כ-PR, בודקים, ממזגים ומפעילים `Release` ידנית. הריצה מפרסמת מחדש Worker ולאחריו Pages מהמצב הקודם.
+- אם Worker נכשל אחרי פריסה ולפני Pages: משתמשים מיד ב-Cloudflare Rollback לגרסה הקודמת או ממזגים revert מאושר ומפעילים `Release`; לא מפעילים רישום אמיתי לצורך בדיקה.
 - GAS: ב-Apps Script חוזרים ל-deployment version הקודמת. פעולה זו ידנית ונפרדת מ-GitHub.
 - אם credential נחשף: מבטלים אותו אצל הספק, מחליפים את secret ב-environment, ובודקים לוגים בלי להעתיק ערכים למסמכים או ל-PR.

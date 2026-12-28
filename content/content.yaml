@@ -132,8 +132,8 @@ clients:
     logo: "./assets/clients/דר_עומר_וולף.png"
   - name:
       he: 'ד"ר עלא מלחם'
-      en: "Dr. Alaa Makhoul"
-      ru: "Доктор Алаа Махул"
+      en: "Dr. Alla Melhem"
+      ru: "Доктор Алла Мелхем"
     logo: "./assets/clients/דר_עלא_מלחם.png"
   - name:
       he: "מעדנה סדנאות שף"

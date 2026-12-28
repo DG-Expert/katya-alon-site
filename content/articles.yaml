@@ -163,7 +163,7 @@ articles:
   - slug: social-media-marketing-yourself
     order: 4
     published: "2026-10-28"
-    updated: "2026-12-11"
+    updated: "2026-12-28"
     service_anchor: service-social-media-content
     title: {he: "איך לשווק את העסק לבד ברשתות החברתיות?", en: "How to Market Your Business on Social Media Yourself", ru: "Как самостоятельно продвигать бизнес в социальных сетях"}
     seo_title: {he: "איך לשווק את העסק לבד ברשתות החברתיות?", en: "How to Market Your Business on Social Media Yourself", ru: "Как самостоятельно продвигать бизнес в социальных сетях"}
@@ -182,6 +182,8 @@ articles:
       - p: {he: "כי אף אחד לא מכיר את העסק שלכם כמוכם.", en: "Because no one knows your business as well as you do.", ru: "Потому что никто не знает ваш бизнес так, как вы."}
       - p: {he: "אתם מכירים את הלקוחות, את השאלות שהם שואלים, את הבעיות שלהם ואת היתרונות של המוצר או השירות שלכם.", en: "You know the clients, the questions they ask, their problems, and the advantages of your product or service.", ru: "Вы знаете клиентов, их вопросы и проблемы, а также преимущества своего продукта или услуги."}
       - p: {he: "כשמשלבים את הידע הזה עם הבנה מקצועית בשיווק באינסטגרם ובפייסבוק, אפשר ליצור תוכן שמרגיש אמיתי, מעניין ומדויק יותר.", en: "When this knowledge is combined with professional understanding of Instagram and Facebook marketing, you can create content that feels more genuine, interesting, and precise.", ru: "Если объединить эти знания с профессиональным пониманием маркетинга в Instagram и Facebook, можно создавать более живой, интересный и точный контент."}
+      - p: {he: "קראו גם: איך לשווק את עצמך, גם אם המצלמה מלחיצה אותך?", en: "Read also: how do you market yourself, even if the camera makes you nervous?", ru: "Читайте также: как продвигать себя, даже если вы боитесь камеры?"}
+        link_slug: how-to-market-yourself
       - h2: {he: "אז איך מתחילים לשווק את העסק לבד?", en: "So How Do You Start Marketing the Business Yourself?", ru: "Как начать продвигать бизнес самостоятельно?"}
       - p: {he: "במקום ללמוד עוד אפליקציה לעריכת סרטונים, אני ממליצה להתחיל מלימוד עקרונות השיווק ברשתות החברתיות.", en: "Instead of learning another video editing app, I recommend starting with the principles of social media marketing.", ru: "Вместо изучения ещё одного приложения для монтажа видео я рекомендую начать с принципов маркетинга в социальных сетях."}
       - p: {he: "להבין איך בונים אסטרטגיית תוכן, איך משתמשים נכון בפורמטים השונים ואיך מודדים תוצאות.", en: "Understand how to build a content strategy, use the different formats correctly, and measure results.", ru: "Разобраться, как строить контент-стратегию, правильно использовать разные форматы и измерять результаты."}
@@ -416,3 +418,62 @@ articles:
           slug: paid-advertising
           text: {he: "ניהול פרסום ממומן בפייסבוק ובאינסטגרם", en: "paid advertising management on Facebook and Instagram", ru: "ведение платной рекламы в Facebook и Instagram"}
       - p: {he: "מוזמנים ליצור איתי קשר ולבדוק מה מתאים לעסק שלכם.", en: "You are welcome to contact me and find out what suits your business.", ru: "Свяжитесь со мной, и мы разберёмся, что подходит вашему бизнесу."}
+
+  - slug: how-to-market-yourself
+    order: 10
+    published: "2026-12-28"
+    service_anchor: service-personal-social-media-training
+    title: {he: "איך לשווק את עצמך כבעל עסק, גם אם המצלמה מלחיצה אותך?", en: "How to Market Yourself as a Business Owner, Even If the Camera Makes You Nervous", ru: "Как продвигать себя владельцу бизнеса, даже если вы боитесь камеры?"}
+    seo_title: {he: "איך לשווק את עצמך נכון? מיתוג אישי לבעלי עסקים", en: "How to Market Yourself: Personal Branding for Business Owners", ru: "Как продвигать себя: личный бренд для владельцев бизнеса"}
+    meta_description: {he: "איך לשווק את עצמך ברשתות החברתיות בלי לרדוף אחרי טרנדים? ארבעה סוגי תוכן שבונים אמון, ודרך הדרגתית להתחיל לדבר מול המצלמה.", en: "How do you market yourself on social media without chasing trends? Four types of content that build trust, and a gradual way to start speaking on camera.", ru: "Как продвигать себя в соцсетях и не гнаться за трендами? Четыре типа контента, которые вызывают доверие, и постепенный способ начать говорить на камеру."}
+    blocks:
+      - p: {he: "אתם מקצוענים בתחום שלכם, אבל כשצריך לספר על זה ברשתות החברתיות, פתאום לא יודעים מה להגיד?", en: "You are a professional in your field, but when it is time to talk about it on social media, you suddenly do not know what to say?", ru: "Вы профессионал в своём деле, но когда нужно рассказать об этом в социальных сетях, вдруг не знаете, что сказать?"}
+      - p: {he: "הרבה בעלי עסקים שואלים אותי אם הם חייבים להצטלם, מה להעלות ולמה התוכן שלהם לא מביא פניות.", en: "Many business owners ask me whether they have to appear on camera, what to post, and why their content does not bring enquiries.", ru: "Многие владельцы бизнеса спрашивают меня, обязательно ли сниматься, что публиковать и почему их контент не приносит обращений."}
+      - p: {he: "לשווק את עצמך לא אומר להפוך לשחקן או לדבר על עצמך כל היום. זה אומר לעזור לאנשים להבין במה אתם טובים, ולמה אפשר לסמוך עליכם.", en: "Marketing yourself does not mean becoming an actor or talking about yourself all day. It means helping people understand what you are good at and why they can trust you.", ru: "Продвигать себя не значит стать актёром или весь день говорить о себе. Это значит помочь людям понять, в чём вы сильны и почему вам можно доверять."}
+      - h2: {he: "מה זה אומר לשווק את עצמך?", en: "What Does It Mean to Market Yourself?", ru: "Что значит продвигать себя?"}
+      - p: {he: "כשאתם נותני שירות או בעלי מקצוע, הלקוח לא בוחר רק שירות. הוא בוחר גם את האדם שיעשה את העבודה.", en: "When you provide a service or practise a profession, the client is not only choosing a service. They are also choosing the person who will do the work.", ru: "Если вы оказываете услуги или работаете по профессии, клиент выбирает не только услугу. Он выбирает и человека, который будет делать работу."}
+      - p: {he: "לכן עמוד שמציג רק עבודות, מוצרים או מבצעים מספר חלק מהסיפור. כדאי להראות גם איך אתם חושבים, מה חשוב לכם ואיך אתם פותרים בעיות.", en: "That is why a page that shows only projects, products, or offers tells just part of the story. It is worth also showing how you think, what matters to you, and how you solve problems.", ru: "Поэтому страница, на которой есть только работы, товары или акции, рассказывает лишь часть истории. Стоит показать и то, как вы думаете, что для вас важно и как вы решаете задачи."}
+      - h2: {he: "שלוש שאלות לפני שמתחילים", en: "Three Questions Before You Start", ru: "Три вопроса, прежде чем начать"}
+      - p: {he: "לפני שמעלים עוד פוסט, כתבו לעצמכם תשובה קצרה לכל שאלה:", en: "Before you publish another post, write yourself a short answer to each question:", ru: "Прежде чем публиковать ещё один пост, коротко ответьте себе на каждый вопрос:"}
+      - ul:
+          - {he: "איזו בעיה אתם פותרים, ולמי?", en: "What problem do you solve, and for whom?", ru: "Какую проблему вы решаете и для кого?"}
+          - {he: "מה אתם עושים אחרת מאחרים בתחום שלכם?", en: "What do you do differently from others in your field?", ru: "Что вы делаете иначе, чем другие в вашей сфере?"}
+          - {he: "מה הייתם רוצים שאנשים יזכרו אחרי שראו את העמוד שלכם?", en: "What would you like people to remember after seeing your page?", ru: "Что люди должны запомнить, посмотрев вашу страницу?"}
+      - p: {he: "התשובות האלה הן הבסיס. אם פרסום לא מתחבר לאף אחת מהן, כנראה שאין לו תפקיד.", en: "These answers are the foundation. If a post does not connect to any of them, it probably has no role.", ru: "Эти ответы и есть основа. Если публикация не связана ни с одним из них, скорее всего, у неё нет задачи."}
+      - h2: {he: "מה להעלות? ארבעה סוגי תוכן שבונים אמון", en: "What Should You Post? Four Types of Content That Build Trust", ru: "Что публиковать? Четыре типа контента, которые вызывают доверие"}
+      - p: {he: "אני עובדת עם משפך שיווקי בן ארבעה שלבים. הנה דוגמה של פיזיותרפיסטית שמשווקת את עצמה:", en: "I work with a marketing funnel that has four stages. Here is an example of a physiotherapist who markets herself:", ru: "Я работаю с маркетинговой воронкой из четырёх этапов. Вот пример физиотерапевта, которая продвигает себя:"}
+      - ul:
+          - {he: "זיהוי הבעיה: סרטון קצר על כאב גב אחרי יום עבודה מול המחשב.", en: "Identifying the problem: a short video about back pain after a day at the computer.", ru: "Определение проблемы: короткое видео о боли в спине после рабочего дня за компьютером."}
+          - {he: "מתן מידע: פוסט שמסביר מתי כדאי לפנות לבדיקה.", en: "Providing information: a post that explains when it is worth getting checked.", ru: "Информация: пост о том, когда стоит обратиться на осмотр."}
+          - {he: "בניית אמון: הסבר על מה קורה בפגישה הראשונה, צעד אחר צעד.", en: "Building trust: an explanation of what happens in the first session, step by step.", ru: "Доверие: рассказ о том, как проходит первая встреча, шаг за шагом."}
+          - {he: "מכירה: הזמנה ברורה לקבוע פגישה, עם דרך אחת פשוטה ליצור קשר.", en: "Selling: a clear invitation to book a session, with one simple way to get in touch.", ru: "Продажа: ясное приглашение записаться на встречу и один простой способ связаться."}
+      - p: {he: "להסבר המלא: איך בונים משפך שיווקי באינסטגרם?", en: "For the full explanation: how do you build a marketing funnel on Instagram?", ru: "Подробнее: как построить маркетинговую воронку в Instagram?"}
+        link_slug: instagram-marketing-funnel
+      - h2: {he: "חייבים להצטלם כדי לשווק את העסק?", en: "Do You Have to Be on Camera to Market Your Business?", ru: "Обязательно ли сниматься, чтобы продвигать бизнес?"}
+      - p: {he: "לא חייבים להתחיל מסרטון שבו אתם מדברים למצלמה. אפשר להתחיל בטקסט, בתמונות מהעבודה או בצילום של הידיים בזמן שאתם מסבירים.", en: "You do not have to start with a video in which you speak to the camera. You can start with text, photos from your work, or footage of your hands while you explain.", ru: "Не обязательно начинать с видео, где вы говорите на камеру. Можно начать с текста, фотографий с работы или съёмки рук, пока вы объясняете."}
+      - p: {he: "אבל כשאנשים רואים אתכם ושומעים אתכם, קל להם יותר להרגיש שהם מכירים אתכם. לכן כדאי להתקדם לשם, בקצב שלכם.", en: "But when people see and hear you, it is easier for them to feel that they know you. That is why it is worth moving in that direction, at your own pace.", ru: "Но когда люди видят и слышат вас, им легче почувствовать, что они вас знают. Поэтому стоит двигаться в эту сторону, в своём темпе."}
+      - h2: {he: "איך מתחילים לדבר מול המצלמה?", en: "How Do You Start Speaking on Camera?", ru: "Как начать говорить на камеру?"}
+      - ul:
+          - {he: "בחרו שאלה אחת שלקוחות שואלים אתכם הרבה. את התשובה אתם כבר יודעים בעל פה.", en: "Choose one question that clients often ask you. You already know the answer by heart.", ru: "Выберите один вопрос, который вам часто задают клиенты. Ответ вы уже знаете наизусть."}
+          - {he: "ענו עליה כאילו הלקוח יושב מולכם, ולא כאילו אתם על במה.", en: "Answer it as if the client were sitting in front of you, not as if you were on a stage.", ru: "Ответьте так, будто клиент сидит напротив вас, а не будто вы на сцене."}
+          - {he: "רשמו שלוש נקודות במקום טקסט מלא, כדי לא להקריא.", en: "Write three points instead of a full text, so that you do not read aloud.", ru: "Запишите три тезиса вместо полного текста, чтобы не читать вслух."}
+          - {he: "צלמו סרטון קצר לעצמכם, בלי לפרסם אותו. צלמו שוב, ורק אז החליטו.", en: "Film a short video for yourself without publishing it. Film it again, and only then decide.", ru: "Снимите короткое видео для себя, не публикуя его. Снимите ещё раз и только потом решайте."}
+          - {he: "אל תחפשו סרטון מושלם. חפשו סרטון שבו אתם נשמעים כמו עצמכם.", en: "Do not look for a perfect video. Look for one in which you sound like yourself.", ru: "Не ищите идеальное видео. Ищите то, в котором вы звучите как вы сами."}
+      - p: {he: "המטרה היא לא להפוך אתכם לשחקנים. המטרה היא שתעבירו את הידע והמקצועיות שלכם בצורה שמתאימה לכם.", en: "The goal is not to turn you into actors. The goal is for you to share your knowledge and professionalism in a way that suits you.", ru: "Цель не в том, чтобы сделать из вас актёров. Цель в том, чтобы вы передавали свои знания и профессионализм так, как подходит именно вам."}
+      - h2: {he: "טעויות נפוצות כשמשווקים את עצמכם", en: "Common Mistakes When Marketing Yourself", ru: "Частые ошибки в продвижении себя"}
+      - ul:
+          - {he: "רודפים אחרי טרנדים שלא קשורים למה שאתם עושים.", en: "Chasing trends that have nothing to do with what you do.", ru: "Гнаться за трендами, которые не связаны с вашим делом."}
+          - {he: "משקיעים בהפקה יפה, בלי אסטרטגיה מאחוריה.", en: "Investing in beautiful production with no strategy behind it.", ru: "Вкладываться в красивую съёмку, за которой нет стратегии."}
+          - {he: "מודדים הצלחה לפי צפיות ועוקבים, ולא לפי פניות ולקוחות.", en: "Measuring success by views and followers rather than enquiries and clients.", ru: "Оценивать успех по просмотрам и подписчикам, а не по обращениям и клиентам."}
+          - {he: "מדברים רק על עצמכם, ולא על הבעיה של הלקוח.", en: "Talking only about yourself and not about the client's problem.", ru: "Говорить только о себе, а не о проблеме клиента."}
+      - h2: {he: "אפשר לעשות את זה לבד?", en: "Can You Do It Yourself?", ru: "Можно ли делать это самостоятельно?"}
+      - p: {he: "אני מאמינה שכן. בעלי עסקים יכולים ללמוד לקדם את עצמם, במקום להסתמך תמיד על מנהל סושיאל. תוכן אותנטי שמציג את המומחיות שלכם ומייצר אמון חשוב יותר מהפקה מושלמת.", en: "I believe you can. Business owners can learn to promote themselves instead of always relying on a social media manager. Authentic content that shows your expertise and builds trust matters more than perfect production.", ru: "Я считаю, что да. Владельцы бизнеса могут научиться продвигать себя, а не всегда полагаться на SMM-менеджера. Искренний контент, который показывает вашу экспертность и вызывает доверие, важнее идеальной съёмки."}
+      - p: {he: "קראו גם: איך לשווק את העסק לבד ברשתות החברתיות?", en: "Read also: how do you market your business on social media yourself?", ru: "Читайте также: как самостоятельно продвигать бизнес в социальных сетях?"}
+        link_slug: social-media-marketing-yourself
+      - h2: {he: "רוצים ללמוד לשווק את עצמכם?", en: "Want to Learn to Market Yourself?", ru: "Хотите научиться продвигать себя?"}
+      - p: {he: "אני קטיה אלון, יועצת ואסטרטגית שיווקית עם 20 שנות ניסיון בשיווק ו-10 שנות ניסיון ברשתות החברתיות.", en: "I am Katya Alon, a marketing consultant and strategist with 20 years of marketing experience and 10 years of social media experience.", ru: "Я Катя Алон, маркетинговый консультант и стратег с 20-летним опытом в маркетинге и 10-летним опытом в социальных сетях."}
+      - p: {he: "ההתמודדות עם החשש מהמצלמה היא חלק מתהליך ההדרכה שלי, ולא שיעור נפרד. במסגרת הדרכה אישית לשיווק ברשתות החברתיות נבנה אסטרטגיה, נתכנן תוכן ותלמדו לדבר מול המצלמה בצורה טבעית.", en: "Dealing with camera anxiety is part of my training process, not a separate lesson. In personal social media marketing training, we build a strategy, plan content, and you learn to speak on camera naturally.", ru: "Работа со страхом камеры входит в мой процесс обучения, это не отдельный урок. На индивидуальном обучении маркетингу в социальных сетях мы выстраиваем стратегию, планируем контент, и вы учитесь естественно говорить на камеру."}
+        service_link:
+          slug: personal-social-media-training
+          text: {he: "הדרכה אישית לשיווק ברשתות החברתיות", en: "personal social media marketing training", ru: "индивидуальном обучении маркетингу в социальных сетях"}
+      - p: {he: "מוזמנים לפנות אליי ולספר לי על העסק שלכם.", en: "You are welcome to contact me and tell me about your business.", ru: "Напишите мне и расскажите о своём бизнесе."}

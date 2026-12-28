@@ -1,4 +1,5 @@
 # Add future episodes to `episodes`. Keep only author-provided facts; omit unknown dates and video metadata.
+# Each episode gets its own watch page at /podcasts/<slug>/. `uploaded` is the YouTube upload date and turns on the video markup.
 page:
   title: {he: "פודקאסטים וראיונות", en: "Podcasts and Interviews", ru: "Подкасты и интервью"}
   seo_title: {he: "פודקאסטים וראיונות | קטיה אלון", en: "Podcasts and Interviews | Katya Alon", ru: "Подкасты и интервью | Катя Алон"}
@@ -10,12 +11,16 @@ page:
     - {he: "בהמשך יתווספו לכאן שיחות וסרטונים נוספים.", en: "More conversations and videos will be added here over time.", ru: "Со временем здесь появятся новые беседы и видео."}
 ui:
   breadcrumbs_home: {he: "דף הבית", en: "Home", ru: "Главная"}
+  all_episodes: {he: "לכל הפודקאסטים והראיונות", en: "All podcasts and interviews", ru: "Все подкасты и интервью"}
   watch_on_youtube: {he: "לצפייה ב-YouTube", en: "Watch on YouTube", ru: "Смотреть на YouTube"}
 episodes:
-  - youtube_id: mqJPD6FFGIk
+  - slug: katya-alon-podcast-interview
+    youtube_id: mqJPD6FFGIk
     source_url: https://www.youtube.com/watch?v=mqJPD6FFGIk
     start_seconds: {he: 29, en: 29, ru: 0}
     title: {he: "קטיה אלון מתארחת בפודקאסט", en: "Katya Alon on a Podcast", ru: "Катя Алон в подкасте"}
+    seo_title: {he: "קטיה אלון מתארחת בפודקאסט | צפייה בסרטון", en: "Katya Alon on a Podcast | Watch the Video", ru: "Катя Алон в подкасте | Смотреть видео"}
+    meta_description: {he: "סרטון השיחה שבה קטיה אלון מתארחת בפודקאסט. השיחה בעברית, עם הקדמה קצרה ברוסית.", en: "Watch the filmed podcast conversation with Katya Alon. The conversation is in Hebrew, with a short introduction in Russian.", ru: "Видеозапись беседы с Катей Алон в подкасте. Беседа на иврите, с коротким вступлением на русском языке."}
     description: {he: "צפו בשיחה המצולמת שבה השתתפתי.", en: "Watch the filmed conversation in which I took part.", ru: "Посмотрите записанную беседу, в которой я приняла участие."}
     language_note: {he: "השיחה מתקיימת בעברית, עם הקדמה קצרה ברוסית בתחילת הסרטון.", en: "The conversation is in Hebrew, with a short Russian introduction at the beginning of the video.", ru: "Беседа проходит на иврите, с коротким вступлением на русском языке в начале видео."}
     iframe_title: {he: "סרטון YouTube: קטיה אלון מתארחת בפודקאסט", en: "YouTube video: Katya Alon on a Podcast", ru: "Видео YouTube: Катя Алон в подкасте"}

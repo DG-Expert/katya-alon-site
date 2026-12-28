@@ -25,8 +25,8 @@ test('Pages smoke check requests and validates every canonical path', async () =
     const lang = String(url).includes('/en/') ? 'en' : String(url).includes('/ru/') ? 'ru' : 'he';
     return new Response(`<!doctype html><html lang="${lang}"><head><link rel="canonical" href="https://katya-alon.com/${lang === 'he' ? '' : `${lang}/`}"></head></html>`, { status: 200 });
   });
-  assert.equal(requested.length, withWorkshop ? 54 : 51);
-  for (const path of ['', ...(withWorkshop ? ['workshops.html'] : []), 'articles/', 'podcasts/', 'articles/organic-instagram-marketing/', 'services/marketing-strategy/', 'services/social-media-content/', 'services/personal-social-media-training/']) {
+  assert.equal(requested.length, withWorkshop ? 57 : 54);
+  for (const path of ['', ...(withWorkshop ? ['workshops.html'] : []), 'articles/', 'podcasts/', 'podcasts/katya-alon-podcast-interview/', 'articles/organic-instagram-marketing/', 'services/marketing-strategy/', 'services/social-media-content/', 'services/personal-social-media-training/']) {
     assert.ok(requested.includes(`https://example.test/project/${path}`));
     assert.ok(requested.includes(`https://example.test/project/en/${path}`));
     assert.ok(requested.includes(`https://example.test/project/ru/${path}`));

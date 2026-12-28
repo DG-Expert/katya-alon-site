@@ -38,6 +38,7 @@ export async function checkPages(baseUrl, fetchImpl = fetch) {
   const articles = yaml.load(readFileSync(new URL('../content/articles.yaml', import.meta.url), 'utf8')).articles;
   const content = yaml.load(readFileSync(new URL('../content/content.yaml', import.meta.url), 'utf8'));
   const services = enabledServices(content);
+  const episodes = yaml.load(readFileSync(new URL('../content/podcasts.yaml', import.meta.url), 'utf8')).episodes;
   const pages = ['he', 'en', 'ru'].flatMap(lang => {
     const prefix = lang === 'he' ? '' : `${lang}/`;
     return [
@@ -45,6 +46,7 @@ export async function checkPages(baseUrl, fetchImpl = fetch) {
       ...(workshopPageEnabled(content) ? [[`${prefix}workshops.html`, lang]] : []),
       [`${prefix}articles/`, lang],
       [`${prefix}podcasts/`, lang],
+      ...episodes.map(episode => [`${prefix}podcasts/${episode.slug}/`, lang]),
       ...articles.map(article => [`${prefix}articles/${article.slug}/`, lang]),
       ...services.map(service => [`${prefix}services/${service.slug}/`, lang])
     ];

@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import yaml from 'js-yaml';
-import { buildPages, enabledServices, workshopPageEnabled, escapeHtml, LANGUAGES, renderArticle, renderPodcasts, routeFor, urlFor } from '../scripts/build-pages.mjs';
+import { buildPages, enabledServices, workshopPageEnabled, escapeHtml, LANGUAGES, renderArticle, renderEpisode, renderPodcasts, routeFor, urlFor } from '../scripts/build-pages.mjs';
 
 const root = new URL('../', import.meta.url);
 const source = yaml.load(readFileSync(new URL('content/articles.yaml', root), 'utf8'));
@@ -131,6 +131,35 @@ test('podcast hubs have localized SEO, safe responsive embeds, language starts a
   const escaped = renderPodcasts(template, contentYaml, unsafe, 'he');
   assert.ok(escaped.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.ok(!escaped.includes('<h2><script>'));
+});
+
+test('every episode has its own watch page, with video markup only when the upload date is known', () => {
+  const podcastsYaml = readFileSync(new URL('../content/podcasts.yaml', import.meta.url), 'utf8');
+  const { episodes } = yaml.load(podcastsYaml);
+  const template = readFileSync(new URL('../scripts/templates/podcasts.html', import.meta.url), 'utf8');
+  const contentYaml = readFileSync(new URL('../content/content.yaml', import.meta.url), 'utf8');
+  const undated = podcastsYaml.replace(/^    uploaded:.*\n/gm, '');
+  const dated = undated.replace(/^(    youtube_id: .*\n)/gm, '$1    uploaded: "2020-01-02"\n');
+  const graphOf = html => JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+  for (const lang of LANGUAGES) {
+    const hub = renderPodcasts(template, contentYaml, podcastsYaml, lang);
+    for (const episode of episodes) {
+      const url = urlFor(lang, 'episode', episode.slug);
+      const html = renderEpisode(template, contentYaml, dated, episode.slug, lang);
+      assert.ok(hub.includes(`href="${routeFor(lang, 'episode', episode.slug)}"`));
+      assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
+      assert.equal(count(html, /<h1\b/g), 1);
+      assert.equal(count(html, /<iframe\b/g), 1);
+      assert.doesNotMatch(html, /<iframe [^>]*loading="lazy"/);
+      assert.doesNotMatch(html, /\{\{/);
+      const video = graphOf(html).find(entry => entry['@type'] === 'VideoObject');
+      assert.equal(video.uploadDate, '2020-01-02');
+      assert.equal(video.name, episode.title[lang]);
+      assert.equal(video.url, url);
+      assert.ok(video.thumbnailUrl[0].includes(episode.youtube_id) && video.embedUrl.endsWith(episode.youtube_id));
+      assert.ok(!graphOf(renderEpisode(template, contentYaml, undated, episode.slug, lang)).some(entry => entry['@type'] === 'VideoObject'));
+    }
+  }
 });
 
 test('every article retains its complete language body and SEO graph', () => {

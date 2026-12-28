@@ -11,7 +11,8 @@ const projectRoot = new URL('../', import.meta.url);
 const readProjectFile = path => readFileSync(new URL(path, projectRoot), 'utf8');
 const withWorkshop = workshopPageEnabled(yaml.load(readProjectFile('content/content.yaml')));
 const workshopFiles = withWorkshop ? ['workshops.html'] : [];
-const pageCount = LANGUAGES.length * (withWorkshop ? 18 : 17);
+const pageCount = LANGUAGES.length * (withWorkshop ? 19 : 18);
+const episodeSlugs = yaml.load(readProjectFile('content/podcasts.yaml')).episodes.map(episode => episode.slug);
 const serviceSlugs = enabledServices(yaml.load(readProjectFile('content/content.yaml'))).map(service => service.slug);
 
 test('robots.txt allows Googlebot and advertises the canonical sitemap', () => {
@@ -41,8 +42,8 @@ test('sitemap contains exactly the reciprocal multilingual canonical endpoints',
   for (const entry of entries) {
     const location = entry.match(/<loc>([^<]+)<\/loc>/)[1];
     const path = new URL(location).pathname;
-    const [, section, slug = ''] = path.match(/\/(articles|services)\/([^/]+)\/$/) || [];
-    const page = section === 'services' ? 'service' : slug ? 'article' : path.endsWith('/articles/') ? 'articles' : path.endsWith('/podcasts/') ? 'podcasts' : path.endsWith('workshops.html') ? 'workshops' : 'home';
+    const [, section, slug = ''] = path.match(/\/(articles|services|podcasts)\/([^/]+)\/$/) || [];
+    const page = section === 'services' ? 'service' : section === 'podcasts' ? 'episode' : slug ? 'article' : path.endsWith('/articles/') ? 'articles' : path.endsWith('/podcasts/') ? 'podcasts' : path.endsWith('workshops.html') ? 'workshops' : 'home';
     for (const lang of LANGUAGES) assert.ok(entry.includes(`hreflang="${lang}" href="${urlFor(lang, page, slug)}"`));
     assert.ok(entry.includes(`hreflang="x-default" href="${urlFor('he', page, slug)}"`));
     assert.equal((entry.match(/<xhtml:link /g) || []).length, 4);
@@ -118,7 +119,7 @@ test('page generation is deterministic', () => {
   const slugs = ['organic-instagram-marketing', 'instagram-facebook-paid-advertising', 'instagram-followers-no-customers', 'social-media-marketing-yourself', 'marketing-consultant-small-business', 'instagram-marketing-myths-2026', 'instagram-marketing-funnel', 'instagram-posting-frequency-2026', 'facebook-instagram-advertising-cost'];
   const paths = LANGUAGES.flatMap(lang => {
     const prefix = lang === 'he' ? '' : `${lang}/`;
-    return [`${prefix}index.html`, ...workshopFiles.map(file => `${prefix}${file}`), `${prefix}articles/index.html`, `${prefix}podcasts/index.html`, ...slugs.map(slug => `${prefix}articles/${slug}/index.html`),
+    return [`${prefix}index.html`, ...workshopFiles.map(file => `${prefix}${file}`), `${prefix}articles/index.html`, `${prefix}podcasts/index.html`, ...episodeSlugs.map(slug => `${prefix}podcasts/${slug}/index.html`), ...slugs.map(slug => `${prefix}articles/${slug}/index.html`),
       ...serviceSlugs.map(slug => `${prefix}services/${slug}/index.html`)];
   });
   assert.equal(paths.length, pageCount);

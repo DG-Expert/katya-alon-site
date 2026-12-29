@@ -1,9 +1,18 @@
 name: Release
+# GitHub fixes a run's name when it starts and cannot look up pull requests for
+# it. A run started without a title therefore only works out the title and
+# starts a second run that carries it; only that second run publishes.
+run-name: ${{ inputs.title || 'הכנת פרסום' }}
 
 # Manual only: merging to main does not deploy. One run publishes everything
 # that was merged to main since the previous release.
 on:
   workflow_dispatch:
+    inputs:
+      title:
+        description: "להשאיר ריק: השם נקבע לבד לפי כותרות ה-PR"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -24,9 +33,34 @@ jobs:
             exit 1
           fi
 
+  prepare:
+    name: Name the release and start it
+    needs: main-guard
+    if: inputs.title == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Start the release under the titles of its pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base_ref="$(node scripts/release-changes.mjs base)"
+          title="$(node scripts/release-changes.mjs title "$base_ref")"
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main --raw-field "title=$title"
+          echo "הפרסום התחיל בהרצה נפרדת בשם: $title" >> "$GITHUB_STEP_SUMMARY"
+
   validate:
     name: Validate release from a clean checkout
     needs: main-guard
+    if: inputs.title != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -52,11 +86,9 @@ jobs:
         run: |
           # A release can hold several merges, so compare with the last released
           # commit and not only with the previous commit on main.
-          base_ref="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
-          if [ -z "$base_ref" ]; then
-            base_ref="HEAD^"
-          fi
+          base_ref="$(node scripts/release-changes.mjs base)"
           echo "Comparing with $base_ref"
+          node scripts/release-changes.mjs summary "$base_ref" >> "$GITHUB_STEP_SUMMARY"
           node scripts/validate-workshop.mjs --base-ref "$base_ref"
 
       - name: Generate Worker event metadata

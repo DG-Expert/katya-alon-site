@@ -96,6 +96,8 @@ test('client recommendations are page text in every language, without review mar
     for (const part of quoted.flatMap(item => [...item.quote, ...(item.quote_more || [])])) {
       assert.equal(count(page, `<p>${escapeHtml(part[lang])}</p>`), 1, `missing: ${part[lang]}`);
     }
+    // Recreated images are never offered as the original screenshot.
+    assert.equal(count(page, `>${escapeHtml(content.recommendations.quote_screenshot_label[lang])}<`), quoted.filter(item => !item.recreated).length);
     // Google does not allow review stars for a business that reviews itself.
     assert.doesNotMatch(html, /"(?:Review|AggregateRating)"/);
   }

@@ -1141,6 +1141,10 @@ recommendations:
     he: צילום מסך של המלצה מוואטסאפ
     en: WhatsApp recommendation screenshot
     ru: Скриншот отзыва из WhatsApp
+  recreated_image_alt:
+    he: המלצה של לקוח
+    en: Client recommendation
+    ru: Отзыв клиента
   quote_more_label:
     he: להמשך ההמלצה
     en: Read the rest
@@ -1150,7 +1154,8 @@ recommendations:
     en: See the original screenshot
     ru: Смотреть оригинальный скриншот
   # quote / quote_more: the client's own words, copied from the screenshot (en and ru are translations).
-  # Items without a quote show only the envelope.
+  # Items without a quote show only the envelope. recreated: the words are the client's, approved by them, but the
+  # image was made again without private details, so it is not called an original screenshot.
   items:
     - envelope: "./assets/images/recommend-1-env.webp"
       screenshot: "./assets/images/recommend-1.webp"
@@ -1228,12 +1233,38 @@ recommendations:
           ru: "И действительно, моя группа растёт всё больше и больше при затратах 50 шекелей в день. [...]"
     - envelope: "./assets/images/recommend-7-env.webp"
       screenshot: "./assets/images/recommend-7.webp"
+      recreated: true
+      quote:
+        - he: "ממליץ בחום על קטיה. היא חדה, סבלנית, מקצועית, ויודעת להסביר דברים בצורה פשוטה גם למי שלא מגיע מהתחום"
+          en: "I warmly recommend Katya. She is sharp, patient, professional, and knows how to explain things simply even to someone who doesn't come from the field"
+          ru: "Тепло рекомендую Катю. Она проницательная, терпеливая, профессиональная и умеет просто объяснять даже тем, кто не из этой сферы"
     - envelope: "./assets/images/recommend-8-env.webp"
       screenshot: "./assets/images/recommend-8.webp"
+      recreated: true
+      quote:
+        - he: "קטיה, תודה רבה על הליווי שלך. הגעתי מאוד מבולבלת לגבי איך העסק שלי צריך להיראות ברשת, ואחרי העבודה איתך הכל נהיה הרבה יותר ברור, מסודר ומקצועי"
+          en: "Katya, thank you very much for your guidance. I came very confused about how my business should look online, and after working with you everything became much clearer, more organised and more professional"
+          ru: "Катя, большое спасибо за твоё сопровождение. Я пришла очень растерянной насчёт того, как мой бизнес должен выглядеть в сети, а после работы с тобой всё стало намного понятнее, упорядоченнее и профессиональнее"
     - envelope: "./assets/images/recommend-9-env.webp"
       screenshot: "./assets/images/recommend-9.webp"
+      recreated: true
+      quote:
+        - he: "קטיה, רציתי לומר תודה. כבר מהשיחה הראשונה הרגשתי שאת מבינה ישר מה צריך לעשות ואיפה הבעיה"
+          en: "Katya, I wanted to say thank you. From the very first conversation I felt that you understood straight away what needs to be done and where the problem is"
+          ru: "Катя, хочу сказать спасибо. Уже с первого разговора у меня было чувство, что ты сразу понимаешь, что нужно делать и в чём проблема"
+        - he: "קיבלתי ממך כיוון ברור, צעדים פרקטיים, וזה נתן לי הרבה ביטחון!"
+          en: "I got a clear direction and practical steps from you, and it gave me a lot of confidence!"
+          ru: "Ты дала мне ясное направление, практические шаги, и это придало мне много уверенности!"
     - envelope: "./assets/images/recommend-10-env.webp"
       screenshot: "./assets/images/recommend-10.webp"
+      recreated: true
+      quote:
+        - he: "קטיה, אין לי מילים. עזרת לי לדייק את המסר שלי, להבין איך לדבר לקהל שלי, וגם לראות את העסק שלי בצורה הרבה יותר מקצועית!"
+          en: "Katya, I have no words. You helped me sharpen my message, understand how to speak to my audience, and also see my business in a much more professional way!"
+          ru: "Катя, у меня нет слов. Ты помогла мне уточнить моё сообщение, понять, как говорить с моей аудиторией, и увидеть свой бизнес гораздо профессиональнее!"
+        - he: "באמת הרגשתי שאת לא רק נותנת עצות, אלא ממש נכנסת לעומק ורואה את התמונה המלאה"
+          en: "I really felt that you don't just give advice, but truly go in depth and see the full picture"
+          ru: "У меня правда было чувство, что ты не просто даёшь советы, а по-настоящему вникаешь вглубь и видишь полную картину"
 
 process:
   title:

@@ -86,6 +86,22 @@ test('home prerender exposes the Hebrew H1, hero and section text without runnin
   assert.match(page, /<div id="recommendations-strip"><\/div>/);
 });
 
+test('client recommendations are page text in every language, without review markup', () => {
+  const { items, quotes_note: note } = content.recommendations;
+  const quoted = items.filter(item => item.quote);
+  assert.ok(quoted.length > 0);
+  for (const lang of ['he', 'en', 'ru']) {
+    const html = renderHome(indexHtml, contentYaml, lang);
+    const page = body(html);
+    for (const part of quoted.flatMap(item => [...item.quote, ...(item.quote_more || [])])) {
+      assert.equal(count(page, `<p>${escapeHtml(part[lang])}</p>`), 1, `missing: ${part[lang]}`);
+    }
+    assert.ok(page.includes(escapeHtml(note[lang])));
+    // Google does not allow review stars for a business that reviews itself.
+    assert.doesNotMatch(html, /"(?:Review|AggregateRating)"/);
+  }
+});
+
 test('workshop prerender exposes the Hebrew hero, program, FAQ and pricing without running JS', () => {
   const html = renderWorkshops(workshopsHtml, workshopYaml);
   assertCrawlableHead(html, { title: workshop.meta.title.he, description: workshop.meta.description.he, url: 'https://katya-alon.com/workshops.html', page: 'workshops' });

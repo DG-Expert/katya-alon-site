@@ -200,7 +200,7 @@ export function renderHome(html, contentYaml, lang = 'he', mainJs = read('js/mai
     if (!nodes.has(key)) nodes.set(key, { textContent: '', innerHTML: '', attributes: {}, setAttribute(k, v) { this.attributes[k] = v; } });
     return nodes.get(key);
   };
-  const containers = ['about-paragraphs', 'trust-facts', 'services-list', 'audience-list', 'process-list', 'home-articles-list'];
+  const containers = ['about-paragraphs', 'trust-facts', 'services-list', 'audience-list', 'recommendation-quotes', 'process-list', 'home-articles-list'];
   const dataKey = selector => selector.match(/^\[data-content="([^"]+)"\]$/)?.[1];
   const document = {
     title: '',

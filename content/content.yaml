@@ -1141,19 +1141,95 @@ recommendations:
     he: צילום מסך של המלצה מוואטסאפ
     en: WhatsApp recommendation screenshot
     ru: Скриншот отзыва из WhatsApp
+  quotes_note:
+    he: מתוך הודעות הוואטסאפ של הלקוחות, בלי שמות. [...] מסמן קטע שלא צוטט.
+    en: From clients' WhatsApp messages, translated from Hebrew, without names. [...] marks a part that is not quoted.
+    ru: Из сообщений клиентов в WhatsApp, перевод с иврита, без имён. [...] отмечает пропущенный фрагмент.
+  quote_more_label:
+    he: להמשך ההמלצה
+    en: Read the rest
+    ru: Читать дальше
+  quote_screenshot_label:
+    he: לצילום המסך המקורי
+    en: See the original screenshot
+    ru: Смотреть оригинальный скриншот
+  # quote / quote_more: the client's own words, copied from the screenshot (en and ru are translations).
+  # Items without a quote show only the envelope.
   items:
     - envelope: "./assets/images/recommend-1-env.webp"
       screenshot: "./assets/images/recommend-1.webp"
+      quote:
+        - he: "תודה קטיה על העבודה המשותפת. נהניתי מאוד. תקתקת לי את הדברים ופיתחת לי את העמוד העסקי והייתה לנו סינרגיה טובה מאוד. עמדת בזמנים והבטחות."
+          en: "Thank you, Katya, for the work together. I really enjoyed it. You got things done for me and developed my business page, and we had very good synergy. You kept to the deadlines and to your promises."
+          ru: "Спасибо, Катя, за совместную работу. Мне очень понравилось. Ты чётко всё сделала и развила мою бизнес-страницу, у нас была очень хорошая синергия. Ты соблюдала сроки и обещания."
+        - he: "ממליץ ואמליץ עליך בחום!"
+          en: "I recommend you warmly and will keep doing so!"
+          ru: "Тепло рекомендую тебя и буду рекомендовать!"
     - envelope: "./assets/images/recommend-2-env.webp"
       screenshot: "./assets/images/recommend-2.webp"
+      quote:
+        - he: "קטיה, תודה רבה רבה על היעוץ שלך, הטיפים והאסטרטגיה הכל כך נכונה שבנית לי עבור העסק עזרה לי מאוד מאוד להגדיל את הטראפיק בעמוד, דברים שאני לא חשבתי עליהם שפשוט עשו שינוי מטורף."
+          en: "Katya, thank you so, so much for your consulting. The tips and the strategy you built for my business, which was so right, helped me very, very much to increase the traffic on the page. Things I hadn't thought of simply made a crazy change."
+          ru: "Катя, огромное-огромное спасибо за твою консультацию. Советы и такая верная стратегия, которую ты построила для моего бизнеса, очень-очень помогли мне увеличить трафик на странице. То, что мне и в голову не приходило, просто дало сумасшедшие перемены."
+        - he: "תודה רבה רבה על העזרה, זה בהחלט עשה שינוי ממש לטובה בעמודי פייסבוק ואינסטגראם שלנו."
+          en: "Thank you so, so much for the help, it definitely made a real change for the better on our Facebook and Instagram pages."
+          ru: "Огромное-огромное спасибо за помощь, это определённо дало перемены к лучшему на наших страницах в Facebook и Instagram."
+        - he: "תודה ענקית...🩵🐶"
+          en: "A huge thank you...🩵🐶"
+          ru: "Огромнейшее спасибо...🩵🐶"
     - envelope: "./assets/images/recommend-3-env.webp"
       screenshot: "./assets/images/recommend-3.webp"
+      quote:
+        - he: "קטיה אני חייבת לספר לך! אני מתרגשת אני מעלה סרטון של עצמי מדברת בפעם ראשונה!"
+          en: "Katya, I have to tell you! I'm excited, I'm posting a video of myself talking for the first time!"
+          ru: "Катя, я должна тебе рассказать! Я волнуюсь, я впервые выкладываю видео, где говорю сама!"
+        - he: "נכון שכבר אמרתי לך אבל את לא מבינה כמה עזרת לי לשבור את המחסום הזה של המצלמה 🫶🏼❤️"
+          en: "I know I've already told you, but you don't understand how much you helped me break this camera barrier 🫶🏼❤️"
+          ru: "Да, я тебе уже говорила, но ты не представляешь, как ты помогла мне сломать этот барьер перед камерой 🫶🏼❤️"
     - envelope: "./assets/images/recommend-4-env.webp"
       screenshot: "./assets/images/recommend-4.webp"
+      quote:
+        - he: "רציתי שקטיה תלווה אותי בתחום הפרסום ברשתות החברתיות. לצערי היא הודיעה לי שאני יודע להסתדר לבד, והציעה לי פגישת יעוץ, בה תיתן לי תכנית פעולה עצמאית לביצוע."
+          en: "I wanted Katya to guide me in social media advertising. To my regret, she told me that I can manage on my own, and offered me a consulting meeting in which she would give me an action plan to carry out myself."
+          ru: "Я хотел, чтобы Катя сопровождала меня в рекламе в социальных сетях. К моему сожалению, она сообщила, что я и сам справлюсь, и предложила консультацию, на которой даст мне план действий для самостоятельного выполнения."
+        - he: "בשעה וקצת של פגישה סופר ממוקדת, היא פרסה לפני תכנית עבודה מפורטת שכל מה שעלי לעשות הוא להוציא לפועל."
+          en: "In a super-focused meeting of a little over an hour, she laid out a detailed work plan for me, and all I have to do is carry it out."
+          ru: "За час с небольшим суперсфокусированной встречи она разложила передо мной подробный план работы, который мне остаётся только выполнить."
+      quote_more:
+        - he: "ממליץ על קטיה כאדם סופר מקצועי, ובתחום שלי, חשוב מאוד, ישרה כמו סרגל ומחפשת לתת את השירות הנכון ללקוח, גם אם היא תרוויח ממנו פחות."
+          en: "I recommend Katya as a super-professional person and, very important in my field, straight as a ruler and looking to give the client the right service, even if she earns less from it."
+          ru: "Рекомендую Катю как суперпрофессионального человека и, что очень важно в моей сфере, прямую как линейка: она стремится дать клиенту правильную услугу, даже если заработает на этом меньше."
+        - he: "מומלצת בחום"
+          en: "Warmly recommended"
+          ru: "Очень рекомендую"
     - envelope: "./assets/images/recommend-5-env.webp"
       screenshot: "./assets/images/recommend-5.webp"
+      quote:
+        - he: "פתחנו את העסק בבת ים, רציתי להגיד לך תודה על היחס החם שנתת לנו ולעסק, על תכנית השיווק המעולה שהכנת לנו [...]"
+          en: "We opened the business in Bat Yam, and I wanted to thank you for the warm attention you gave us and the business, and for the excellent marketing plan you prepared for us [...]"
+          ru: "Мы открыли бизнес в Бат-Яме, и я хочу сказать тебе спасибо за тёплое отношение к нам и к бизнесу, за отличный маркетинговый план, который ты для нас подготовила [...]"
     - envelope: "./assets/images/recommend-6-env.webp"
       screenshot: "./assets/images/recommend-6.webp"
+      quote:
+        - he: "הגעתי לקטיה לפני כמה שבועות אחרי שלא הצלחתי למצוא איש ראוי שבאמת מבין ויודע מה הוא עושה בכל מה שקשור בעולם הסושיאל מדיה ומביא תוצאות."
+          en: "I came to Katya a few weeks ago, after I couldn't find a worthy person who really understands and knows what they are doing in everything related to the world of social media, and brings results."
+          ru: "Моё знакомство с Катей началось несколько недель назад, после того как мне не удалось найти достойного человека, который действительно понимает и знает, что делает, во всём, что связано с миром социальных сетей, и приносит результаты."
+        - he: "בעבר הוצאתי על זה עשרות אלפי שקלים וזה היה מפח נפש מבחינתי."
+          en: "In the past I spent tens of thousands of shekels on this, and it was a bitter disappointment for me."
+          ru: "Раньше у меня ушли на это десятки тысяч шекелей, и для меня это было горьким разочарованием."
+        - he: "מיד בפגישה הראשונה קטיה ידעה לדייק את המשפך השיווקי שלי והחליטה להתמקד רק בו."
+          en: "Right in the first meeting Katya knew how to sharpen my marketing funnel and decided to focus only on it."
+          ru: "Уже на первой встрече Катя сумела уточнить мою маркетинговую воронку и решила сосредоточиться только на ней."
+      quote_more:
+        - he: "יש לי קבוצת ווטסאפ של מאות אנשים, אני מעלה שם טיפים על עיצוב הבית ופרוייקטים לפני ואחרי ולקוחות מגיעים אליי מהקבוצה הזאת כשהם במצב בשלות מאוד גבוה ותוך זמן קצר אנחנו סוגרים."
+          en: "I have a WhatsApp group of hundreds of people. I post home design tips there and before-and-after projects, and clients come to me from this group when they are very ready, and within a short time we close."
+          ru: "У меня есть группа в WhatsApp на сотни человек, я выкладываю там советы по дизайну дома и проекты «до и после», и клиенты приходят ко мне из этой группы уже очень готовыми, и мы быстро заключаем сделку."
+        - he: "קטיה בחדות ראיה במיקוד ובמקצועיות שלה שכל כך מאפיין אותה, אמרה לי להתמקד רק בקבוצת הווטסאפ ולהגדיל אותה ולהמשיך עם מה שאני עושה."
+          en: "Katya, with the sharp eye, focus and professionalism that are so typical of her, told me to focus only on the WhatsApp group, to grow it and to carry on with what I am doing."
+          ru: "Катя, со свойственными ей зоркостью, фокусом и профессионализмом, сказала мне сосредоточиться только на группе в WhatsApp, увеличивать её и продолжать делать то, что я делаю."
+        - he: "ובאמת הקבוצה שלי גדלה עוד ועוד בעלות של 50 שח ליום. [...]"
+          en: "And indeed my group is growing more and more, at a cost of 50 shekels a day. [...]"
+          ru: "И действительно, моя группа растёт всё больше и больше при затратах 50 шекелей в день. [...]"
     - envelope: "./assets/images/recommend-7-env.webp"
       screenshot: "./assets/images/recommend-7.webp"
     - envelope: "./assets/images/recommend-8-env.webp"

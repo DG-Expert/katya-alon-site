@@ -114,7 +114,6 @@ function renderContent(lang) {
   setText('recommendations.subtitle', t(c.recommendations.subtitle, lang));
   renderRecommendationsStrip(c.recommendations.items, lang);
   renderRecommendationQuotes(c.recommendations, lang);
-  setText('recommendations.quotes_note', t(c.recommendations.quotes_note, lang));
 
   setText('process.title', t(c.process.title, lang));
   renderProcess(c.process.steps, lang);
@@ -250,6 +249,16 @@ function renderRecommendationQuotes(recommendations, lang) {
       </figcaption>
     </figure>
   ` : '').join('');
+
+  // Cards share one height; keep it while a long quote is open, so that only its own row grows.
+  container.onclick = event => {
+    if (!event.target.closest('summary') || container.querySelector('details[open]')) return;
+    const { height } = container.querySelector('.recommendation-quote').getBoundingClientRect();
+    container.style.setProperty('--quote-row', `minmax(${height}px, auto)`);
+  };
+  container.addEventListener?.('toggle', () => {
+    if (!container.querySelector('details[open]')) container.style.removeProperty('--quote-row');
+  }, true);
 }
 
 function renderAboutParagraphs(paragraphs, lang) {

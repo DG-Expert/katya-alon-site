@@ -1352,14 +1352,23 @@ body {
 }
 
 .recommendation-quotes {
-  columns: 3 280px;
-  column-gap: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1.25rem;
   margin-top: 1.5rem;
 }
 
+/* From two columns up, every card has the same height. */
+@media (min-width: 620px) {
+  .recommendation-quotes {
+    grid-auto-rows: var(--quote-row, 1fr);
+  }
+}
+
 .recommendation-quote {
-  break-inside: avoid;
-  margin: 0 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
   padding: 1.25rem;
   border-radius: 0.75rem;
   background-color: #590099;
@@ -1392,14 +1401,9 @@ body {
 }
 
 .recommendation-quote figcaption {
-  margin-top: 0.9rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
   font-size: 0.875rem;
-}
-
-.recommendation-quotes-note {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  text-align: center;
 }
 
 .recommendation-modal-backdrop-theme {

@@ -1141,10 +1141,6 @@ recommendations:
     he: צילום מסך של המלצה מוואטסאפ
     en: WhatsApp recommendation screenshot
     ru: Скриншот отзыва из WhatsApp
-  quotes_note:
-    he: מתוך הודעות הוואטסאפ של הלקוחות, בלי שמות. [...] מסמן קטע שלא צוטט.
-    en: From clients' WhatsApp messages, translated from Hebrew, without names. [...] marks a part that is not quoted.
-    ru: Из сообщений клиентов в WhatsApp, перевод с иврита, без имён. [...] отмечает пропущенный фрагмент.
   quote_more_label:
     he: להמשך ההמלצה
     en: Read the rest

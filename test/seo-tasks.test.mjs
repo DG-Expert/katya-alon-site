@@ -91,7 +91,13 @@ test('the workshop switch removes or restores every public trace of the page', (
     for (const file of ['workshops.html', 'content/workshop.yaml']) cpSync(new URL(`../${file}`, import.meta.url), join(stage, file));
     buildPages(stage);
     const enabled = workshopPageEnabled(site);
-    for (const file of ['workshops.html', 'en/workshops.html', 'ru/workshops.html']) assert.equal(existsSync(join(stage, file)), enabled, file);
+    const redirects = LANGUAGES.map(lang => [lang, join(lang === 'he' ? '' : lang, 'workshops.html')]);
+    for (const [lang, file] of redirects) {
+      const html = readFileSync(join(stage, file), 'utf8');
+      const target = `https://katya-alon.com${routeFor(lang, 'service', 'lectures-workshops')}`;
+      assert.equal(html.includes(`<meta http-equiv="refresh" content="0; url=${target}">`), !enabled, file);
+      if (!enabled) assert.match(html, /<meta name="robots" content="noindex">/);
+    }
     assert.equal(existsSync(join(stage, 'content/workshop.yaml')), enabled);
     if (!enabled) for (const file of readdirSync(stage, { recursive: true }).filter(name => name.endsWith('.html'))) assert.doesNotMatch(readFileSync(join(stage, file), 'utf8'), /workshops\.html/, file);
   } finally {

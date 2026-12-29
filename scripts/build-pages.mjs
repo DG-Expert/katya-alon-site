@@ -815,6 +815,28 @@ export function renderSitemap(articlesYaml = read('content/articles.yaml'), cont
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
 }
 
+// While the workshop is hidden its address leads to the lectures page, so old links do not end in a 404.
+// Turning workshop_page.enabled back on writes the real page to the same path instead.
+export function renderWorkshopRedirect(contentYaml, lang = 'he') {
+  const site = yaml.load(contentYaml);
+  const service = enabledServices(site).find(item => item.slug === 'lectures-workshops');
+  if (!service) return null;
+  const title = escapeHtml(localized(service.title, lang));
+  const target = urlFor(lang, 'service', service.slug);
+  return `<!DOCTYPE html>
+<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=${target}">
+  <title>${title}</title>
+</head>
+<body><p><a href="${target}">${title}</a></p></body>
+</html>
+`;
+}
+
 export function buildPages(stageDir) {
   const homeTemplate = read('index.html');
   const workshopTemplate = read('workshops.html');
@@ -848,7 +870,8 @@ export function buildPages(stageDir) {
     writeFileSync(join(outputDir, 'index.html'), renderHome(homeTemplate, contentYaml, lang, undefined, articlesYaml));
     // Rendered even while hidden, so the skeleton is still valid when the next workshop needs it.
     const workshopHtml = renderWorkshops(workshopTemplate, workshopYaml, lang, contentYaml);
-    if (withWorkshop) writeFileSync(join(outputDir, 'workshops.html'), workshopHtml);
+    const workshopPage = withWorkshop ? workshopHtml : renderWorkshopRedirect(contentYaml, lang);
+    if (workshopPage) writeFileSync(join(outputDir, 'workshops.html'), workshopPage);
     mkdirSync(join(outputDir, 'privacy'), { recursive: true });
     writeFileSync(join(outputDir, 'privacy', 'index.html'), renderPrivacy(noIndexTemplate, contentYaml, workshopYaml, lang));
     const articlesDir = join(outputDir, 'articles');

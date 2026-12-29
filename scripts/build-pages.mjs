@@ -615,6 +615,8 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     const text = linkedText(block.p, block.service_link, lang);
     return `<p>${block.link_slug ? `<a href="${routeFor(lang, 'article', block.link_slug)}">${text}</a>` : text}</p>`;
   }).join('');
+  // Every article ends by inviting the reader to get in touch; fillWhatsApp adds the message about this article.
+  const cta = `<p class="service-cta"><a href="${WHATSAPP_URL}" class="cta-primary cta-image-button text-sm font-medium">${escapeHtml(localized(site.final_cta.cta_secondary, lang))}</a></p>`;
   const breadcrumbs = `<nav class="article-breadcrumbs" aria-label="${BREADCRUMB_LABEL[lang]}"><ol><li><a href="${routeFor(lang, 'home')}">${escapeHtml(localized(source.ui.breadcrumbs_home, lang))}</a></li><li><a href="${routeFor(lang, 'articles')}">${escapeHtml(localized(source.ui.breadcrumbs_articles, lang))}</a></li><li aria-current="page">${escapeHtml(localized(article.title, lang))}</li></ol></nav>`;
   const related = `<aside class="article-related" aria-labelledby="related-title"><h2 id="related-title">${escapeHtml(localized(source.ui.related_title, lang))}</h2><ul><li><a href="${routeFor(lang, 'service', service.slug)}">${escapeHtml(localized(source.ui.related_service, lang))}</a></li><li><a href="${routeFor(lang, 'articles')}">${escapeHtml(localized(source.ui.all_articles, lang))}</a></li><li><a href="${routeFor(lang, 'home')}#contact">${escapeHtml(localized(source.ui.contact, lang))}</a></li></ul></aside>`;
   let out = replaceTemplate(template, {
@@ -624,7 +626,7 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     TITLE: escapeHtml(localized(article.title, lang)),
     AUTHOR: `${escapeHtml(localized(source.ui.author_label, lang))} <a href="${routeFor(lang, 'home')}#about">${escapeHtml(localized(source.ui.author, lang))}</a>`,
     DATES: articleDatesHtml(article, source.ui, lang),
-    BODY: body,
+    BODY: `${body}${cta}`,
     RELATED: related
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
   return withHead(out, { site, title: escapeHtml(localized(article.seo_title, lang)), description: escapeHtml(localized(article.meta_description, lang)), url: urlFor(lang, 'article', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'article', slug, ogType: 'article', extraGraph: articleExtraGraph(article, lang), topic: article });

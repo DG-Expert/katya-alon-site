@@ -126,7 +126,7 @@ test('every WhatsApp link opens with a message about the topic of its page', () 
     for (const href of home) assert.equal(text(href), messages.home[lang]);
     for (const item of yaml.load(articlesYaml).articles) {
       const links = hrefs(article(item.slug, lang));
-      assert.ok(links.length, item.slug);
+      assert.equal(links.length, 2, `${lang}/${item.slug}: one button after the article, one link in the footer`);
       for (const href of links) assert.ok(text(href).includes(item.title[lang]), `${lang}/${item.slug}`);
     }
     const footers = new Set();

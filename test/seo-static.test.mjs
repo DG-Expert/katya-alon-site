@@ -83,9 +83,9 @@ test('Pages staging ships prerendered HTML, crawl-control files and nothing priv
     }
 
     const stage = join(runnerTemp, 'pages');
-    assert.deepEqual(readdirSync(stage).sort(), ['404.html', 'articles', 'assets', 'content', 'css', 'en', 'index.html', 'js', 'podcasts', 'privacy', 'robots.txt', 'ru', 'services', 'sitemap.xml', ...workshopFiles]);
-    assert.deepEqual(readdirSync(join(stage, 'en')).sort(), ['articles', 'index.html', 'podcasts', 'privacy', 'services', ...workshopFiles]);
-    assert.deepEqual(readdirSync(join(stage, 'ru')).sort(), ['articles', 'index.html', 'podcasts', 'privacy', 'services', ...workshopFiles]);
+    assert.deepEqual(readdirSync(stage).sort(), ['404.html', 'articles', 'assets', 'content', 'css', 'en', 'index.html', 'js', 'podcasts', 'privacy', 'robots.txt', 'ru', 'services', 'sitemap.xml', 'workshops.html']);
+    assert.deepEqual(readdirSync(join(stage, 'en')).sort(), ['articles', 'index.html', 'podcasts', 'privacy', 'services', 'workshops.html']);
+    assert.deepEqual(readdirSync(join(stage, 'ru')).sort(), ['articles', 'index.html', 'podcasts', 'privacy', 'services', 'workshops.html']);
     for (const directory of ['services', 'en/services', 'ru/services']) assert.deepEqual(readdirSync(join(stage, directory)).sort(), serviceSlugs.sort());
     assert.deepEqual(readdirSync(join(stage, 'content')).sort(), ['articles.yaml', 'content.yaml', 'podcasts.yaml', ...(withWorkshop ? ['workshop.yaml'] : [])]);
     assert.equal(unversioned(readFileSync(join(stage, 'index.html'), 'utf8')), renderHome(readProjectFile('index.html'), readProjectFile('content/content.yaml')));

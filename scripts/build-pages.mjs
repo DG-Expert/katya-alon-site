@@ -615,6 +615,8 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     const text = linkedText(block.p, block.service_link, lang);
     return `<p>${block.link_slug ? `<a href="${routeFor(lang, 'article', block.link_slug)}">${text}</a>` : text}</p>`;
   }).join('');
+  // Every article ends by inviting the reader to get in touch; fillWhatsApp adds the message about this article.
+  const cta = `<p class="service-cta"><a href="${WHATSAPP_URL}" class="cta-primary cta-image-button text-sm font-medium">${escapeHtml(localized(site.final_cta.cta_secondary, lang))}</a></p>`;
   const breadcrumbs = `<nav class="article-breadcrumbs" aria-label="${BREADCRUMB_LABEL[lang]}"><ol><li><a href="${routeFor(lang, 'home')}">${escapeHtml(localized(source.ui.breadcrumbs_home, lang))}</a></li><li><a href="${routeFor(lang, 'articles')}">${escapeHtml(localized(source.ui.breadcrumbs_articles, lang))}</a></li><li aria-current="page">${escapeHtml(localized(article.title, lang))}</li></ol></nav>`;
   const related = `<aside class="article-related" aria-labelledby="related-title"><h2 id="related-title">${escapeHtml(localized(source.ui.related_title, lang))}</h2><ul><li><a href="${routeFor(lang, 'service', service.slug)}">${escapeHtml(localized(source.ui.related_service, lang))}</a></li><li><a href="${routeFor(lang, 'articles')}">${escapeHtml(localized(source.ui.all_articles, lang))}</a></li><li><a href="${routeFor(lang, 'home')}#contact">${escapeHtml(localized(source.ui.contact, lang))}</a></li></ul></aside>`;
   let out = replaceTemplate(template, {
@@ -624,7 +626,7 @@ export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 
     TITLE: escapeHtml(localized(article.title, lang)),
     AUTHOR: `${escapeHtml(localized(source.ui.author_label, lang))} <a href="${routeFor(lang, 'home')}#about">${escapeHtml(localized(source.ui.author, lang))}</a>`,
     DATES: articleDatesHtml(article, source.ui, lang),
-    BODY: body,
+    BODY: `${body}${cta}`,
     RELATED: related
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
   return withHead(out, { site, title: escapeHtml(localized(article.seo_title, lang)), description: escapeHtml(localized(article.meta_description, lang)), url: urlFor(lang, 'article', slug), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'article', slug, ogType: 'article', extraGraph: articleExtraGraph(article, lang), topic: article });
@@ -813,6 +815,28 @@ export function renderSitemap(articlesYaml = read('content/articles.yaml'), cont
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
 }
 
+// While the workshop is hidden its address leads to the lectures page, so old links do not end in a 404.
+// Turning workshop_page.enabled back on writes the real page to the same path instead.
+export function renderWorkshopRedirect(contentYaml, lang = 'he') {
+  const site = yaml.load(contentYaml);
+  const service = enabledServices(site).find(item => item.slug === 'lectures-workshops');
+  if (!service) return null;
+  const title = escapeHtml(localized(service.title, lang));
+  const target = urlFor(lang, 'service', service.slug);
+  return `<!DOCTYPE html>
+<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=${target}">
+  <title>${title}</title>
+</head>
+<body><p><a href="${target}">${title}</a></p></body>
+</html>
+`;
+}
+
 export function buildPages(stageDir) {
   const homeTemplate = read('index.html');
   const workshopTemplate = read('workshops.html');
@@ -846,7 +870,8 @@ export function buildPages(stageDir) {
     writeFileSync(join(outputDir, 'index.html'), renderHome(homeTemplate, contentYaml, lang, undefined, articlesYaml));
     // Rendered even while hidden, so the skeleton is still valid when the next workshop needs it.
     const workshopHtml = renderWorkshops(workshopTemplate, workshopYaml, lang, contentYaml);
-    if (withWorkshop) writeFileSync(join(outputDir, 'workshops.html'), workshopHtml);
+    const workshopPage = withWorkshop ? workshopHtml : renderWorkshopRedirect(contentYaml, lang);
+    if (workshopPage) writeFileSync(join(outputDir, 'workshops.html'), workshopPage);
     mkdirSync(join(outputDir, 'privacy'), { recursive: true });
     writeFileSync(join(outputDir, 'privacy', 'index.html'), renderPrivacy(noIndexTemplate, contentYaml, workshopYaml, lang));
     const articlesDir = join(outputDir, 'articles');

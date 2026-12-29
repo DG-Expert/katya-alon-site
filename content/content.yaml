@@ -1373,7 +1373,8 @@ not_found:
     en: "The address may have changed or the link may be wrong. You can continue from here:"
     ru: "Возможно, адрес изменился или ссылка неверна. Отсюда можно продолжить:"
 
-# The public workshop page (/workshops.html). false = not published: no page, no menu or footer link, not in the sitemap.
+# The public workshop page (/workshops.html). false = not published: the address leads to the
+# lectures page (not indexed), no menu or footer link, not in the sitemap.
 # The skeleton (workshops.html, content/workshop.yaml, js, css) stays in the repository and is still validated by every build.
 # For a new workshop: update content/workshop.yaml (or the Sheet), then set this to true. See WORKSHOPS_EDITING.md.
 workshop_page:

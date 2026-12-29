@@ -4,7 +4,7 @@ The workshops page is driven by one manual content file: `content/workshop.yaml`
 
 ## Publish or hide the workshop page
 
-`workshop_page.enabled` in `content/content.yaml` decides whether the page is public. While it is `false`, `/workshops.html` is not published in any language, its menu and footer links and sitemap entries disappear, and the skeleton stays in the repository. For a new workshop, update `content/workshop.yaml` (or the Sheet) and review the date, then set the switch to `true`. After each change of the switch run `node scripts/build-pages.mjs --write-sitemap` and the tests.
+`workshop_page.enabled` in `content/content.yaml` decides whether the page is public. While it is `false`, `/workshops.html` is not published in any language and its address leads to the lectures and workshops service page, its menu and footer links and sitemap entries disappear, and the skeleton stays in the repository. For a new workshop, update `content/workshop.yaml` (or the Sheet) and review the date, then set the switch to `true`. After each change of the switch run `node scripts/build-pages.mjs --write-sitemap` and the tests.
 
 ## Choose a layout
 

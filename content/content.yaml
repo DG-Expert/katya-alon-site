@@ -1150,12 +1150,12 @@ recommendations:
     en: Read the rest
     ru: Читать дальше
   quote_screenshot_label:
-    he: לצילום המסך המקורי
-    en: See the original screenshot
-    ru: Смотреть оригинальный скриншот
+    he: לצילום המסך
+    en: See the screenshot
+    ru: Смотреть скриншот
   # quote / quote_more: the client's own words, copied from the screenshot (en and ru are translations).
   # Items without a quote show only the envelope. recreated: the words are the client's, approved by them, but the
-  # image was made again without private details, so it is not called an original screenshot.
+  # image was made again without private details, so no text on the site calls it the original.
   items:
     - envelope: "./assets/images/recommend-1-env.webp"
       screenshot: "./assets/images/recommend-1.webp"

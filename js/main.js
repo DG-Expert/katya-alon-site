@@ -244,9 +244,9 @@ function renderRecommendationQuotes(recommendations, lang) {
         ${paragraphs(item.quote)}
         ${item.quote_more ? `<details><summary>${t(recommendations.quote_more_label, lang)}</summary>${paragraphs(item.quote_more)}</details>` : ''}
       </blockquote>
-      ${item.recreated ? '' : `<figcaption>
+      <figcaption>
         <button type="button" onclick="openRecommendationModal(${index})">${t(recommendations.quote_screenshot_label, lang)}</button>
-      </figcaption>`}
+      </figcaption>
     </figure>
   ` : '').join('');
 

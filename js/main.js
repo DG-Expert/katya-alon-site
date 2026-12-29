@@ -113,6 +113,8 @@ function renderContent(lang) {
   setText('recommendations.title', t(c.recommendations.title, lang));
   setText('recommendations.subtitle', t(c.recommendations.subtitle, lang));
   renderRecommendationsStrip(c.recommendations.items, lang);
+  renderRecommendationQuotes(c.recommendations, lang);
+  setText('recommendations.quotes_note', t(c.recommendations.quotes_note, lang));
 
   setText('process.title', t(c.process.title, lang));
   renderProcess(c.process.steps, lang);
@@ -228,6 +230,26 @@ function renderRecommendationsStrip(items, lang) {
       <div class="recommendations-track" aria-hidden="true">${recommendationHtml(true)}</div>
     </div>
   `;
+}
+
+// The clients' words as page text (prerendered), next to the screenshots that open from the envelopes.
+function renderRecommendationQuotes(recommendations, lang) {
+  const container = document.getElementById('recommendation-quotes');
+  if (!container || !recommendations?.items) return;
+
+  const paragraphs = parts => parts.map(part => `<p>${t(part, lang)}</p>`).join('');
+
+  container.innerHTML = recommendations.items.map((item, index) => item.quote ? `
+    <figure class="recommendation-quote">
+      <blockquote>
+        ${paragraphs(item.quote)}
+        ${item.quote_more ? `<details><summary>${t(recommendations.quote_more_label, lang)}</summary>${paragraphs(item.quote_more)}</details>` : ''}
+      </blockquote>
+      <figcaption>
+        <button type="button" onclick="openRecommendationModal(${index})">${t(recommendations.quote_screenshot_label, lang)}</button>
+      </figcaption>
+    </figure>
+  ` : '').join('');
 }
 
 function renderAboutParagraphs(paragraphs, lang) {

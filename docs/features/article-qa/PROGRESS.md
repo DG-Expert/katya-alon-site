@@ -64,6 +64,13 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Dirty: reviewed feature files and this checkpoint documentation; no generated output or secrets. Unverified: real D1, scheduled host, Resend approval/delivery, public HTTPS/browser verification, deployment/production, and restore drill.
 - Next: review staged file list, commit locally without amend, verify clean/remaining state, then report exact SHA and gated checks.
 
+## Post-commit checkpoint
+
+- Recorded: 2026-12-30; local commit `1e9336c72b3d45734e8e924d18ba8202f5264b1a`; branch `feature/article-qa`; Bridge job pending/not visible; workflow `20a100e238084b15811e8bd9da7335c2`; worktree was clean after feature commit.
+- Done: 12 reviewed files committed; no generated temp files, secrets, provider activation, mail, remote writes, or deployment. In progress: external workflow acceptance only.
+- Checks: syntax, 11/11 legacy focused tests, 3/3 dispatcher/SEO tests, disabled dispatcher smoke, and empty SEO generator smoke passed as recorded above. External/runtime gates remain unverified.
+- Next: orchestrator maps the pending Bridge job to this commit and performs acceptance; no further local action required.
+
 ## Latest implementation checkpoint — AQA-07/10 Worker composition + security
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `a769fc32bb3fcb243bb53b1006a7c37f31264b84` before checkpoint-only docs update.

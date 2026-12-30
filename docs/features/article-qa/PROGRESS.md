@@ -56,6 +56,14 @@ Status: **implementation in progress (AQA-03/04/09)**. The accepted local design
 
 Every implementation stage, test round, blocker, replan, commit, and handoff must append a compact entry here and update `HANDOFF.md`. Do not add test data, credentials, visitor data, or secrets. The external Bridge checkpoint is the source of truth for the final SHA.
 
+## Latest implementation checkpoint — AQA-07/10 public article unit
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD pending local commit.
+- Done: article template marker, localized HE/EN/RU semantic Q&A form and empty state, accessible responsive styling, client submit with browser validation/idempotency/honeypot, and generated static article integration. No Q&A schema or private fields were added.
+- Checks: `node --check js/articles.js`, `node --check scripts/build-pages.mjs`, static build → 51 canonical pages, focused `node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs` → 2 files / all tests passed. Initial build invocation lacked its output directory and was rerun correctly; no feature failure.
+- Unverified/gaps: dedicated Worker HTML composition, cache/ETag invalidation, public endpoint integration, browser E2E, and real D1/mail remain unverified; runtime remains disabled by existing Worker kill switch. Generated `.codex-tmp/` is untracked and must not be committed.
+- Next: remove generated temp output, review diff, commit only four feature files plus this checkpoint/handoff documentation, verify status and report exact SHA.
+
 ## Latest implementation checkpoint — AQA-05/06 dashboard unit
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; HEAD before this commit `537521a`.

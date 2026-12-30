@@ -27,3 +27,14 @@ document.addEventListener('keydown', event => {
 document.querySelectorAll('[data-current-year]').forEach(element => {
   element.textContent = String(new Date().getFullYear());
 });
+
+document.querySelectorAll('[data-qa-form]').forEach(form => {
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const root = form.closest('[data-article-qa]'); const status = root.querySelector('[data-qa-status]');
+    if (!form.reportValidity()) return;
+    const data = Object.fromEntries(new FormData(form)); data.consent = form.elements.consent.checked; data.articleId = root.dataset.articleId; data.locale = document.documentElement.lang; data.idempotencyKey = crypto.randomUUID().replaceAll('-', ''); data.consentVersion = '2026-12-v1';
+    status.textContent = '…'; form.querySelector('button').disabled = true;
+    try { const response = await fetch(`/api/article-qa/${encodeURIComponent(root.dataset.articleId)}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (!response.ok) throw new Error('submit'); status.textContent = root.querySelector('template[data-qa-success]').content.textContent; form.reset(); } catch { status.textContent = document.documentElement.lang === 'he' ? 'לא הצלחנו לשלוח כרגע. נסו שוב בעוד רגע.' : 'We could not send this right now. Please try again.'; } finally { form.querySelector('button').disabled = false; }
+  });
+});

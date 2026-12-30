@@ -176,3 +176,10 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Dirty: `qa/test/browser-acceptance.mjs`, `docs/features/article-qa/{TESTING,PROGRESS,HANDOFF}.md`, and project-local `.codex-tmp/` browser/build fixtures. No secrets or installed-state data.
 - Unverified/gated: owner-device SSH, remote D1, real provider/mail, production/deployment, and orchestrator acceptance. Same-origin teardown `ERR_ABORTED` remains documented as excluded after successful flow assertions.
 - Next: remove only generated `.codex-tmp/`, stage the four reviewed files, commit without amend, verify status and SHA.
+
+## AQA-13 post-commit checkpoint
+
+- Recorded: 2026-12-30; local commit `93f2a8cfd8bd50a1f01f48101ad5e345c466b7db`; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible.
+- Done: committed `qa/test/browser-acceptance.mjs` and reviewed QA matrix/handoff/progress evidence. Browser `ok:true`, focused 18/18, syntax checks, and diff check passed. Generated `.codex-tmp/` fixtures were removed; no secrets, mail, D1, external traffic, deployment, or production changes.
+- Status: clean after commit. Remaining gates are owner-device SSH, remote D1, real provider/mail, production/deployment, and orchestrator acceptance.
+- Next: orchestrator maps the pending Bridge job to this SHA and accepts/reviews; no push, PR, merge, deploy, or production action.

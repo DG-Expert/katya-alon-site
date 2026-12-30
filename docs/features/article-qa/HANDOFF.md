@@ -72,6 +72,8 @@ Post-commit checkpoint: local commit `0865b36242575b9b4ccd586d9d05aac7786fb9e1` 
 - Evidence: official temporary Playwright + Chromium 161.0.8219.4 Linux ARM64; command `PLAYWRIGHT_BROWSERS_PATH="$PWD/.codex-tmp/browser/browsers" node qa/test/browser-acceptance.mjs` returned `ok:true`. Hebrew desktop and Android, form validation/submit, deep link/helpful/removal, owner auth, filters, draft/preview/publish/edit/unpublish, mobile overflow, loopback-only network, and zero console errors passed.
 - Remaining: final focused regression/syntax run and local commit. Owner SSH tunnel remains exactly the documented procedure in `ADMIN_ACCESS.md` and was not opened; remote D1, real mail/provider, production/deployment, and orchestrator acceptance remain gated.
 
+Post-commit checkpoint: local commit `93f2a8cfd8bd50a1f01f48101ad5e345c466b7db` is on `feature/article-qa`; browser acceptance harness and truthful QA evidence are committed; worktree was clean after fixture teardown. Bridge job remains pending/not visible. No push, PR, merge, deploy, production action, owner tunnel, remote D1, or real mail/provider call occurred. Orchestrator acceptance and external Bridge SHA mapping remain pending.
+
 ## Current AQA-13 browser checkpoint
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d1b573b` before this unit.

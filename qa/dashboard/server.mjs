@@ -37,7 +37,7 @@ const requireOwner = (request, res) => { if (!allowedHost(request) || !allowedOr
 export async function route(request, res) {
   if (!allowedHost(request)) return json(res, 421, { ok: false, error: 'host' });
   if (request.method === 'GET' && request.url === '/') return html(res);
-  if (request.method === 'GET' && request.url === '/app.js') { const data = await readFile(join(root, 'public', 'app.js')); res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(data); }
+  if (request.method === 'GET' && request.url === '/app.js') { const [app, viewState] = await Promise.all([readFile(join(root, 'public', 'app.js')), readFile(join(root, 'public', 'view-state.js'))]); res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(`${app}\n${viewState}`); }
   if (request.method === 'GET' && request.url === '/styles.css') { const data = await readFile(join(root, 'public', 'styles.css')); res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(data); }
   if (request.method === 'POST' && request.url === '/api/login') {
     if (!allowedOrigin(request)) return json(res, 403, { ok: false, error: 'origin' });

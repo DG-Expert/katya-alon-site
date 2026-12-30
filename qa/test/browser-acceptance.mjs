@@ -103,10 +103,27 @@ await page.waitForFunction(() => { const status = document.querySelector('[data-
 assert((await page.locator('[data-qa-status]').textContent()).includes('התקבלה בהצלחה'), `public:submit_response:${await page.locator('[data-qa-status]').textContent()}`);
 await noOverflow('public-desktop');
 
-const owner = await browser.newPage({ ...devices['Desktop Chrome'], locale: 'he-IL', viewport: { width: 1440, height: 1000 } });
+const owner = await browser.newPage({ ...devices['Desktop Chrome'], locale: 'he-IL', viewport: { width: 1536, height: 740 } });
 owner.on('dialog', dialog => dialog.accept());
 await owner.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
 await owner.goto(dashboardBase, { waitUntil: 'networkidle' });
+const views = () => owner.evaluate(() => Object.fromEntries(['login-view', 'dashboard-view'].map(id => [id, (() => { const element = document.getElementById(id); const style = getComputedStyle(element); return !element.hidden && style.display !== 'none' && style.visibility !== 'hidden'; })()])));
+assert((await views())['login-view'] === true && (await views())['dashboard-view'] === false, 'dashboard:login_exclusive_initial');
+await owner.locator('#secret').fill('wrong-password-for-browser-test');
+await owner.locator('#login-form button').click();
+await owner.locator('#login-error').waitFor({ state: 'visible' });
+assert((await views())['login-view'] === true && (await views())['dashboard-view'] === false, 'dashboard:failed_login_stays_login');
+await owner.locator('#secret').fill(secret);
+await owner.locator('#login-form button').click();
+await owner.locator('#dashboard-view').waitFor({ state: 'visible' });
+assert((await views())['login-view'] === false && (await views())['dashboard-view'] === true, 'dashboard:successful_login_exclusive');
+assert(await owner.locator('#secret').inputValue() === '', 'dashboard:password_cleared');
+await owner.reload({ waitUntil: 'networkidle' });
+assert((await views())['login-view'] === false && (await views())['dashboard-view'] === true, 'dashboard:refresh_exclusive');
+await owner.locator('#logout').click();
+await owner.waitForLoadState('networkidle');
+await owner.locator('#login-view').waitFor({ state: 'visible' });
+assert((await views())['login-view'] === true && (await views())['dashboard-view'] === false, 'dashboard:logout_login_only');
 await owner.locator('#secret').fill(secret);
 await owner.locator('#login-form button').click();
 await owner.locator('#dashboard-view').waitFor({ state: 'visible' });
@@ -128,6 +145,17 @@ await owner.locator('#publish').click();
 await owner.getByText('השאלה פורסמה בהצלחה.').waitFor();
 await owner.locator('#unpublish').click();
 await owner.getByText('הסטטוס עודכן.').waitFor();
+let expireNextDashboardRequest = true;
+await owner.route('**/api/dashboard*', async route => {
+  if (expireNextDashboardRequest) {
+    expireNextDashboardRequest = false;
+    await route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'unauthorized' }) });
+  } else await route.continue();
+});
+await owner.locator('#refresh').click();
+await owner.locator('#login-view').waitFor({ state: 'visible' });
+assert((await views())['login-view'] === true && (await views())['dashboard-view'] === false, 'dashboard:expired_session_login_only');
+await owner.unroute('**/api/dashboard*');
 await noOverflow('dashboard-desktop');
 
 await page.reload({ waitUntil: 'networkidle' });

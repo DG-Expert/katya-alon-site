@@ -1,0 +1,18 @@
+[Unit]
+Description=Article Q&A notification dispatcher (owner-enabled)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa
+EnvironmentFile=%h/.local/share/katya-article-qa/article-qa.env
+Environment=AQA_DISPATCHER_ENABLED=false
+ExecStart=/usr/bin/node /home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa/qa/scripts/dispatch-notifications.mjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/katya-article-qa
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+

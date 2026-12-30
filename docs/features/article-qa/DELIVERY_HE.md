@@ -49,7 +49,7 @@ journalctl --user -u article-qa-dashboard.service --since today --no-pager
 
 ## שערים שעדיין דורשים אישור/בדיקה
 
-Playwright/Chromium לא היו זמינים בתיקיית `.codex-tmp/browser/` של worktree זה, לכן mobile/desktop/keyboard/console browser לא מסומנים כמאומתים. גם owner-device SSH, remote D1, ספק/דואר אמיתי, deploy, production ו־orchestrator acceptance לא הורצו. אין להפעיל delivery, D1, Worker ציבורי או SEO job בלי אישור בעלים נפרד.
+בוצעה הרצת browser עדכנית ומבודדת עם Playwright/Chromium זמניים: `ok:true`, public/dashboard desktop+mobile, validation, submit, publish/edit/unpublish, loopback-only ו־0 console errors. ההתקנה וה־cache נמצאים זמנית תחת `.codex-tmp/browser/` וניתנים לשחזור בפקודות שב־`TESTING.md`. owner-device SSH, remote D1, ספק/דואר אמיתי, deploy, production ו־orchestrator acceptance לא הורצו. אין להפעיל delivery, D1, Worker ציבורי או SEO job בלי אישור בעלים נפרד.
 
 ## מסמכים
 

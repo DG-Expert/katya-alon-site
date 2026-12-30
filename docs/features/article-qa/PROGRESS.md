@@ -210,3 +210,10 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Done: committed `qa/test/browser-acceptance.mjs` and reviewed QA matrix/handoff/progress evidence. Browser `ok:true`, focused 18/18, syntax checks, and diff check passed. Generated `.codex-tmp/` fixtures were removed; no secrets, mail, D1, external traffic, deployment, or production changes.
 - Status: clean after commit. Remaining gates are owner-device SSH, remote D1, real provider/mail, production/deployment, and orchestrator acceptance.
 - Next: orchestrator maps the pending Bridge job to this SHA and accepts/reviews; no push, PR, merge, deploy, or production action.
+## AQA-16 final browser rerun checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `77e6a1e` before this docs checkpoint.
+- Done: reprovisioned isolated official Playwright + Chromium 161.0.8219.4, built 51-page synthetic static fixture, and reran `qa/test/browser-acceptance.mjs`. Result `ok:true`: public desktop/mobile validation/submit/deep-link/helpful/remove, dashboard auth/draft/preview/publish/edit/remove/filters/mobile, loopback-only network, zero console errors. Temporary browser package/cache/build is project-local and disposable.
+- Note: initial build invocation failed only because its target directory was absent; `mkdir -p` plus the same build command passed. Historical AQA-13 pass at commit `93f2a8c` is distinct from this current pass.
+- Unverified/gated: owner-device SSH, remote D1, real provider/mail, deployment, production, and orchestrator acceptance. No secrets, installed service, external traffic, mail, or real-user data used.
+- Next: run final regression/syntax checks, remove `.codex-tmp/`, stage only reviewed docs, commit without amend, verify clean SHA/status; orchestrator then maps the pending Bridge job and accepts.

@@ -68,8 +68,8 @@ Status: final local QA recorded 2026-12-30. Remote D1/provider, owner-device SSH
 | 62 | articles | passed; static build → 51 canonical pages and article regression |
 | 63 | contact forms | passed; existing full regression |
 | 64 | nav | passed; existing full regression |
-| 65 | mobile | unverified; Playwright package/browser cache absent in this worktree |
-| 66 | desktop | unverified; Playwright package/browser cache absent in this worktree |
+| 65 | mobile | passed; current isolated Playwright browser acceptance at 390x844 |
+| 66 | desktop | passed; current isolated Playwright browser acceptance at 1440x1000 |
 | 67 | migration | passed; synthetic forward migration/open and focused migration tests |
 | 68 | restore drill | passed; synthetic SQLite backup/copy/reopen preserved one public row and no email projection |
 | 69 | build | passed; `node scripts/build-pages.mjs <project-temp>` → 53 files / 51 HTML pages |
@@ -88,3 +88,5 @@ Latest local integration evidence: `node --test qa/test/article-qa.test.mjs qa/t
 Latest browser attempt: `PLAYWRIGHT_BROWSERS_PATH="$PWD/.codex-tmp/browser/browsers" node qa/test/browser-acceptance.mjs` was not runnable because the expected project-local Playwright package and browser cache are absent. No browser result is claimed; mobile, desktop, keyboard, console, and network browser gates remain unverified.
 
 Final rerun evidence: `TMPDIR="$PWD/.codex-tmp" node --test test/*.test.mjs` → 107/107; `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs qa/test/config.test.mjs` → 24/24; targeted `node --check` commands passed; `node scripts/build-pages.mjs .codex-tmp/aqa-final-build-20261230` → 51 canonical HTML pages / 53 files. The private service was active/enabled, exact loopback-only listener, protected login API `401`, mail disabled, D1 unset, and recipient populated/distinct booleans all passed. No restart, migration, remote call, mail, deployment, or production action occurred.
+
+Current browser rerun (AQA-16): `npm install --prefix .codex-tmp/browser --no-save --no-package-lock playwright`; `PLAYWRIGHT_BROWSERS_PATH="$PWD/.codex-tmp/browser/browsers" .codex-tmp/browser/node_modules/.bin/playwright install chromium --only-shell`; `mkdir -p .codex-tmp/browser/static-acceptance && node scripts/build-pages.mjs .codex-tmp/browser/static-acceptance`; `AQA_PLAYWRIGHT_PACKAGE="$PWD/.codex-tmp/browser/node_modules/playwright/index.mjs" PLAYWRIGHT_BROWSERS_PATH="$PWD/.codex-tmp/browser/browsers" node qa/test/browser-acceptance.mjs` → `ok:true`, public/dashboard flows passed, network `loopback-only`, `consoleErrors:0`. The first build attempt correctly failed only because the target directory did not exist; rerun passed. Historical pass: AQA-13 commit `93f2a8c` also returned `ok:true`; this is a distinct current pass. Temporary `.codex-tmp/browser/` package/cache/build output is disposable and must be reprovisioned with the commands above.

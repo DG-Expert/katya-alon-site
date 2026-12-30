@@ -2,6 +2,7 @@ import { now, escapeHtml } from './domain.js';
 
 const RETRY_DELAYS = [60_000, 300_000, 1_800_000, 7_200_000];
 const RESEND_IDEMPOTENCY_WINDOW = 24 * 60 * 60 * 1000;
+const MAILBOX = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+$/;
 
 export class FakeTransport {
   constructor({ fail = false, ambiguous = false } = {}) { this.fail = fail; this.ambiguous = ambiguous; this.sent = []; }
@@ -26,19 +27,26 @@ export class ResendTransport {
 }
 
 export function createTransports(env = {}, { fake = false } = {}) {
-  if (fake) return { ariel: new FakeTransport(), katya: new FakeTransport(), visitor: new FakeTransport() };
+  if (fake) return { ariel: new FakeTransport(), katya: new FakeTransport(), visitor: new FakeTransport(), recipients: {} };
   if (env.AQA_MAIL_ENABLED !== 'true') return null;
-  return { ariel: new ResendTransport({ apiKey: env.AQA_ARIEL_RESEND_API_KEY, from: env.AQA_ARIEL_MAIL_FROM || env.AQA_MAIL_FROM, endpoint: env.AQA_ARIEL_RESEND_ENDPOINT || undefined }), katya: new ResendTransport({ apiKey: env.AQA_KATYA_RESEND_API_KEY, from: env.AQA_KATYA_MAIL_FROM || env.AQA_MAIL_FROM, endpoint: env.AQA_KATYA_RESEND_ENDPOINT || undefined }), visitor: new ResendTransport({ apiKey: env.AQA_VISITOR_RESEND_API_KEY, from: env.AQA_VISITOR_MAIL_FROM || env.AQA_MAIL_FROM, endpoint: env.AQA_VISITOR_RESEND_ENDPOINT || undefined }) };
+  if (!MAILBOX.test(env.AQA_ARIEL_TO || '') || !MAILBOX.test(env.AQA_KATYA_TO || '')) throw new Error('recipient_configuration_required');
+  return {
+    ariel: new ResendTransport({ apiKey: env.AQA_ARIEL_RESEND_API_KEY, from: env.AQA_ARIEL_MAIL_FROM || env.AQA_MAIL_FROM, endpoint: env.AQA_ARIEL_RESEND_ENDPOINT || undefined }),
+    katya: new ResendTransport({ apiKey: env.AQA_KATYA_RESEND_API_KEY, from: env.AQA_KATYA_MAIL_FROM || env.AQA_MAIL_FROM, endpoint: env.AQA_KATYA_RESEND_ENDPOINT || undefined }),
+    visitor: new ResendTransport({ apiKey: env.AQA_VISITOR_RESEND_API_KEY, from: env.AQA_VISITOR_MAIL_FROM || env.AQA_MAIL_FROM, endpoint: env.AQA_VISITOR_RESEND_ENDPOINT || undefined }),
+    recipients: { ariel: env.AQA_ARIEL_TO, katya: env.AQA_KATYA_TO }
+  };
 }
 
 export class NotificationDispatcher {
-  constructor(db, { transports, publicVerifier, clock = Date, maxAttempts = 4, baseUrl = '' } = {}) { this.db = db; this.transports = transports; this.publicVerifier = publicVerifier; this.clock = clock; this.maxAttempts = maxAttempts; this.baseUrl = baseUrl; }
+  constructor(db, { transports, recipients = {}, publicVerifier, clock = Date, maxAttempts = 4, baseUrl = '', ownerDashboardBaseUrl = 'http://127.0.0.1:18787' } = {}) { this.db = db; this.transports = transports; this.recipients = recipients; this.publicVerifier = publicVerifier; this.clock = clock; this.maxAttempts = maxAttempts; this.baseUrl = baseUrl; this.ownerDashboardBaseUrl = ownerDashboardBaseUrl; }
 
   async dispatchAvailable(limit = 10) {
     if (!this.transports) return { processed: 0, disabled: true };
-    let processed = 0;
-    for (let i = 0; i < limit; i++) { const job = await this.claim(); if (!job) break; await this.dispatch(job); processed++; }
-    return { processed, disabled: false };
+    const jobs = [];
+    for (let i = 0; i < limit; i++) { const job = await this.claim(); if (!job) break; jobs.push(job); }
+    await Promise.all(jobs.map(job => this.dispatch(job)));
+    return { processed: jobs.length, disabled: false };
   }
 
   async claim() {
@@ -54,8 +62,17 @@ export class NotificationDispatcher {
   }
 
   async dispatch(job) {
+    const current = await this.db.get("SELECT n.*,q.article_id,q.locale,q.first_name,q.email,q.question_text,q.received_at,q.status,q.updated_at,a.answer_text,ar.title,ar.canonical_url FROM notifications n JOIN questions q ON q.id=n.question_id JOIN article_registry ar ON ar.article_id=q.article_id AND ar.locale=q.locale LEFT JOIN answers a ON a.question_id=q.id WHERE n.id=? AND n.state='processing'", job.id);
+    if (!current) return null;
+    job = { ...job, ...current, idempotency_key: current.idempotency_key || job.idempotency_key || job.id };
     if (job.recipient === 'visitor') {
-      if (job.status !== 'published' || !this.publicVerifier || !(await this.publicVerifier(job))) return this.finish(job, 'failed', 'public_verification_required');
+      if (job.status !== 'published') return this.finish(job, 'failed', 'stale_status');
+      if (!this.publicVerifier) return this.finish(job, 'failed', 'public_verification_required');
+      try { if (!(await this.publicVerifier(job))) return this.deferPublicVerification(job); } catch { return this.deferPublicVerification(job); }
+      const latest = await this.db.get("SELECT n.state,q.status,q.updated_at,a.answer_text FROM notifications n JOIN questions q ON q.id=n.question_id LEFT JOIN answers a ON a.question_id=q.id WHERE n.id=? AND n.state='processing'", job.id);
+      if (!latest) return null;
+      if (latest.status !== 'published') return this.finish(job, 'failed', 'stale_status');
+      if (latest.updated_at !== job.updated_at || latest.answer_text !== job.answer_text) return this.deferPublicVerification(job);
     } else if (['erased', 'spam', 'rejected'].includes(job.status)) return this.finish(job, 'failed', 'stale_status');
     const transport = this.transports[job.recipient]; if (!transport) return this.finish(job, 'failed', 'transport_unconfigured');
     try { await transport.send(this.message(job), { idempotencyKey: job.idempotency_key }); return this.finish(job, 'sent', ''); }
@@ -64,19 +81,30 @@ export class NotificationDispatcher {
 
   message(job) {
     const subject = job.recipient === 'visitor' ? 'קטיה ענתה לשאלה שלך באתר' : `שאלה חדשה באתר קטיה אלון | ${job.title}`;
-    const link = `${this.baseUrl}${job.canonical_url}#question-${job.question_id}`;
+    const canonical = String(job.canonical_url || '');
+    const articleLink = /^https?:\/\//i.test(canonical) ? canonical : `${this.baseUrl}${canonical}`;
+    const link = `${articleLink}#question-${job.question_id}`;
     const safe = value => escapeHtml(value);
     const greeting = job.recipient === 'visitor' ? `שלום ${safe(job.first_name)},` : `שם פרטי: ${safe(job.first_name)}`;
-    const answer = job.recipient === 'visitor' ? `<p>תודה על השאלה שלך.</p><p><a href="${safe(link)}">לצפייה בתשובה</a></p><p>קטיה אלון</p>` : `<p>${greeting}</p><p>מזהה קצר: ${safe(job.question_id.slice(0, 8))}</p><p>מאמר: <a href="${safe(`${this.baseUrl}${job.canonical_url}`)}">${safe(job.title)}</a></p><p>${safe(job.question_text)}</p><p>התקבל: ${safe(job.received_at)}</p>${job.recipient === 'ariel' ? `<p>קישור פנימי: ${safe(`http://127.0.0.1:8787/questions/${job.question_id}`)}</p>` : ''}`;
-    return { to: job.recipient === 'ariel' ? process.env.AQA_ARIEL_TO : job.recipient === 'katya' ? process.env.AQA_KATYA_TO : job.email, subject, html: answer };
+    const answer = job.recipient === 'visitor' ? `<p>תודה על השאלה שלך.</p><p><a href="${safe(link)}">לצפייה בתשובה</a></p><p>קטיה אלון</p>` : `<p>${greeting}</p><p>מזהה קצר: ${safe(job.question_id.slice(0, 8))}</p><p>מאמר: <a href="${safe(`${this.baseUrl}${job.canonical_url}`)}">${safe(job.title)}</a></p><p>${safe(job.question_text)}</p><p>התקבל: ${safe(job.received_at)}</p>${job.recipient === 'ariel' ? `<p>קישור פנימי: ${safe(`${this.ownerDashboardBaseUrl}/#question-${job.question_id}`)}</p>` : ''}`;
+    return { to: this.recipients[job.recipient] || (job.recipient === 'visitor' ? job.email : undefined), subject: subject.replace(/[\r\n]+/g, ' '), html: answer };
   }
 
-  async finish(job, state, error) { await this.db.run('UPDATE notifications SET state=?,claimed_until=NULL,sent_at=?,last_error=?,ambiguous_until=NULL WHERE id=?', state, state === 'sent' ? now() : null, error, job.id); }
+  async finish(job, state, error) { await this.db.run("UPDATE notifications SET state=?,claimed_until=NULL,sent_at=?,last_error=?,ambiguous_until=NULL WHERE id=? AND state='processing'", state, state === 'sent' ? now() : null, error, job.id); }
+  async deferPublicVerification(job) { return this.db.run("UPDATE notifications SET state='pending',claimed_until=NULL,available_at=?,last_error=? WHERE id=? AND state='processing'", new Date(this.clock.now() + RETRY_DELAYS[0]).toISOString(), 'public_verification_pending', job.id); }
   async retryOrFail(job, error) {
     const attempts = Number(job.attempts); const ambiguousUntil = error.ambiguous ? new Date(this.clock.now() + RESEND_IDEMPOTENCY_WINDOW).toISOString() : null;
-    if (error.ambiguous || attempts >= this.maxAttempts) return this.db.run('UPDATE notifications SET state=\'failed\',claimed_until=NULL,last_error=?,ambiguous_until=? WHERE id=?', error.ambiguous ? 'ambiguous_provider_failure' : 'max_attempts', ambiguousUntil, job.id);
-    const delay = RETRY_DELAYS[Math.min(attempts - 1, RETRY_DELAYS.length - 1)]; return this.db.run('UPDATE notifications SET state=\'pending\',claimed_until=NULL,available_at=?,last_error=? WHERE id=?', new Date(this.clock.now() + delay).toISOString(), 'provider_failure', job.id);
+    if (error.ambiguous || attempts >= this.maxAttempts) return this.db.run("UPDATE notifications SET state='failed',claimed_until=NULL,last_error=?,ambiguous_until=? WHERE id=? AND state='processing'", error.ambiguous ? 'ambiguous_provider_failure' : 'max_attempts', ambiguousUntil, job.id);
+    const delay = RETRY_DELAYS[Math.min(attempts - 1, RETRY_DELAYS.length - 1)]; return this.db.run("UPDATE notifications SET state='pending',claimed_until=NULL,available_at=?,last_error=? WHERE id=? AND state='processing'", new Date(this.clock.now() + delay).toISOString(), 'provider_failure', job.id);
   }
 }
 
-export const publicReadVerifier = async (job, fetchImpl = fetch) => { const response = await fetchImpl(job.canonical_url); if (!response.ok) return false; const html = await response.text(); return html.includes(`id="question-${job.question_id}"`) && html.includes(escapeHtml(job.answer_text || '')); };
+export const publicReadVerifier = async (job, { baseUrl = '', fetchImpl = fetch } = {}) => {
+  let target; let base;
+  try { target = new URL(job.canonical_url); base = new URL(baseUrl); } catch { return false; }
+  if (target.origin !== base.origin || target.search || target.hash || !/^\/(?:en\/|ru\/)?articles\/[a-z0-9-]+\/$/.test(target.pathname) || !['http:', 'https:'].includes(target.protocol)) return false;
+  const response = await fetchImpl(target.toString(), { redirect: 'error' });
+  if (!response.ok) return false;
+  const html = await response.text();
+  return html.includes(`id="question-${job.question_id}"`) && html.includes(escapeHtml(job.answer_text || ''));
+};

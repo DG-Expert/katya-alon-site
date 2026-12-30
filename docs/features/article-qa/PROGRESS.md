@@ -1,5 +1,19 @@
 # Article Q&A progress
 
+## AQA-15 discovery checkpoint — before remediation
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `3c2d604`.
+- Inspected: `qa/src/{db,domain,notifications,seo-delta}.js`, scheduled scripts, Worker, dashboard server/UI, migrations, route/build config, and focused tests. Found real gaps: scripts are SQLite-only; no separate SEO D1 read-only path; visitor verification can permanently fail on temporary public delay and fetches without an allowed-origin guard; owner link is hard-coded to port 8787; retry is not exposed in dashboard UI; D1 lifecycle dependent writes are not all version-guarded; no feature-specific Wrangler or disabled dispatcher timer template.
+- Decision: remediate only these feature-owned integration gaps with synthetic SQLite/fake-D1/fake-mail tests. Do not invent article dates for sitemap `lastmod`/JSON-LD `dateModified`; retain no-date output until source metadata is authoritative. No provider, remote D1, mail, deployment, or production action.
+- Next: add server-only DB factories/config guards, guarded lifecycle transitions, recipient-safe/retryable notification flow, dashboard retry control, disabled service/timer and Wrangler templates, then run focused checks and update this checkpoint.
+
+## AQA-15 verification checkpoint — before commit
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `3c2d604`.
+- Done: explicit same-source D1/SQLite factories with partial-config failure and separate SEO read-only D1 credentials; guarded submit/draft/publish/redact/transition/erase batches; deterministic separate recipient sends, 18787 owner deep link, canonical-origin public verification, visitor deferral on temporary delay/edit, ambiguous retry rejection, dashboard retry control; disabled dispatcher service/timer and dedicated kill-switched Wrangler/queue template. No sitemap dates were invented.
+- Checks: `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs qa/test/config.test.mjs` → 4 files / 24 tests passed; `node --check` passed for all changed JS; `node scripts/build-pages.mjs .codex-tmp/aqa15-build` → 51 canonical HTML pages / 53 files, 24 article Q&A markers; disabled dispatcher smoke and SEO write-token rejection passed. No remote D1, provider, mail, deployment, production, or browser run in this unit.
+- Dirty reviewed files: `qa/src/{db,domain,notifications}.js`, scripts, dashboard server/UI, focused tests, `qa/wrangler.toml`, dispatcher service/timer, and `docs/features/article-qa/{DISPATCHER_SEO,HANDOFF,PROGRESS}.md`; generated build temp removed. Next: stage only this reviewed set, create one new local commit, verify status and record SHA.
+
 Status: **implementation in progress (AQA-03/04/09)**. The accepted local design is being implemented behind an explicit runtime kill switch; no deployment or production configuration is changed.
 
 ## Current checkpoint — discovery

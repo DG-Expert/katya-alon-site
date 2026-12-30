@@ -83,3 +83,25 @@ export class CloudflareD1RestAdapter {
     return statements.length ? this.batch(statements) : { success: true };
   }
 }
+
+function configuredValues(env, prefix) {
+  return [env[`${prefix}_ACCOUNT_ID`], env[`${prefix}_DATABASE_ID`], env[`${prefix}_API_TOKEN`]];
+}
+
+// Scheduled processes must choose one explicit source. A partial D1 setup is
+// an error, never a reason to silently write to a local SQLite file.
+export function createArticleQaDb(env = process.env, { readOnly = false } = {}) {
+  const prefix = readOnly ? 'AQA_SEO_D1' : 'AQA_D1';
+  const values = configuredValues(env, prefix);
+  const hasAnyD1 = values.some(Boolean);
+  if (hasAnyD1 && values.some(value => !value)) throw new Error(`${prefix.toLowerCase()}_configuration_incomplete`);
+  if (values.every(Boolean)) {
+    const adapter = new CloudflareD1RestAdapter({ accountId: values[0], databaseId: values[1], apiToken: values[2] });
+    if (readOnly) return { get: adapter.get.bind(adapter), all: adapter.all.bind(adapter), close: () => {} };
+    return adapter;
+  }
+  if (readOnly && configuredValues(env, 'AQA_D1').some(Boolean)) throw new Error('seo_readonly_configuration_required');
+  if (!env.AQA_DB_PATH) throw new Error('database_configuration_required');
+  const adapter = openSqlite(env.AQA_DB_PATH);
+  return readOnly ? { get: adapter.get.bind(adapter), all: adapter.all.bind(adapter), close: adapter.close.bind(adapter) } : adapter;
+}

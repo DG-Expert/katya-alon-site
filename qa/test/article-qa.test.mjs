@@ -4,7 +4,7 @@ import { openSqlite } from '../src/db.js';
 import { ArticleQaRepository, validateSubmission } from '../src/domain.js';
 import { SaltedRateLimiter } from '../src/rate-limit.js';
 import { ARTICLE_REGISTRY } from '../src/registry.js';
-import { CloudflareD1RestAdapter, D1Adapter, OutboundD1Adapter } from '../src/db.js';
+import { CloudflareD1RestAdapter, D1Adapter, OutboundD1Adapter, createArticleQaDb } from '../src/db.js';
 import worker from '../worker.js';
 
 let db; let repo; const article = ARTICLE_REGISTRY.find(a => a.locale === 'he'); const other = ARTICLE_REGISTRY.find(a => a.locale === 'he' && a.articleId !== article.articleId);
@@ -86,6 +86,15 @@ test('Cloudflare D1 REST adapter sends scoped async query and batch payloads', a
   assert.deepEqual(JSON.parse(calls[0].options.body), { sql: 'SELECT * FROM questions WHERE id=?', params: ['q1'] });
   assert.deepEqual(JSON.parse(calls[1].options.body), { batch: [{ sql: 'UPDATE questions SET status=? WHERE id=?', params: ['published', 'q1'] }] });
   assert.equal(calls[0].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('scheduled database selection is explicit and SEO cannot reuse the dispatcher token', () => {
+  const local = createArticleQaDb({ AQA_DB_PATH: ':memory:' }, { readOnly: true });
+  assert.equal(typeof local.run, 'undefined'); assert.equal(typeof local.get, 'function'); local.close();
+  assert.throws(() => createArticleQaDb({ AQA_DB_PATH: ':memory:', AQA_D1_ACCOUNT_ID: 'account' }), /aqa_d1_configuration_incomplete/);
+  assert.throws(() => createArticleQaDb({ AQA_DB_PATH: ':memory:', AQA_D1_ACCOUNT_ID: '0123456789abcdef0123456789abcdef', AQA_D1_DATABASE_ID: 'db', AQA_D1_API_TOKEN: 'dispatcher-token' }, { readOnly: true }), /seo_readonly_configuration_required/);
+  const remoteRead = createArticleQaDb({ AQA_SEO_D1_ACCOUNT_ID: '0123456789abcdef0123456789abcdef', AQA_SEO_D1_DATABASE_ID: '01234567-89ab-cdef-0123-456789abcdef', AQA_SEO_D1_API_TOKEN: 'read-only-token' }, { readOnly: true });
+  assert.equal(typeof remoteRead.run, 'undefined'); assert.equal(typeof remoteRead.get, 'function'); remoteRead.close();
 });
 
 test('validation rejects unknown fields and malformed names/email', () => {

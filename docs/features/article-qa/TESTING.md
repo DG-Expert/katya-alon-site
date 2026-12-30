@@ -2,6 +2,10 @@
 
 Status: final local QA recorded 2026-12-30. Remote D1/provider, owner-device SSH, browser automation in this worktree, and production gates are not verified. `passed` is limited to the commands and synthetic fixtures recorded below; `partial` marks a local-only subset of a broader gate.
 
+## Numbered reconciliation
+
+Current matrix totals: PASS **54** (#1–12, #14, #16–24, #27, #29–32, #35–36, #38–41, #44, #46, #48, #50–59, #61–69); PARTIAL **9** (#13, #25, #33, #42–43, #45, #47, #60, #70); NOT RUN **6** (#15, #26, #28, #34, #37, #49); FAIL **0**. PASS is local/synthetic evidence where the row says local-only. The earlier browser-unavailable note is historical: AQA-16 later ran the isolated temporary Playwright/Chromium harness and returned `ok:true`, supplying the browser evidence for #65–66.
+
 | # | Acceptance check | Current status / evidence required |
 |---:|---|---|
 | 1 | valid submit | passed; `node qa/test/article-qa.test.mjs` (9 tests) |

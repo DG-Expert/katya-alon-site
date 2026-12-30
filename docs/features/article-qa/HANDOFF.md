@@ -6,6 +6,17 @@ Recorded 2026-12-30 in workflow `20a100e238084b15811e8bd9da7335c2`; branch `feat
 
 Status: **done — local execution complete, awaiting orchestrator acceptance**.
 
+## AQA-14/16 operator reconciliation
+
+- Service: PID `4055929`, started `2026-12-30 15:49:11 UTC`; cwd is `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; entrypoint is `/usr/bin/node .../qa/dashboard/server.mjs`. This matches current source, so no restart was needed. `127.0.0.1:18787` listens and unauthenticated `POST /api/login` returns `401`. User-systemd status could not connect from this shell because the user DBus environment is absent. Only the dashboard user unit is installed; dispatcher files are templates.
+- Login contract: HTML field `secret`; config key `AQA_OWNER_SECRET`. The owner pastes plaintext only into the local login form; server code scrypt-hashes it and does not store plaintext in the session. No secret value was read or printed.
+- Backup/restore: stop the service, copy `~/.local/share/katya-article-qa/article-qa.sqlite` to owner-controlled `~/.local/share/katya-article-qa/backups/` with `cp -p`, restart. Restore is the reverse copy of an explicit reviewed backup while stopped, preserving mode `0600`, then login/state verification. No installed DB changed here.
+- Meaningful edits update Q&A `public_questions.modified_at` and private SEO deltas/tombstones in `qa/src/domain.js`; however article source metadata has no authoritative dates, so `scripts/build-pages.mjs` emits neither sitemap `<lastmod>` nor JSON-LD `dateModified`. Q&A edits therefore do not currently update article `dateModified` or sitemap `lastmod`.
+- SEO CLI: `AQA_DB_PATH=/private/path/article-qa.sqlite node qa/scripts/seo-delta.mjs '<cursor>' 50`; sanitized output is `{items,removals,nextCursor}`. Remote mode requires separate `AQA_SEO_D1_ACCOUNT_ID`, `AQA_SEO_D1_DATABASE_ID`, `AQA_SEO_D1_API_TOKEN`; none were used.
+- Dispatcher: `qa/dashboard/article-qa-dispatcher.service` and `.timer` are templates only; no dispatcher user unit is installed and the template defaults to `AQA_DISPATCHER_ENABLED=false`. Mail remains disabled.
+- Checkpoint mapping: reported job `d7f491e122874a9f8f0933bde7de4809` is the predecessor evidence; current checked-out handoff baseline was `d8a358b`. Bridge job identity is not visible to Codex and remains pending for orchestrator mapping.
+- Gates: owner-device SSH, remote D1, real provider/mail, production deployment, production cache purge, article-date integration, and orchestrator acceptance remain gated. No push, PR, merge, deploy, public enablement, or live-data change occurred.
+
 Current AQA-15 checkpoint: see the latest entries in `PROGRESS.md`; feature commit `ee2e444` contains the scoped remediation and passes 24/24 focused tests, syntax checks, and the 51-page static build. A documentation-only post-commit checkpoint is pending as a new local commit. Bridge job is pending/not visible. No provider, remote D1, mail, deployment, production, or browser run occurred in this unit.
 
 Start here: `SPECIFICATION.md` → `ARCHITECTURE.md` → `TASKS.md` → `TESTING.md`. Supporting controls are in `SECURITY.md`, `DEPLOYMENT.md`, `ADMIN_ACCESS.md`, and `SEO_INTEGRATION.md`.

@@ -212,6 +212,13 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Next: orchestrator maps the pending Bridge job to this SHA and accepts/reviews; no push, PR, merge, deploy, or production action.
 ## AQA-16 final browser rerun checkpoint
 
+## AQA-14/16 operator evidence checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d8a358b` before this docs commit.
+- Done: reconciled the 1–70 matrix by number, documented direct process/cwd/entrypoint evidence for the current private dashboard, exact login field/config-key contract, backup/restore paths, SEO CLI shape, dispatcher template-only status, and corrected the dateModified/lastmod claim.
+- Checks: process `/proc` evidence matched current source and loopback `127.0.0.1:18787`; unauthenticated login returned 401. Systemd user-bus status was unavailable in this shell, so no restart was performed. No secrets, mail, remote D1, external traffic, or installed database changes.
+- Next: commit only these reviewed documentation files, verify clean status and exact SHA; orchestrator maps Bridge job and handles acceptance.
+
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `77e6a1e` before this docs checkpoint.
 - Done: reprovisioned isolated official Playwright + Chromium 161.0.8219.4, built 51-page synthetic static fixture, and reran `qa/test/browser-acceptance.mjs`. Result `ok:true`: public desktop/mobile validation/submit/deep-link/helpful/remove, dashboard auth/draft/preview/publish/edit/remove/filters/mobile, loopback-only network, zero console errors. Temporary browser package/cache/build is project-local and disposable.
 - Note: initial build invocation failed only because its target directory was absent; `mkdir -p` plus the same build command passed. Historical AQA-13 pass at commit `93f2a8c` is distinct from this current pass.

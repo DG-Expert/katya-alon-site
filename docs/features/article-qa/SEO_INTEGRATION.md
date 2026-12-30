@@ -4,7 +4,7 @@
 
 Preserve current semantic headings, canonical URLs, hreflang, robots behavior, current Article structured data, and existing sitemap URL scheme. Do not add `QAPage` or `FAQPage`: Google’s Q&A guidance is for one focus question with alternatives, while this feature contains multiple community questions. The May 2026 FAQ rich-result retirement is recorded as context, not as a promise of visibility.
 
-Only approved answered pairs are in crawlable HTML. Drafts, pending, rejected, spam, unpublished, erased content, private email, and moderation details are never rendered. Votes do not change `dateModified` or sitemap `lastmod`; meaningful public question/answer changes may. No sort/index query URLs are canonical or indexable.
+Only approved answered pairs are in crawlable HTML. Drafts, pending, rejected, spam, unpublished, erased content, private email, and moderation details are never rendered. Votes do not change dates. The implementation updates Q&A `modified_at` and private SEO deltas, but article source metadata has no authoritative dates, so the static build currently emits neither article `dateModified` nor sitemap `lastmod`. No sort/index query URLs are canonical or indexable.
 
 ## Read-only SEO delta interface
 

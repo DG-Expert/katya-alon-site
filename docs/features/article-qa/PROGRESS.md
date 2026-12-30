@@ -221,6 +221,12 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Unverified/gated: real D1/provider/mail, owner-device SSH, deployment, production, and orchestrator acceptance. `npm test` is unavailable because no npm test script exists; the established full regression command passed.
 - Dirty: reviewed release test, browser harness, and three QA docs; generated temporary fixtures were removed. Next: stage only reviewed files, commit without amend, verify clean SHA/status.
 
+## Post-commit release checkpoint
+
+- Recorded: 2026-12-30; local commit `acb668df15a7777ed9b1966981af7611d797540d`; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible.
+- Done: release tests, browser inert-preview assertion, matrix, delivery and handoff updates committed; generated temporary fixtures removed. No secrets, provider/mail calls, remote D1, external traffic, deployment, or production changes.
+- Next: orchestrator maps the pending Bridge job to the final documentation checkpoint SHA and performs acceptance; no push/PR/merge/deploy action.
+
 ## AQA-14/16 operator evidence checkpoint
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d8a358b` before this docs commit.

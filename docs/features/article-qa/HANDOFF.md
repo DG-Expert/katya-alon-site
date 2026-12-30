@@ -1,8 +1,13 @@
 # Article Q&A handoff
 
+## Current AQA-10/16 timestamp remediation
+
+Recorded 2026-12-30 in workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; baseline HEAD `8eaa648`. The implementation derives meaningful public-content timestamps from existing moderation events, so publish, meaningful edits while published, and public removal update only the affected article/locale; votes, drafts, and pending submissions do not. The Worker now composes matching Article JSON-LD `dateModified` and matching sitemap `<lastmod>` against the static Pages origin, retains later existing values, leaves other routes/locales untouched, and serves `/sitemap.xml` through the Worker route. The last-public-pair removal path also clears helpful votes before deleting its projection to satisfy foreign keys. Direct focused test result is 15/15 passed; full regression, syntax, build, matrix reconciliation, and commit are pending in this unit. No remote/provider/mail/production action occurred.
+
+
 ## Final QA handoff checkpoint — AQA-15/16
 
-Recorded 2026-12-30 in workflow `20a100e238084b15811e8bd9da7335c2`; branch `feature/article-qa`; authorized worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`. Final local QA passed: existing regression 107/107, focused Article Q&A 24/24, syntax checks, 51-page/53-file build, and current isolated browser acceptance. The private `article-qa-dashboard.service` is active and enabled, exact loopback listener verified, protected login 401, mail disabled, D1 unset, and recipient keys checked only as populated/distinct booleans. Current browser command returned `ok:true` with desktop/mobile public and dashboard flows, loopback-only network, and zero console errors. Owner-device SSH, remote D1, real provider/mail, deployment, production, and orchestrator acceptance remain gated. No secret, real user data, mail, external call, deploy, or unrelated service change occurred.
+Recorded 2026-12-30 in workflow `20a100e238084b15811e8bd9da7335c2`; branch `feature/article-qa`; authorized worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`. Current local QA: focused Article Q&A 25/25, syntax checks, and 51-page/53-file build passed; existing regression is 11/12 because `test/gas.test.mjs` remains blocked by the profile-denied `git show` subprocess. The private service/browser evidence remains as previously recorded. Owner-device SSH, remote D1, real provider/mail, deployment, production, and orchestrator acceptance remain gated. No secret, real user data, mail, external call, deploy, or unrelated service change occurred.
 
 Status: **done — local execution complete, awaiting orchestrator acceptance**.
 
@@ -17,7 +22,7 @@ Status: **done — local execution complete, awaiting orchestrator acceptance**.
 - Checkpoint mapping: reported job `d7f491e122874a9f8f0933bde7de4809` is the predecessor evidence; current checked-out handoff baseline was `d8a358b`. Bridge job identity is not visible to Codex and remains pending for orchestrator mapping.
 - Gates: owner-device SSH, remote D1, real provider/mail, production deployment, production cache purge, article-date integration, and orchestrator acceptance remain gated. No push, PR, merge, deploy, public enablement, or live-data change occurred.
 
-Current AQA-15 checkpoint: see the latest entries in `PROGRESS.md`; feature commit `ee2e444` contains the scoped remediation and passes 24/24 focused tests, syntax checks, and the 51-page static build. A documentation-only post-commit checkpoint is pending as a new local commit. Bridge job is pending/not visible. No provider, remote D1, mail, deployment, production, or browser run occurred in this unit.
+Current AQA-10/16 checkpoint: see the latest entries in `PROGRESS.md`; the timestamp remediation is dirty in this worktree and passes 25/25 focused tests, syntax checks, and the 51-page static build. A new local feature commit is pending. Bridge job is pending/not visible. No provider, remote D1, mail, deployment, production, or browser run occurred in this unit.
 
 Start here: `SPECIFICATION.md` → `ARCHITECTURE.md` → `TASKS.md` → `TESTING.md`. Supporting controls are in `SECURITY.md`, `DEPLOYMENT.md`, `ADMIN_ACCESS.md`, and `SEO_INTEGRATION.md`.
 

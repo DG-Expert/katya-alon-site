@@ -17,7 +17,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url); const match = url.pathname.match(/^\/api\/article-qa\/([^/]+)(?:\/(vote|submit)(?:\/([^/]+))?)?$/);
     const articlePath = url.pathname.match(/^(\/|\/(en|ru)\/)articles\/([a-z0-9-]+)\/?$/);
-    if (env.AQA_ENABLED !== 'true') return articlePath ? fetchOrigin(request, env) : json(404, { ok: false, error: 'not_found' });
+    const sitemapPath = url.pathname === '/sitemap.xml';
+    if (env.AQA_ENABLED !== 'true') return articlePath || sitemapPath ? fetchOrigin(request, env) : json(404, { ok: false, error: 'not_found' });
+    if (sitemapPath) return composeSitemap(request, env);
     if (!match && !articlePath) return json(404, { ok: false, error: 'not_found' });
     if (!match) return composeArticle(request, env, url, articlePath);
     if (!env.DB) return json(503, { ok: false, error: 'unavailable' });
@@ -53,12 +55,51 @@ async function composeArticle(request, env, url, articlePath) {
     if (!html.includes('<!--ARTICLE_QA-->')) return new Response(html, origin);
     const repo = new ArticleQaRepository(new D1Adapter(env.DB), { tokenSecret: env.AQA_TOKEN_SECRET || '' });
     const items = await repo.listPublic(registry.articleId, locale, 50);
-    const composed = html.replace('<!--ARTICLE_QA-->', renderQaSection({ articleId: registry.articleId, locale, items }));
+    const modifiedAt = await repo.publicArticleModifiedAt(registry.articleId, locale);
+    const composed = addArticleModified(html.replace('<!--ARTICLE_QA-->', renderQaSection({ articleId: registry.articleId, locale, items })), modifiedAt);
     const etag = `W/"${await digest(composed)}"`;
-    if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, max-age=0, must-revalidate' } });
-    const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, max-age=0, must-revalidate'); headers.set('Content-Type', 'text/html; charset=utf-8'); headers.delete('Content-Length');
+    if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, no-cache, must-revalidate' } });
+    const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, no-cache, must-revalidate'); headers.set('Content-Type', 'text/html; charset=utf-8'); headers.delete('Content-Length');
     return new Response(composed, { status: origin.status, headers });
   } catch { return origin; }
+}
+
+async function composeSitemap(request, env) {
+  const origin = await fetchOrigin(request, env);
+  if (!origin.ok || !env.DB) return origin;
+  try {
+    const modified = await new ArticleQaRepository(new D1Adapter(env.DB)).publicArticleModifiedAtAll();
+    const source = await origin.text();
+    const sitemap = source.replace(/<url>[\s\S]*?<\/url>/g, block => {
+      const location = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+      const article = ARTICLE_REGISTRY.find(item => item.canonicalUrl === location);
+      const timestamp = article && modified.get(`${article.articleId}|${article.locale}`);
+      return timestamp ? addSitemapLastmod(block, timestamp) : block;
+    });
+    const etag = `W/"${await digest(sitemap)}"`;
+    if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, no-cache, must-revalidate' } });
+    const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, no-cache, must-revalidate'); headers.set('Content-Type', 'application/xml; charset=utf-8'); headers.delete('Content-Length');
+    return new Response(sitemap, { status: origin.status, headers });
+  } catch { return origin; }
+}
+
+function addSitemapLastmod(block, timestamp) {
+  const current = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  if (current && Date.parse(current) >= Date.parse(timestamp)) return block;
+  return current ? block.replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${timestamp}</lastmod>`) : block.replace('</loc>', `</loc><lastmod>${timestamp}</lastmod>`);
+}
+
+function addArticleModified(html, timestamp) {
+  if (!timestamp) return html;
+  return html.replace(/(<script\b[^>]*type=["']application\/ld\+json["'][^>]*>)([\s\S]*?)(<\/script>)/gi, (_match, open, payload, close) => {
+    try {
+      const data = JSON.parse(payload);
+      const articles = data?.['@graph']?.filter(item => item?.['@type'] === 'Article') || [];
+      if (!articles.length) return _match;
+      for (const article of articles) if (!article.dateModified || Date.parse(article.dateModified) < Date.parse(timestamp)) article.dateModified = timestamp;
+      return `${open}${JSON.stringify(data).replaceAll('<', '\\u003c')}${close}`;
+    } catch { return _match; }
+  });
 }
 
 async function fetchOrigin(request, env) {

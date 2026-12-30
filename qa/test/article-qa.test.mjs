@@ -137,3 +137,49 @@ test('Worker rejects unknown article paths without touching the origin and keeps
   const unknown = await worker.fetch(new Request('https://katya-alon.com/articles/not-registered/'), env); assert.equal(unknown.status, 200); assert.equal(await unknown.text(), 'unexpected');
   const missingVote = await worker.fetch(new Request(`https://katya-alon.com/api/article-qa/${encodeURIComponent(article.articleId)}/vote`, { method: 'POST', body: '{}' }), env); assert.equal(missingVote.status, 404);
 });
+
+test('Worker tracks meaningful public timestamps in Article JSON-LD and sitemap only', async () => {
+  const staticHtml = '<html><head><script data-x="1" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"headline":"Test","@type":"Article"}]}</script></head><body><!--ARTICLE_QA--></body></html>';
+  const otherArticle = ARTICLE_REGISTRY.find(item => item.locale === 'he' && item.articleId !== article.articleId);
+  const staticSitemap = `<urlset><url><loc>${article.canonicalUrl}</loc></url><url><loc>${otherArticle.canonicalUrl}</loc></url><url><loc>https://katya-alon.com/</loc></url></urlset>`;
+  let originHtml = staticHtml; let originSitemap = staticSitemap;
+  const pagesOrigin = { fetch: async request => new Response(new URL(request.url).pathname === '/sitemap.xml' ? originSitemap : originHtml, { headers: { 'Content-Type': 'text/html' } }) };
+  const env = { AQA_ENABLED: 'true', DB: d1Binding(db), PAGES: pagesOrigin };
+  const request = new Request(article.canonicalUrl);
+  const before = await worker.fetch(request, env); const beforeHtml = await before.text(); const beforeJson = JSON.parse(beforeHtml.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(beforeJson['@graph']?.some(item => item['@type'] === 'Article' && item.dateModified), false);
+
+  const submitted = await repo.submit(input({ idempotencyKey: 'timestamp-key-123456' }));
+  await repo.publish(submitted.id, 'תשובה ציבורית');
+  db.run("UPDATE moderation_events SET created_at='2026-12-30T10:00:00.000Z' WHERE question_id=? AND event_type='publish'", submitted.id);
+  const published = await worker.fetch(request, env); const publishedHtml = await published.text();
+  const publishedJson = JSON.parse(publishedHtml.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(publishedJson['@graph'].find(item => item['@type'] === 'Article').dateModified, '2026-12-30T10:00:00.000Z');
+  const publishedSitemap = await (await worker.fetch(new Request('https://katya-alon.com/sitemap.xml'), env)).text();
+  assert.match(publishedSitemap, new RegExp(`<loc>${article.canonicalUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/loc><lastmod>2026-12-30T10:00:00\\.000Z`));
+  assert.doesNotMatch(publishedSitemap, new RegExp(`<loc>${otherArticle.canonicalUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/loc><lastmod>`));
+  originHtml = staticHtml.replace('"@type":"Article"', '"@type":"Article","dateModified":"2026-12-30T11:00:00.000Z"');
+  originSitemap = staticSitemap.replace('</loc></url><url>', '</loc><lastmod>2026-12-30T11:00:00.000Z</lastmod></url><url>');
+  const later = await worker.fetch(request, env); const laterJson = JSON.parse((await later.text()).match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(laterJson['@graph'].find(item => item['@type'] === 'Article').dateModified, '2026-12-30T11:00:00.000Z');
+  const laterSitemap = await (await worker.fetch(new Request('https://katya-alon.com/sitemap.xml'), env)).text(); assert.match(laterSitemap, /2026-12-30T11:00:00\.000Z/);
+  originHtml = staticHtml; originSitemap = staticSitemap;
+
+  const modifiedBeforeVote = await repo.publicArticleModifiedAt(article.articleId, 'he');
+  await repo.helpful(submitted.id, 'visitor-token-123456');
+  assert.equal(await repo.publicArticleModifiedAt(article.articleId, 'he'), modifiedBeforeVote);
+  const draft = await repo.submit(input({ idempotencyKey: 'timestamp-draft-123456' })); await repo.saveDraft(draft.id, 'טיוטה');
+  assert.equal(await repo.publicArticleModifiedAt(article.articleId, 'he'), modifiedBeforeVote);
+
+  await repo.publish(submitted.id, 'תשובה מעודכנת');
+  db.run("UPDATE moderation_events SET created_at='2026-12-30T10:05:00.000Z' WHERE question_id=? AND event_type='publish' AND from_status='published'", submitted.id);
+  const edited = await worker.fetch(request, env); const editedJson = JSON.parse((await edited.text()).match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(editedJson['@graph'].find(item => item['@type'] === 'Article').dateModified, '2026-12-30T10:05:00.000Z');
+
+  await repo.transition(submitted.id, 'unpublished');
+  db.run("UPDATE moderation_events SET created_at='2026-12-30T10:10:00.000Z' WHERE question_id=? AND event_type='unpublished'", submitted.id);
+  const removed = await worker.fetch(request, env); const removedJson = JSON.parse((await removed.text()).match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(removedJson['@graph'].find(item => item['@type'] === 'Article').dateModified, '2026-12-30T10:10:00.000Z');
+  const removedSitemap = await (await worker.fetch(new Request('https://katya-alon.com/sitemap.xml'), env)).text();
+  assert.match(removedSitemap, /2026-12-30T10:10:00\.000Z/);
+});

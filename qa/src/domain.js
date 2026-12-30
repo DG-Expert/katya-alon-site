@@ -67,6 +67,26 @@ export class ArticleQaRepository {
     return rows.map(safePublic);
   }
 
+  async publicArticleModifiedAt(articleId, locale = 'he') {
+    const row = await this.db.get(`SELECT MAX(created_at) AS modified_at
+      FROM moderation_events
+      WHERE question_id IN (SELECT id FROM questions WHERE article_id=? AND locale=?)
+        AND ((event_type='publish' AND to_status='published')
+          OR (event_type='redact' AND from_status='published')
+          OR (from_status='published' AND to_status<>'published'))`, articleId, locale);
+    return row?.modified_at || null;
+  }
+
+  async publicArticleModifiedAtAll() {
+    const rows = await this.db.all(`SELECT q.article_id,q.locale,MAX(e.created_at) AS modified_at
+      FROM moderation_events e JOIN questions q ON q.id=e.question_id
+      WHERE (e.event_type='publish' AND e.to_status='published')
+        OR (e.event_type='redact' AND e.from_status='published')
+        OR (e.from_status='published' AND e.to_status<>'published')
+      GROUP BY q.article_id,q.locale`);
+    return new Map(rows.map(row => [`${row.article_id}|${row.locale}`, row.modified_at]));
+  }
+
   async listAdmin({ search = '', status = '', articleId = '', from = '', to = '', sort = 'received', limit = 100 } = {}) {
     const clauses = []; const params = [];
     if (search) { clauses.push('(q.first_name LIKE ? OR q.id LIKE ? OR q.question_text LIKE ?)'); params.push(`%${search}%`, `%${search}%`, `%${search}%`); }
@@ -163,6 +183,7 @@ export class ArticleQaRepository {
     const write = async d => {
       await d.run('UPDATE questions SET status=?,updated_at=?,version=version+1 WHERE id=? AND version=?', status, timestamp, id, row.version);
       if (status !== 'published') {
+        await d.run('DELETE FROM helpful_votes WHERE question_id=?', id);
         await d.run('DELETE FROM public_questions WHERE question_id=? AND EXISTS (SELECT 1 FROM questions WHERE id=? AND version=? AND status=?)', id, id, row.version + 1, status);
         await d.run('INSERT OR REPLACE INTO public_tombstones(question_id,article_id,locale,removed_at,reason) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM questions WHERE id=? AND version=? AND status=?)', id, publicRow.article_id, publicRow.locale, timestamp, status, id, row.version + 1, status);
         await d.run("UPDATE notifications SET state='failed',claimed_until=NULL,last_error='stale_status' WHERE question_id=? AND recipient='visitor' AND state IN ('pending','processing') AND EXISTS (SELECT 1 FROM questions WHERE id=? AND version=? AND status=?)", id, id, row.version + 1, status);

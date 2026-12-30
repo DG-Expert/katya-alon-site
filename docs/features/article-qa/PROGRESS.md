@@ -56,6 +56,28 @@ Status: **implementation in progress (AQA-03/04/09)**. The accepted local design
 
 Every implementation stage, test round, blocker, replan, commit, and handoff must append a compact entry here and update `HANDOFF.md`. Do not add test data, credentials, visitor data, or secrets. The external Bridge checkpoint is the source of truth for the final SHA.
 
+## AQA-14 installation discovery checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `62888870cba65fc55956fabc78608a2a38f27bef`.
+- Verified: uid `1001`, host `dev-server`, Node `v24.20.0`, user systemd `249`, user manager running with existing linger; Tailscale hostname `dev-server.tail6972d4.ts.net.`.
+- Conflict: `8787` is occupied by unrelated `/home/ubuntu/.local/share/katya-preview/preview-server.mjs` on `100.94.0.87:8787`; it was not touched. Loopback `18787` was free. Existing installer/unit incorrectly targeted repo `.local` and a different project path; no install had run.
+- Next: install private state/config under `~/.local/share/katya-article-qa`, install user unit under `~/.config/systemd/user`, bind only `127.0.0.1:18787`, keep mail disabled and D1 unset, then verify service/listener/auth/restart and update handoff.
+
+## AQA-14 installation verification checkpoint — migration blocker
+
+- Recorded: 2026-12-30; HEAD `62888870cba65fc55956fabc78608a2a38f27bef`; private service is enabled/active at `127.0.0.1:18787` from the expected unit path.
+- Passed: anonymous dashboard request `401`; bad login `401`; in-process owner login/dashboard/logout `200`; dashboard empty state returned no items.
+- Blocker found: reopening the installed SQLite database through the existing `openSqlite()` path reapplied migration 002 and failed on duplicate `idempotency_key`. This prevents claiming restart recovery or migration completeness.
+- Next: add a local migration ledger/backfill for the existing 002 schema, run focused tests, restart the service, verify `ss`, auth, empty tables, and journal output, then update this checkpoint and handoff.
+
+## AQA-14 installation verification checkpoint — complete locally
+
+- Recorded: 2026-12-30; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `62888870cba65fc55956fabc78608a2a38f27bef` before this unit; Bridge job pending/not visible; workflow `20a100e238084b15811e8bd9da7335c2`.
+- Done: corrected installer/unit paths; installed private config/state under `~/.local/share/katya-article-qa`, unit under `~/.config/systemd/user`; generated secret locally; mail disabled; D1 unset; enabled/restarted the service on loopback `127.0.0.1:18787`. Added migration ledger/backfill so existing DBs reopen without duplicate-column failure.
+- Checks: service enabled/active after restart; `ss` showed only `127.0.0.1:18787`; anonymous `401`; in-process owner login/dashboard/logout succeeded; installed DB recorded both migrations and all checked tables were empty; isolated dispatcher/SEO tests 3/3 passed; syntax checks passed. Combined focused run passed 17/18, with the known timing-sensitive dispatcher assertion failing once; isolated rerun passed. Journal was sanitized and contained lifecycle/listener messages only.
+- Unverified/gated: owner Windows/Android tunnel/device access, real mail/provider, remote D1, browser/a11y, production, public handler/API, and external acceptance. Unrelated `100.94.0.87:8787` `katya-preview` listener was not changed.
+- Next: final diff review, stage only reviewed code/docs, create a new local commit without amend, verify clean status, and report exact SHA; orchestrator acceptance remains pending.
+
 ## Latest implementation checkpoint — AQA-08/11 dispatcher + SEO delta
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD pending local commit.

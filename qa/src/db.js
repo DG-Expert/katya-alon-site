@@ -3,7 +3,17 @@ import { readFileSync } from 'node:fs';
 
 export function openSqlite(filename = ':memory:') {
   const db = new DatabaseSync(filename);
-  for (const migration of ['001_article_qa.sql', '002_dispatcher_seo.sql']) db.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
+  db.exec('CREATE TABLE IF NOT EXISTS article_qa_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
+  const applied = new Set(db.prepare('SELECT name FROM article_qa_migrations').all().map(row => row.name));
+  if (!applied.has('001_article_qa.sql')) {
+    db.exec(readFileSync(new URL('../migrations/001_article_qa.sql', import.meta.url), 'utf8'));
+    db.prepare("INSERT INTO article_qa_migrations(name, applied_at) VALUES(?, datetime('now'))").run('001_article_qa.sql');
+  }
+  if (!applied.has('002_dispatcher_seo.sql')) {
+    const has002 = db.prepare("SELECT 1 FROM pragma_table_info('notifications') WHERE name = 'idempotency_key'").get() && db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'public_tombstones'").get();
+    if (!has002) db.exec(readFileSync(new URL('../migrations/002_dispatcher_seo.sql', import.meta.url), 'utf8'));
+    db.prepare("INSERT INTO article_qa_migrations(name, applied_at) VALUES(?, datetime('now'))").run('002_dispatcher_seo.sql');
+  }
   return new SqliteAdapter(db);
 }
 

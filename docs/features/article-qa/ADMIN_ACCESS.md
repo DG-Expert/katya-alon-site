@@ -6,19 +6,19 @@ Exact operation, with owner-approved values substituted only on the device:
 
 ```powershell
 # Windows PowerShell; keep this window open.
-ssh.exe -N -L 8787:127.0.0.1:8787 <approved-user>@<approved-tailscale-host>
-# Then browse only to http://127.0.0.1:8787 and verify the local bind:
-Get-NetTCPConnection -LocalPort 8787 -State Listen
+ssh.exe -N -L 18787:127.0.0.1:18787 <approved-user>@<approved-tailscale-host>
+# Then browse only to http://127.0.0.1:18787 and verify the local bind:
+Get-NetTCPConnection -LocalPort 18787 -State Listen
 ```
 
 ```sh
 # Android Termux/OpenSSH; keep this session open.
-ssh -N -L 8787:127.0.0.1:8787 <approved-user>@<approved-tailscale-host>
+ssh -N -L 18787:127.0.0.1:18787 <approved-user>@<approved-tailscale-host>
 # In another Termux session, verify the local forward:
-ss -ltn 'sport = :8787'
+ss -ltn 'sport = :18787'
 ```
 
-The service side must independently show `127.0.0.1:8787`, and the browser must not use a tailnet/public URL. These are procedures, not evidence that the tunnel or owner devices have been tested; that remains AQA-14/AQA-15.
+The service side must independently show `127.0.0.1:18787`, and the browser must not use a tailnet/public URL. These are procedures, not evidence that the tunnel or owner devices have been tested; that remains AQA-14/AQA-15.
 
 ## Operations to document during implementation
 

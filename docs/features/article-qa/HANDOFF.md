@@ -12,7 +12,7 @@ Branch: `feature/article-qa`
 Base/HEAD at discovery: `c993309167ca3fc7d3e12cdddc351d0570bc8b92`  
 Workflow: `20a100e238084b15811e8bd9da7335c2`  
 Bridge job: pending/not visible to Codex.  
-Last checkpoint: `2026-12-30T14:52:30Z`, in `PROGRESS.md`.
+Last checkpoint: AQA-14 installation discovery in `PROGRESS.md`.
 
 ## Scope completed before this turn
 
@@ -34,6 +34,12 @@ All AQA-03..16 implementation and acceptance checks are **not run / not implemen
 Review the focused local test evidence and the exact module contracts. Dashboard, mail transport, frontend, SEO consumer, owner authentication, remote D1 configuration, and production enablement remain later gated units. Do not deploy or enable a public route from this worktree alone.
 
 Dashboard handoff: `qa/dashboard/` plus `scripts/install-article-qa-local.mjs` and `qa/dashboard/article-qa-dashboard.service`. Syntax and 11 focused tests pass; socket bind was denied by the profile (`EPERM`) and remains AQA-14. Next action is final diff review and local commit of reviewed feature files.
+
+Current AQA-14 discovery: uid `1001` on `dev-server`, Node `v24.20.0`, user systemd running with linger already enabled, Tailscale hostname `dev-server.tail6972d4.ts.net.`. Port `8787` is occupied by the unrelated Tailscale-bound `katya-preview` listener and was not changed; `18787` is free. The corrected installation uses private state/config `~/.local/share/katya-article-qa/`, unit `~/.config/systemd/user/article-qa-dashboard.service`, and the exact worktree path, with `127.0.0.1:18787` only. Mail remains disabled; D1 variables are absent. Credentials are retrieved only by the owner locally with `sed -n 's/^AQA_OWNER_SECRET=//p' ~/.local/share/katya-article-qa/article-qa.env` (do not paste or print the result).
+
+AQA-14 installed and verified: the unit is enabled and active after restart; `ss` reports only `127.0.0.1:18787`; anonymous dashboard access returns `401`; an in-process owner login, empty dashboard read, and logout all returned success; the installed SQLite instance has both migrations recorded and all checked tables empty. The existing-database migration replay issue was fixed in `qa/src/db.js` with a local ledger/backfill, then syntax and isolated dispatcher checks passed. The unrelated `100.94.0.87:8787` listener remains untouched. Logs showed only start/stop/listener lifecycle messages; no mail, D1, public route, tunnel, or external owner-device test ran.
+
+Operational paths/commands: daemon `systemctl --user status|restart article-qa-dashboard.service`; logs `journalctl --user -u article-qa-dashboard.service --since today --no-pager`; config `~/.local/share/katya-article-qa/article-qa.env`; database `~/.local/share/katya-article-qa/article-qa.sqlite`; unit `~/.config/systemd/user/article-qa-dashboard.service`. Backup/restore, update, removal, and Windows/Android SSH-forward procedures are in `DEPLOYMENT.md` and `ADMIN_ACCESS.md`.
 
 Latest unit: AQA-08/11 dispatcher and private SEO delta are implemented in `qa/migrations/002_dispatcher_seo.sql`, `qa/src/notifications.js`, `qa/src/seo-delta.js`, `qa/scripts/dispatch-notifications.mjs`, `qa/scripts/seo-delta.mjs`, and `docs/features/article-qa/DISPATCHER_SEO.md`, with focused tests in `qa/test/dispatcher-seo.test.mjs`. Notification execution is independently scheduled, default-disabled, provider-independent in tests, and never sent from the dashboard. Visitor delivery requires a live canonical article containing the matching stable anchor and approved answer. SEO output is private read-only data with cursor/tie pagination and text-free removals. Checks passed: `node qa/test/article-qa.test.mjs` (11/11), `node qa/test/dispatcher-seo.test.mjs` (3/3), and syntax checks. No real mail, provider, remote D1, production, or deployment checks ran; Bridge job remains pending/not visible.
 

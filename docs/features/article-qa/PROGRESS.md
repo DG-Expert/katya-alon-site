@@ -145,3 +145,10 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Unverified/gated: no browser executable or Playwright/Puppeteer package is installed, so mobile/desktop visual, keyboard, console, and network checks remain unrun. Owner-device tunnel, remote D1, real provider/mail, deployment, and production remain unrun. No external traffic or installed dashboard data was touched.
 - Dirty: reviewed feature file plus checkpoint docs and project-local temporary QA output; generated temp output is not for commit.
 - Next: remove only project-local temporary output, stage reviewed files only, create a new local commit without amend, verify clean status, and report SHA; orchestrator acceptance remains pending.
+
+## Post-commit checkpoint
+
+- Recorded: 2026-12-30; local commit `0865b36242575b9b4ccd586d9d05aac7786fb9e1`; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible.
+- Done: deterministic notification claim-order fix and truthful 1–70 QA matrix/checkpoint evidence committed. Temporary QA output removed; no secrets, real-user data, provider calls, external traffic, deployment, or installed-state mutation.
+- Status: clean after commit. Remaining gates are browser automation (runner unavailable), owner-device SSH, remote D1, real mail/provider, production/deployment, and orchestrator acceptance.
+- Next: orchestrator maps Bridge job to SHA and accepts/reviews; no push, PR, merge, deploy, or production action.

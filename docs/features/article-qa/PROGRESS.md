@@ -152,3 +152,27 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Done: deterministic notification claim-order fix and truthful 1–70 QA matrix/checkpoint evidence committed. Temporary QA output removed; no secrets, real-user data, provider calls, external traffic, deployment, or installed-state mutation.
 - Status: clean after commit. Remaining gates are browser automation (runner unavailable), owner-device SSH, remote D1, real mail/provider, production/deployment, and orchestrator acceptance.
 - Next: orchestrator maps Bridge job to SHA and accepts/reviews; no push, PR, merge, deploy, or production action.
+
+## AQA-13 browser acceptance checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d1b573b` before this unit.
+- Done: read `ADMIN_ACCESS.md`, `HANDOFF.md`, `TESTING.md`; confirmed clean worktree and prior loopback integration evidence. Required owner tunnel remains documented only and will not be opened.
+- In progress: isolated official Playwright + Chromium ARM64 browser setup and real browser acceptance against synthetic loopback services; no installed project service, dashboard database, secrets, mail, D1, or external traffic will be used.
+- Unverified: browser executable availability, desktop/Android UI flows, keyboard/console/network checks, and any defects discovered by the browser run.
+- Next: install/run the isolated browser harness if available; otherwise record the exact error, run the repeatable DOM/offline fallback if possible, checkpoint, commit reviewed docs/tests only, and verify status.
+
+## AQA-13 browser acceptance result
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d1b573b` before this unit.
+- Done: added repeatable `qa/test/browser-acceptance.mjs`; installed official temporary Playwright + Chromium 161.0.8219.4 Linux ARM64 under ignored `.codex-tmp/browser/`; ran real headless browser against synthetic loopback Worker/origin/dashboard services. Public Hebrew desktop/390x844 Android, native validation, submit, deep link, helpful control, edit/remove; dashboard auth, search/status filters, draft/preview/publish/edit/unpublish, responsive overflow; loopback-only request interception; zero console errors all passed. Random SQLite/owner secret fixtures and child services were torn down.
+- Checks: browser command returned `ok:true`; no external request was allowed. Focused native regression and syntax round remain to be run after docs/script review.
+- Unverified/gated: owner-device SSH, remote D1, real mail/provider, production/deployment, and orchestrator acceptance remain unrun. Same-origin `net::ERR_ABORTED` during teardown was excluded as non-actionable after all flow assertions passed.
+- Next: run final focused tests and syntax checks, stage only `qa/test/browser-acceptance.mjs` plus reviewed QA docs, commit without amend, verify clean status, and report SHA.
+
+## AQA-13 verification checkpoint
+
+- Recorded: 2026-12-30; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d1b573b`; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible.
+- Done: browser acceptance passed; focused `node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs qa/test/dispatcher-seo.test.mjs` passed 18/18; `node --check` passed for browser harness, Worker, dashboard server/app, article client, and page builder. Reviewed diff contains only browser test plus QA docs.
+- Dirty: `qa/test/browser-acceptance.mjs`, `docs/features/article-qa/{TESTING,PROGRESS,HANDOFF}.md`, and project-local `.codex-tmp/` browser/build fixtures. No secrets or installed-state data.
+- Unverified/gated: owner-device SSH, remote D1, real provider/mail, production/deployment, and orchestrator acceptance. Same-origin teardown `ERR_ABORTED` remains documented as excluded after successful flow assertions.
+- Next: remove only generated `.codex-tmp/`, stage the four reviewed files, commit without amend, verify status and SHA.

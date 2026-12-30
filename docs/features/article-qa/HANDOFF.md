@@ -64,3 +64,17 @@ Latest AQA-12/13/15 local integration QA checkpoint
 - Dirty: one reviewed feature file, checkpoint docs, and ignored project-local `.codex-tmp/` output. Next: remove only temporary output, stage reviewed files only, create a new local commit without amend, verify status, and report exact SHA.
 
 Post-commit checkpoint: local commit `0865b36242575b9b4ccd586d9d05aac7786fb9e1` is on `feature/article-qa`; worktree was clean after commit. Deterministic notification claiming and the updated truthful QA matrix are committed. Bridge job remains pending/not visible; browser/device, remote D1, real provider/mail, deployment, production, and orchestrator acceptance remain gated. No push, PR, merge, deploy, or production action occurred.
+
+## Current AQA-13 browser result
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d1b573b` before this unit.
+- Added `qa/test/browser-acceptance.mjs`, which builds on the local static output and starts only synthetic loopback public Worker/origin and private dashboard services. It uses random temporary SQLite/owner credentials, intercepts/blocks non-loopback browser traffic, and tears down its fixtures.
+- Evidence: official temporary Playwright + Chromium 161.0.8219.4 Linux ARM64; command `PLAYWRIGHT_BROWSERS_PATH="$PWD/.codex-tmp/browser/browsers" node qa/test/browser-acceptance.mjs` returned `ok:true`. Hebrew desktop and Android, form validation/submit, deep link/helpful/removal, owner auth, filters, draft/preview/publish/edit/unpublish, mobile overflow, loopback-only network, and zero console errors passed.
+- Remaining: final focused regression/syntax run and local commit. Owner SSH tunnel remains exactly the documented procedure in `ADMIN_ACCESS.md` and was not opened; remote D1, real mail/provider, production/deployment, and orchestrator acceptance remain gated.
+
+## Current AQA-13 browser checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d1b573b` before this unit.
+- Discovery: `ADMIN_ACCESS.md`, `HANDOFF.md`, and `TESTING.md` read; worktree clean; no Chromium/Playwright/Puppeteer executable detected in PATH. Required owner SSH command is documented but will not be run.
+- In progress: isolated official Playwright + Chromium ARM64 setup in project-local ignored temp storage, then synthetic loopback browser acceptance for public Hebrew desktop/Android and private dashboard flows.
+- Next: record exact install/run evidence or blocker, update the truthful matrix and handoff, commit only reviewed docs/tests, verify clean status, and report the SHA.

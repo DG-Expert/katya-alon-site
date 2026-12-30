@@ -7,9 +7,9 @@
 ## מה נבדק
 
 - רגרסיית האתר: `TMPDIR="$PWD/.codex-tmp" node --test test/*.test.mjs` — 107/107.
-- Article Q&A: `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs qa/test/config.test.mjs` — 24/24.
+- Article Q&A: `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs qa/test/config.test.mjs qa/test/release-acceptance.test.mjs` — 35/35, including the new release-gate assertions.
 - בדיקות תחביר — עברו; build — 51 עמודי HTML קנוניים ו־53 קבצים.
-- השירות הפרטי פעיל ומאופשר, מאזין רק ב־`127.0.0.1:18787`, ו־API התחברות ללא סשן מחזיר `401`.
+- השירות הפרטי הופעל מחדש לאחר טעינת קוד המקור, מאופשר, מאזין רק ב־`127.0.0.1:18787`, ו־API התחברות ללא סשן מחזיר `401`.
 - `AQA_MAIL_ENABLED=false`, משתני D1 אינם מוגדרים, ושני משתני הנמענים קיימים ונבדקו כשונים — ללא הצגת הערכים.
 
 ## גישה לבעלים בלבד
@@ -49,7 +49,7 @@ journalctl --user -u article-qa-dashboard.service --since today --no-pager
 
 ## שערים שעדיין דורשים אישור/בדיקה
 
-בוצעה הרצת browser עדכנית ומבודדת עם Playwright/Chromium זמניים: `ok:true`, public/dashboard desktop+mobile, validation, submit, publish/edit/unpublish, loopback-only ו־0 console errors. ההתקנה וה־cache נמצאים זמנית תחת `.codex-tmp/browser/` וניתנים לשחזור בפקודות שב־`TESTING.md`. owner-device SSH, remote D1, ספק/דואר אמיתי, deploy, production ו־orchestrator acceptance לא הורצו. אין להפעיל delivery, D1, Worker ציבורי או SEO job בלי אישור בעלים נפרד.
+בוצעה הרצת browser עדכנית ומבודדת עם Playwright/Chromium זמניים: `ok:true`, public/dashboard desktop+mobile, inert preview, validation, submit, publish/edit/unpublish, loopback-only ו־0 console errors. ההתקנה וה־cache נמצאים זמנית תחת `.codex-tmp/browser/` וניתנים לשחזור בפקודות שב־`TESTING.md`. owner-device SSH, remote D1, ספק/דואר אמיתי, deploy, production ו־orchestrator acceptance לא הורצו. אין להפעיל delivery, D1, Worker ציבורי או SEO job בלי אישור בעלים נפרד.
 
 ## מסמכים
 

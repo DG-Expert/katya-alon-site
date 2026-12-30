@@ -212,6 +212,15 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Next: orchestrator maps the pending Bridge job to this SHA and accepts/reviews; no push, PR, merge, deploy, or production action.
 ## AQA-16 final browser rerun checkpoint
 
+## AQA-12/13/14/16 release-candidate verification checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`.
+- Done: added `qa/test/release-acceptance.test.mjs` with 10 substantive release checks and browser inert-preview coverage. Focused Article Q&A suite passed 35/35; existing regression passed 107/107; build passed with 51 canonical pages; browser harness returned `ok:true`, loopback-only and 0 console errors.
+- Done: restarted only `article-qa-dashboard.service` through the authorized user bus; `enabled`/`active`, current source cwd, listener `127.0.0.1:18787`, anonymous API 401.
+- Done: matrix validation is 70 rows exactly: PASS 68, PARTIAL 1 (#33 owner-device), NOT RUN 1 (#15 physical SSH/device), FAIL 0. Updated TESTING.md, DELIVERY_HE.md and HANDOFF.md.
+- Unverified/gated: real D1/provider/mail, owner-device SSH, deployment, production, and orchestrator acceptance. `npm test` is unavailable because no npm test script exists; the established full regression command passed.
+- Dirty: reviewed release test, browser harness, and three QA docs; generated temporary fixtures were removed. Next: stage only reviewed files, commit without amend, verify clean SHA/status.
+
 ## AQA-14/16 operator evidence checkpoint
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `d8a358b` before this docs commit.

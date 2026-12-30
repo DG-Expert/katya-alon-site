@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
-import { openSqlite } from '../src/db.js';
+import { openSqlite, CloudflareD1RestAdapter } from '../src/db.js';
 import { ArticleQaRepository } from '../src/domain.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -13,8 +13,13 @@ const PORT = Number(process.env.AQA_DASHBOARD_PORT || 8787);
 const OWNER_SECRET = process.env.AQA_OWNER_SECRET;
 if (!OWNER_SECRET || OWNER_SECRET.length < 32) throw new Error('AQA_OWNER_SECRET must be supplied with at least 32 characters');
 const DB_PATH = process.env.AQA_DB_PATH || join(root, '.local', 'article-qa.sqlite');
-mkdirSync(dirname(DB_PATH), { recursive: true });
-const db = openSqlite(DB_PATH); const repo = new ArticleQaRepository(db, { tokenSecret: process.env.AQA_TOKEN_SECRET || OWNER_SECRET });
+const remoteD1Values = ['AQA_D1_ACCOUNT_ID', 'AQA_D1_DATABASE_ID', 'AQA_D1_API_TOKEN'].map(key => process.env[key]);
+if (remoteD1Values.some(Boolean) && remoteD1Values.some(value => !value)) throw new Error('incomplete_d1_configuration');
+const remoteD1Configured = remoteD1Values.every(Boolean);
+const db = remoteD1Configured
+  ? new CloudflareD1RestAdapter({ accountId: process.env.AQA_D1_ACCOUNT_ID, databaseId: process.env.AQA_D1_DATABASE_ID, apiToken: process.env.AQA_D1_API_TOKEN })
+  : (mkdirSync(dirname(DB_PATH), { recursive: true }), openSqlite(DB_PATH));
+const repo = new ArticleQaRepository(db, { tokenSecret: process.env.AQA_TOKEN_SECRET || OWNER_SECRET });
 const sessions = new Map(); const SESSION_TTL = 30 * 60 * 1000;
 const COOKIE = 'aqa_session';
 const hash = value => scryptSync(value, 'article-qa-owner-v1', 32);
@@ -45,7 +50,7 @@ export async function route(request, res) {
   if (request.method === 'POST' && request.url.startsWith('/api/questions/')) {
     if (!csrfOk(request, session)) return json(res, 403, { ok: false, error: 'csrf' });
     const [, , , id, action] = request.url.split('/'); let input; try { input = await body(request); } catch { return json(res, 400, { ok: false, error: 'body' }); }
-    try { if (action === 'draft') return json(res, 200, await repo.saveDraft(id, input.answer, input.version)); if (action === 'publish') return json(res, 200, await repo.publish(id, input.answer, 'ariel', input.version)); if (action === 'redact') { await repo.redact(id, input.firstName, input.question); return json(res, 200, { ok: true }); } if (action === 'transition') { await repo.transition(id, input.status); return json(res, 200, { ok: true }); } if (action === 'retry') return json(res, 200, await repo.retryNotification(input.notificationId)); } catch (error) { return json(res, error.message === 'stale_version' ? 409 : 422, { ok: false, error: error.message }); }
+    try { if (action === 'draft') return json(res, 200, await repo.saveDraft(id, input.answer, input.version)); if (action === 'publish') return json(res, 200, await repo.publish(id, input.answer, 'ariel', input.version)); if (action === 'redact') { await repo.redact(id, input.firstName, input.question); return json(res, 200, { ok: true }); } if (action === 'transition') { await repo.transition(id, input.status, 'ariel', input.version); return json(res, 200, { ok: true }); } if (action === 'retry') return json(res, 200, await repo.retryNotification(input.notificationId)); } catch (error) { return json(res, error.message === 'stale_version' ? 409 : 422, { ok: false, error: error.message }); }
   }
   return json(res, 404, { ok: false, error: 'not_found' });
 }

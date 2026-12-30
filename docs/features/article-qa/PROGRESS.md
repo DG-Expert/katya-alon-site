@@ -86,6 +86,14 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Unverified/gaps: dedicated Worker HTML composition, cache/ETag invalidation, public endpoint integration, browser E2E, and real D1/mail remain unverified; runtime remains disabled by existing Worker kill switch. Generated `.codex-tmp/` is untracked and must not be committed.
 - Next: remove generated temp output, review diff, commit only four feature files plus this checkpoint/handoff documentation, verify status and report exact SHA.
 
+## Latest implementation checkpoint — AQA-09/12 D1 adapter integration
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; prior jobs `ssr b4ac3783ad214c7986edf0b6cbca0c59`, `notify b8f088aafc5d4f60a30d8bb5c8634ff7`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `ea277f4` before this checkpoint.
+- Done: fixed D1-only transaction assumptions in repository lifecycle and dispatcher claiming; added server-only `CloudflareD1RestAdapter` for scoped `/accounts/{id}/d1/database/{id}/query` single and atomic batch requests; dashboard selects remote D1 only with complete config and otherwise remains local SQLite. Added strict asynchronous binding and REST payload tests. No provider or remote call was made.
+- Checks: `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs` → 3 files passed; direct counts 13 + 3 + 2 = 18 tests passed. `node --check` passed for changed JS modules. A first combined run had one dispatcher timing failure; the immediate rerun passed and the isolated file passed; no failure reproduced on the final run.
+- Dirty: reviewed code/tests and this checkpoint documentation only; no secrets, generated artifacts, remote writes, mail, deployment, or public enablement. Unverified: live D1, Cloudflare, provider/mail, restore, browser/device, owner tunnel, production, and deployment gates.
+- Next: stage only reviewed feature files plus checkpoint docs, commit without amend, verify status, and report the commit SHA and gated checks.
+
 ## Latest implementation checkpoint — AQA-05/06 dashboard unit
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; HEAD before this commit `537521a`.

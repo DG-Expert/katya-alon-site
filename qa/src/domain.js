@@ -102,9 +102,12 @@ export class ArticleQaRepository {
     const row = await this.db.get('SELECT status,version FROM questions WHERE id=?', id); if (!row) throw new Error('not_found');
     if (expectedVersion !== null && Number(expectedVersion) !== row.version) throw new Error('stale_version');
     const timestamp = now();
-    await this.db.run('INSERT INTO answers(question_id,answer_text,answered_at,updated_at) VALUES(?,?,?,?) ON CONFLICT(question_id) DO UPDATE SET answer_text=excluded.answer_text,updated_at=excluded.updated_at,version=answers.version+1', id, answer, timestamp, timestamp);
-    await this.db.run('UPDATE questions SET status=?,updated_at=?,version=version+1 WHERE id=?', 'draft', timestamp, id);
-    await this.db.run('INSERT INTO moderation_events(question_id,event_type,from_status,to_status,actor,created_at) VALUES(?,?,?,?,?,?)', id, 'draft_saved', row.status, 'draft', actor, timestamp);
+    const write = async d => {
+      await d.run('INSERT INTO answers(question_id,answer_text,answered_at,updated_at) VALUES(?,?,?,?) ON CONFLICT(question_id) DO UPDATE SET answer_text=excluded.answer_text,updated_at=excluded.updated_at,version=answers.version+1', id, answer, timestamp, timestamp);
+      await d.run('UPDATE questions SET status=?,updated_at=?,version=version+1 WHERE id=? AND version=?', 'draft', timestamp, id, row.version);
+      await d.run('INSERT INTO moderation_events(question_id,event_type,from_status,to_status,actor,created_at) VALUES(?,?,?,?,?,?)', id, 'draft_saved', row.status, 'draft', actor, timestamp);
+    };
+    if (this.db.transaction) await this.db.transaction(write); else await write(this.db);
     return { ok: true, version: row.version + 1 };
   }
 
@@ -137,14 +140,15 @@ export class ArticleQaRepository {
     return { ok: true, id, status: 'published' };
   }
 
-  async transition(id, status, actor = 'ariel') {
+  async transition(id, status, actor = 'ariel', expectedVersion = null) {
     if (!['draft','unpublished','rejected','spam','erasure_pending'].includes(status)) throw new Error('invalid_transition');
-    const row = await this.db.get('SELECT status FROM questions WHERE id=?', id); if (!row) throw new Error('not_found');
+    const row = await this.db.get('SELECT status,version FROM questions WHERE id=?', id); if (!row) throw new Error('not_found');
+    if (expectedVersion !== null && Number(expectedVersion) !== row.version) throw new Error('stale_version');
     const timestamp = now();
+    const publicRow = await this.db.get('SELECT article_id,locale FROM questions WHERE id=?', id);
     const write = async d => {
-      await d.run('UPDATE questions SET status=?,updated_at=?,version=version+1 WHERE id=?', status, timestamp, id);
+      await d.run('UPDATE questions SET status=?,updated_at=?,version=version+1 WHERE id=? AND version=?', status, timestamp, id, row.version);
       if (status !== 'draft') {
-        const publicRow = await d.get('SELECT article_id,locale FROM questions WHERE id=?', id);
         await d.run('DELETE FROM public_questions WHERE question_id=?', id);
         await d.run('INSERT OR REPLACE INTO public_tombstones(question_id,article_id,locale,removed_at,reason) VALUES(?,?,?,?,?)', id, publicRow.article_id, publicRow.locale, timestamp, status);
         await d.run("UPDATE notifications SET state='failed',claimed_until=NULL,last_error='stale_status' WHERE question_id=? AND recipient='visitor' AND state IN ('pending','processing')", id);

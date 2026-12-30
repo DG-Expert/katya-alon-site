@@ -4,7 +4,7 @@ import { openSqlite } from '../src/db.js';
 import { ArticleQaRepository, validateSubmission } from '../src/domain.js';
 import { SaltedRateLimiter } from '../src/rate-limit.js';
 import { ARTICLE_REGISTRY } from '../src/registry.js';
-import { OutboundD1Adapter } from '../src/db.js';
+import { CloudflareD1RestAdapter, D1Adapter, OutboundD1Adapter } from '../src/db.js';
 import worker from '../worker.js';
 
 let db; let repo; const article = ARTICLE_REGISTRY.find(a => a.locale === 'he'); const other = ARTICLE_REGISTRY.find(a => a.locale === 'he' && a.articleId !== article.articleId);
@@ -66,6 +66,26 @@ test('dashboard outbound adapter exposes only named operations', async () => {
   const adapter = new OutboundD1Adapter({ query: async (operation, params) => ({ operation, params }) }, ['listQuestions']);
   assert.deepEqual(await adapter.query('listQuestions', ['he']), { operation: 'listQuestions', params: ['he'] });
   await assert.rejects(() => adapter.query('DROP TABLE questions'), /operation_not_allowed/);
+});
+
+test('strict asynchronous D1 binding follows the local repository lifecycle', async () => {
+  const binding = new D1Adapter(d1Binding(db)); const strictRepo = new ArticleQaRepository(binding, { tokenSecret: 'test-salt' });
+  await strictRepo.syncRegistry(); const submitted = await strictRepo.submit(input({ idempotencyKey: 'strict-d1-key-123456' }));
+  await strictRepo.saveDraft(submitted.id, 'טיוטה אסינכרונית'); await strictRepo.publish(submitted.id, 'תשובה מאושרת');
+  assert.equal((await strictRepo.listPublic(article.articleId, 'he')).length, 1);
+  await assert.rejects(() => strictRepo.transition(submitted.id, 'unpublished', 'ariel', 1), /stale_version/);
+  await strictRepo.transition(submitted.id, 'unpublished'); assert.deepEqual(await strictRepo.listPublic(article.articleId, 'he'), []);
+});
+
+test('Cloudflare D1 REST adapter sends scoped async query and batch payloads', async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => { calls.push({ url, options }); return new Response(JSON.stringify({ success: true, result: [{ results: [{ id: 'q1' }], meta: { changes: 1 } }] }), { status: 200 }); };
+  const adapter = new CloudflareD1RestAdapter({ accountId: '0123456789abcdef0123456789abcdef', databaseId: '01234567-89ab-cdef-0123-456789abcdef', apiToken: 'test-token', fetchImpl, endpoint: 'https://api.cloudflare.test/query' });
+  assert.deepEqual(await adapter.get('SELECT * FROM questions WHERE id=?', 'q1'), { id: 'q1' });
+  await adapter.batch([['UPDATE questions SET status=? WHERE id=?', ['published', 'q1']]]);
+  assert.deepEqual(JSON.parse(calls[0].options.body), { sql: 'SELECT * FROM questions WHERE id=?', params: ['q1'] });
+  assert.deepEqual(JSON.parse(calls[1].options.body), { batch: [{ sql: 'UPDATE questions SET status=? WHERE id=?', params: ['published', 'q1'] }] });
+  assert.equal(calls[0].options.headers.Authorization, 'Bearer test-token');
 });
 
 test('validation rejects unknown fields and malformed names/email', () => {

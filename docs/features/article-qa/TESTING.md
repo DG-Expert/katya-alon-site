@@ -79,4 +79,6 @@ Owner-device, production, remote D1, delivery, and real email checks remain gate
 
 Dashboard evidence: `node --check qa/dashboard/server.mjs`; `node --check qa/dashboard/public/app.js`; `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs` → 2 files / 11 tests passed. Auth tests are in-process because this profile denies loopback socket operations (`EPERM`); live bind, SSH, restart, owner-device, remote D1, mail, and production checks remain not run.
 
+Latest adapter evidence: `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs` → 3 files passed; direct file counts 13 + 3 + 2 = 18 tests passed. This includes a strict asynchronous D1 binding lifecycle and a fake-fetch Cloudflare REST single-query/batch contract. No live Cloudflare request was made.
+
 Latest local evidence: `node qa/test/article-qa.test.mjs` → 11/11 passed, including Worker composition, default-off passthrough, privacy, stable HTML IDs, helpful endpoint IDs, and ETag 304; `node scripts/build-pages.mjs .codex-tmp/build` → 51 canonical pages; `node --test test/articles.test.mjs test/prerender.test.mjs test/seo-static.test.mjs qa/test/article-qa.test.mjs` → 4 files passed. Real Cloudflare/D1, browser/device, mail, deployment, and production checks remain not run.

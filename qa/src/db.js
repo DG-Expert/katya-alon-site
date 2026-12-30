@@ -23,11 +23,13 @@ export class D1Adapter {
   async get(sql, ...params) { return (await this.db.prepare(sql).bind(...params).first()) || null; }
   async all(sql, ...params) { return (await this.db.prepare(sql).bind(...params).all()).results; }
   async batch(statements) { return this.db.batch(statements.map(([sql, params]) => this.db.prepare(sql).bind(...params))); }
+  // D1 batch() is the atomic transaction primitive. Callers must do reads
+  // before entering the batch and only queue writes here.
   async transaction(fn) {
     const statements = [];
     const tx = { run: async (sql, ...params) => { statements.push([sql, params]); return { changes: 1 }; } };
     await fn(tx);
-    return this.batch(statements);
+    return statements.length ? this.batch(statements) : { success: true };
   }
 }
 
@@ -37,5 +39,37 @@ export class OutboundD1Adapter {
   async query(operation, params = []) {
     if (!this.allowlistedOperations.has(operation)) throw new Error('operation_not_allowed');
     return this.provider.query(operation, params);
+  }
+}
+
+// Dashboard-only Cloudflare REST adapter. The token stays in this process and
+// the browser can never select SQL or see provider response metadata.
+export class CloudflareD1RestAdapter {
+  constructor({ accountId, databaseId, apiToken, fetchImpl = fetch, endpoint, timeoutMs = 10_000 } = {}) {
+    if (!/^[a-f0-9]{32}$/i.test(accountId || '') || !/^[a-f0-9-]{3,64}$/i.test(databaseId || '') || !apiToken) throw new Error('d1_configuration_required');
+    this.endpoint = endpoint || `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`;
+    this.apiToken = apiToken; this.fetchImpl = fetchImpl; this.timeoutMs = timeoutMs;
+  }
+  async request(payload) {
+    const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const response = await this.fetchImpl(this.endpoint, { method: 'POST', headers: { Authorization: `Bearer ${this.apiToken}`, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), signal: controller.signal });
+      if (!response.ok) throw new Error(`d1_http_${response.status}`);
+      const body = await response.json();
+      if (!body.success || !Array.isArray(body.result)) throw new Error('d1_query_failed');
+      return body.result;
+    } finally { clearTimeout(timer); }
+  }
+  async run(sql, ...params) { const [result] = await this.request({ sql, params }); return { changes: Number(result?.meta?.changes || 0), ...result?.meta }; }
+  async get(sql, ...params) { const [result] = await this.request({ sql, params }); return result?.results?.[0] || null; }
+  async all(sql, ...params) { const [result] = await this.request({ sql, params }); return result?.results || []; }
+  async batch(statements) {
+    const [result] = await this.request({ batch: statements.map(([sql, params]) => ({ sql, params })) });
+    return result;
+  }
+  async transaction(fn) {
+    const statements = [];
+    await fn({ run: async (sql, ...params) => { statements.push([sql, params]); return { changes: 1 }; } });
+    return statements.length ? this.batch(statements) : { success: true };
   }
 }

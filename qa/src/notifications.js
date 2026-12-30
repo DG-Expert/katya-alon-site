@@ -44,13 +44,13 @@ export class NotificationDispatcher {
   async claim() {
     const timestamp = new Date(this.clock.now()).toISOString();
     const lease = new Date(this.clock.now() + 5 * 60_000).toISOString();
-    const claim = async d => {
-      const row = await d.get("SELECT n.*,q.article_id,q.locale,q.first_name,q.email,q.question_text,q.received_at,q.status,q.updated_at,a.answer_text,ar.title,ar.canonical_url FROM notifications n JOIN questions q ON q.id=n.question_id JOIN article_registry ar ON ar.article_id=q.article_id AND ar.locale=q.locale LEFT JOIN answers a ON a.question_id=q.id WHERE n.state='pending' AND n.available_at<=? AND (n.claimed_until IS NULL OR n.claimed_until<?) ORDER BY n.available_at,n.id LIMIT 1", timestamp, timestamp);
-      if (!row) return null;
-      await d.run("UPDATE notifications SET state='processing',claimed_until=?,attempts=attempts+1,idempotency_key=COALESCE(idempotency_key,id) WHERE id=? AND state='pending'", lease, row.id);
-      return { ...row, idempotency_key: row.idempotency_key || row.id };
-    };
-    if (this.db.transaction) return this.db.transaction(claim); return claim(this.db);
+    // D1 has no callback transaction API. Claim with a conditional update, then
+    // re-read; concurrent dispatchers lose the update and do not send the job.
+    const row = await this.db.get("SELECT n.*,q.article_id,q.locale,q.first_name,q.email,q.question_text,q.received_at,q.status,q.updated_at,a.answer_text,ar.title,ar.canonical_url FROM notifications n JOIN questions q ON q.id=n.question_id JOIN article_registry ar ON ar.article_id=q.article_id AND ar.locale=q.locale LEFT JOIN answers a ON a.question_id=q.id WHERE n.state='pending' AND n.available_at<=? AND (n.claimed_until IS NULL OR n.claimed_until<?) ORDER BY n.available_at,n.id LIMIT 1", timestamp, timestamp);
+    if (!row) return null;
+    const result = await this.db.run("UPDATE notifications SET state='processing',claimed_until=?,attempts=attempts+1,idempotency_key=COALESCE(idempotency_key,id) WHERE id=? AND state='pending' AND (claimed_until IS NULL OR claimed_until<?)", lease, row.id, timestamp);
+    if (!result.changes) return null;
+    return { ...row, idempotency_key: row.idempotency_key || row.id };
   }
 
   async dispatch(job) {

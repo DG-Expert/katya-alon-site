@@ -5,6 +5,7 @@ import { ArticleQaRepository, validateSubmission } from '../src/domain.js';
 import { SaltedRateLimiter } from '../src/rate-limit.js';
 import { ARTICLE_REGISTRY } from '../src/registry.js';
 import { OutboundD1Adapter } from '../src/db.js';
+import worker from '../worker.js';
 
 let db; let repo; const article = ARTICLE_REGISTRY.find(a => a.locale === 'he'); const other = ARTICLE_REGISTRY.find(a => a.locale === 'he' && a.articleId !== article.articleId);
 const input = extra => ({ articleId: article.articleId, locale: 'he', firstName: 'יעל כהן', email: 'yael@example.test', question: 'איך מתחילים?', consent: true, consentVersion: '2026-12-v1', idempotencyKey: 'fixed-key-123456', website: '', ...extra });
@@ -55,9 +56,9 @@ test('public queries are article and locale isolated; helpful is salted and idem
   assert.equal(db.get('SELECT token_digest FROM helpful_votes').token_digest.includes('visitor-token'), false);
 });
 
-test('rate limiting stores only a salted digest and rejects missing platform identity', () => {
+test('rate limiting stores only a salted digest and rejects missing platform identity', async () => {
   const limiter = new SaltedRateLimiter({ salt: 'salt', limit: 2, clock: { now: () => 10 } });
-  assert.equal(limiter.allow(null), false); assert.equal(limiter.allow('cf:203.0.113.9'), true); assert.equal(limiter.allow('cf:203.0.113.9'), true); assert.equal(limiter.allow('cf:203.0.113.9'), false);
+  assert.equal(await limiter.allow(null), false); assert.equal(await limiter.allow('cf:203.0.113.9'), true); assert.equal(await limiter.allow('cf:203.0.113.9'), true); assert.equal(await limiter.allow('cf:203.0.113.9'), false);
   assert.equal([...limiter.buckets.keys()][0].includes('203.0.113.9'), false);
 });
 
@@ -71,4 +72,39 @@ test('validation rejects unknown fields and malformed names/email', () => {
   assert.equal(validateSubmission(input({ extra: 'x' })).field, 'body');
   assert.equal(validateSubmission(input({ firstName: '<img>' })).field, 'firstName');
   assert.equal(validateSubmission(input({ email: 'x\n@example.test' })).field, 'email');
+});
+
+function d1Binding(sqlite) {
+  return {
+    prepare(sql) {
+      return { bind(...params) {
+        return {
+          async run() { return sqlite.run(sql, ...params); },
+          async first() { return sqlite.get(sql, ...params); },
+          async all() { return { results: sqlite.all(sql, ...params) }; }
+        };
+      } };
+    },
+    async batch(statements) { for (const statement of statements) await statement.run(); return { success: true }; }
+  };
+}
+
+function pages(html, status = 200) { return { fetch: async () => new Response(html, { status, headers: { 'Content-Type': 'text/html' } }) }; }
+
+test('Worker composes published semantic HTML, preserves static fallback, and revalidates by ETag', async () => {
+  const submitted = await repo.submit(input({ idempotencyKey: 'worker-key-123456' })); await repo.publish(submitted.id, 'פסקה ראשונה.\n\n- נקודה אחת');
+  const staticHtml = '<html><body><main><!--ARTICLE_QA--></main></body></html>';
+  const env = { AQA_ENABLED: 'true', DB: d1Binding(db), PAGES: pages(staticHtml), AQA_TOKEN_SECRET: 'test-salt' };
+  const request = new Request('https://katya-alon.com/articles/organic-instagram-marketing/');
+  const response = await worker.fetch(request, env); const html = await response.text();
+  assert.equal(response.status, 200); assert.match(html, /id="question-/); assert.match(html, /פסקה ראשונה/); assert.match(html, /data-qa-helpful/); assert.doesNotMatch(html, /yael@example\.test/);
+  const etag = response.headers.get('ETag'); assert.ok(etag);
+  const cached = await worker.fetch(new Request(request, { headers: { 'If-None-Match': etag } }), env); assert.equal(cached.status, 304);
+  const off = await worker.fetch(request, { AQA_ENABLED: 'false', PAGES: pages(staticHtml) }); assert.equal(await off.text(), staticHtml);
+});
+
+test('Worker rejects unknown article paths without touching the origin and keeps API vote IDs explicit', async () => {
+  const env = { AQA_ENABLED: 'true', DB: d1Binding(db), PAGES: pages('unexpected') };
+  const unknown = await worker.fetch(new Request('https://katya-alon.com/articles/not-registered/'), env); assert.equal(unknown.status, 200); assert.equal(await unknown.text(), 'unexpected');
+  const missingVote = await worker.fetch(new Request(`https://katya-alon.com/api/article-qa/${encodeURIComponent(article.articleId)}/vote`, { method: 'POST', body: '{}' }), env); assert.equal(missingVote.status, 404);
 });

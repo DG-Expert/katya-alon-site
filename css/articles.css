@@ -117,4 +117,13 @@ html.viewer-open, html.viewer-open body { overflow: hidden; }
 .article-qa-community { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid rgba(215,184,255,.2); }
 .article-qa-community h2 { font-size: 1.35rem; }
 .article-qa-empty { color: #c9c4ce; }
+.article-qa-item { margin-top: 1.25rem; padding: 1.25rem; border: 1px solid rgba(215,184,255,.18); border-radius: .9rem; background: rgba(15,11,32,.28); }
+.article-qa-item h3 { margin-top: .5rem; color: #ecdfE0; font-size: 1.08rem; line-height: 1.55; }
+.article-qa-meta, .article-qa-answer-byline { display: flex; flex-wrap: wrap; gap: .5rem 1rem; color: #c9c4ce; font-size: .9rem; }
+.article-qa-answer { margin-top: 1rem; }
+.article-qa-answer p { margin-block: .8rem; }
+.article-qa-helpful, .article-qa-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: .75rem; color: #d7b8ff; background: transparent; border: 0; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.article-qa-link { margin-inline-start: .85rem; }
+.article-qa-helpful:disabled { opacity: .65; cursor: wait; }
+.article-qa-item :focus-visible { outline: 3px solid #d7b8ff; outline-offset: 3px; }
 .qa-honeypot { position: absolute!important; width: 1px!important; height: 1px!important; overflow: hidden; clip: rect(0 0 0 0); }

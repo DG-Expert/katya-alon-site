@@ -78,3 +78,5 @@ Status: local AQA-03/04/09 evidence recorded; remote, owner-device, UI, mail, SE
 Owner-device, production, remote D1, delivery, and real email checks remain gated even if local tests pass. Tests must use fake transports and synthetic fixtures only.
 
 Dashboard evidence: `node --check qa/dashboard/server.mjs`; `node --check qa/dashboard/public/app.js`; `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs` → 2 files / 11 tests passed. Auth tests are in-process because this profile denies loopback socket operations (`EPERM`); live bind, SSH, restart, owner-device, remote D1, mail, and production checks remain not run.
+
+Latest local evidence: `node qa/test/article-qa.test.mjs` → 11/11 passed, including Worker composition, default-off passthrough, privacy, stable HTML IDs, helpful endpoint IDs, and ETag 304; `node scripts/build-pages.mjs .codex-tmp/build` → 51 canonical pages; `node --test test/articles.test.mjs test/prerender.test.mjs test/seo-static.test.mjs qa/test/article-qa.test.mjs` → 4 files passed. Real Cloudflare/D1, browser/device, mail, deployment, and production checks remain not run.

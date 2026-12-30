@@ -1,4 +1,3 @@
-import { randomUUID, createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { ARTICLE_REGISTRY } from './registry.js';
 
 export const LIMITS = Object.freeze({ name: 100, email: 254, question: 4000, answer: 12000 });
@@ -31,11 +30,11 @@ export function validateSubmission(input, { consentVersion = '2026-12-v1', local
 function clean(value) { return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : ''; }
 function fail(field) { return { ok: false, field }; }
 export function now() { return new Date().toISOString(); }
-export function digestToken(secret, questionId, token) { return createHmac('sha256', secret).update(`${questionId}:${token}`).digest('hex'); }
-export function randomId() { return randomUUID(); }
+const hmacHex = async (secret, value) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+export function digestToken(secret, questionId, token) { return hmacHex(secret, `${questionId}:${token}`); }
+export function randomId() { return crypto.randomUUID(); }
 export function safePublic(row) { return { id: row.question_id, articleId: row.article_id, locale: row.locale, firstName: row.first_name, question: row.question_text, answer: row.answer_text, receivedAt: row.received_at, publishedAt: row.published_at, modifiedAt: row.modified_at, helpfulCount: row.helpful_count }; }
 export function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-export function constantTimeEqual(a, b) { const x = Buffer.from(a); const y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); }
 
 export class ArticleQaRepository {
   constructor(db, { tokenSecret = 'local-test-only' } = {}) { this.db = db; this.tokenSecret = tokenSecret; }
@@ -165,7 +164,7 @@ export class ArticleQaRepository {
 
   async helpful(id, token) {
     if (typeof token !== 'string' || token.length < 16 || token.length > 256) throw new Error('invalid_vote_token');
-    const digest = digestToken(this.tokenSecret, id, token); const timestamp = now();
+    const digest = await digestToken(this.tokenSecret, id, token); const timestamp = now();
     const result = await this.db.run('INSERT OR IGNORE INTO helpful_votes(question_id,token_digest,created_at) VALUES(?,?,?)', id, digest, timestamp);
     if (result.changes) await this.db.run('UPDATE public_questions SET helpful_count=helpful_count+1,modified_at=? WHERE question_id=?', timestamp, id);
     const row = await this.db.get('SELECT helpful_count FROM public_questions WHERE question_id=?', id);

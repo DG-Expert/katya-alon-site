@@ -86,7 +86,15 @@ CREATE TABLE IF NOT EXISTS deletion_tombstones (
   reason TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS public_rate_limit_buckets (
+  bucket_digest TEXT PRIMARY KEY,
+  window_started_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  request_count INTEGER NOT NULL DEFAULT 0 CHECK (request_count >= 0)
+);
+
 CREATE INDEX IF NOT EXISTS questions_article_status ON questions(article_id, locale, status, received_at);
 CREATE INDEX IF NOT EXISTS public_article_published ON public_questions(article_id, locale, published_at DESC);
 CREATE INDEX IF NOT EXISTS notifications_claimable ON notifications(state, available_at);
 CREATE INDEX IF NOT EXISTS moderation_question_time ON moderation_events(question_id, created_at);
+CREATE INDEX IF NOT EXISTS public_rate_limit_expiry ON public_rate_limit_buckets(expires_at);

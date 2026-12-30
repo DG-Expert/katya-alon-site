@@ -3,6 +3,7 @@ worker/.dev.vars
 worker/.dev.vars.*
 .wrangler/
 worker/.wrangler/
+.local/
 
 # Local environment files (never commit)
 .env

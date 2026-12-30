@@ -1,0 +1,20 @@
+[Unit]
+Description=Article Q&A private owner dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa
+EnvironmentFile=%h/.local/share/katya-article-qa/article-qa.env
+ExecStart=/usr/bin/node /home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa/qa/dashboard/server.mjs
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/katya-article-qa
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Article Q&A notification dispatcher
+
+[Timer]
+OnCalendar=*-*-* *:05,20,35,50:00 UTC
+Persistent=false
+Unit=article-qa-dispatcher.service
+
+[Install]
+WantedBy=timers.target

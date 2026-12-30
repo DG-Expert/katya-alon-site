@@ -1,0 +1,110 @@
+import { D1Adapter } from './src/d1.js';
+import { ArticleQaRepository } from './src/domain.js';
+import { trustedPlatformKey, consumePublicRateLimit } from './src/rate-limit.js';
+import { ARTICLE_REGISTRY } from './src/registry.js';
+import { renderQaSection } from './src/public-html.js';
+
+const MAX_BODY = 16_384;
+const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } });
+const readJson = async request => {
+  const declared = Number(request.headers.get('Content-Length'));
+  if (declared > MAX_BODY) throw new Error('too_large');
+  const text = await request.text(); if (text.length > MAX_BODY) throw new Error('too_large');
+  return JSON.parse(text);
+};
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url); const match = url.pathname.match(/^\/api\/article-qa\/([^/]+)(?:\/(vote|submit)(?:\/([^/]+))?)?$/);
+    const articlePath = url.pathname.match(/^(\/|\/(en|ru)\/)articles\/([a-z0-9-]+)\/?$/);
+    const sitemapPath = url.pathname === '/sitemap.xml';
+    if (env.AQA_ENABLED !== 'true') return articlePath || sitemapPath ? fetchOrigin(request, env) : json(404, { ok: false, error: 'not_found' });
+    if (sitemapPath) return composeSitemap(request, env);
+    if (!match && !articlePath) return json(404, { ok: false, error: 'not_found' });
+    if (!match) return composeArticle(request, env, url, articlePath);
+    if (!env.DB) return json(503, { ok: false, error: 'unavailable' });
+    const articleId = decodeURIComponent(match[1]); const action = match[2]; const questionId = match[3];
+    const repo = new ArticleQaRepository(new D1Adapter(env.DB), { tokenSecret: env.AQA_TOKEN_SECRET || '' });
+    if (!action && request.method === 'GET') return json(200, { ok: true, items: await repo.listPublic(articleId, url.searchParams.get('locale') || 'he', url.searchParams.get('limit') || 20) });
+    if (action === 'submit' && request.method === 'POST') {
+      const platformKey = trustedPlatformKey(request);
+      if (!platformKey || !(await consumePublicRateLimit(new D1Adapter(env.DB), platformKey, { salt: env.AQA_RATE_LIMIT_SALT || env.AQA_TOKEN_SECRET || '' }))) return json(429, { ok: false, error: 'rate_limited' });
+      const origin = request.headers.get('Origin');
+      if (!origin || !(env.AQA_ORIGINS || '').split(',').map(v => v.trim()).includes(origin)) return json(403, { ok: false, error: 'origin' });
+      let body; try { body = await readJson(request); } catch (error) { return json(error.message === 'too_large' ? 413 : 400, { ok: false, error: 'body' }); }
+      const result = await repo.submit({ ...body, articleId });
+      return result.ok ? json(result.replay ? 200 : 201, { ok: true, id: result.id, replay: Boolean(result.replay) }) : json(422, { ok: false, error: result.field });
+    }
+    if (action === 'vote' && request.method === 'POST') {
+      if (!questionId) return json(404, { ok: false, error: 'not_found' });
+      let body; try { body = await readJson(request); } catch { return json(400, { ok: false, error: 'body' }); }
+      try { return json(200, await repo.helpful(questionId, body.token)); } catch { return json(404, { ok: false, error: 'not_found' }); }
+    }
+    return json(405, { ok: false, error: 'method' });
+  }
+};
+
+async function composeArticle(request, env, url, articlePath) {
+  const locale = articlePath[2] || 'he'; const slug = articlePath[3];
+  const registry = ARTICLE_REGISTRY.find(item => item.slug === slug && item.locale === locale && item.enabled);
+  if (!registry || !env.PAGES || typeof env.PAGES.fetch !== 'function') return fetchOrigin(request, env);
+  const origin = await fetchOrigin(request, env);
+  if (!origin.ok) return origin;
+  try {
+    const html = await origin.text();
+    if (!html.includes('<!--ARTICLE_QA-->')) return new Response(html, origin);
+    const repo = new ArticleQaRepository(new D1Adapter(env.DB), { tokenSecret: env.AQA_TOKEN_SECRET || '' });
+    const items = await repo.listPublic(registry.articleId, locale, 50);
+    const modifiedAt = await repo.publicArticleModifiedAt(registry.articleId, locale);
+    const composed = addArticleModified(html.replace('<!--ARTICLE_QA-->', renderQaSection({ articleId: registry.articleId, locale, items })), modifiedAt);
+    const etag = `W/"${await digest(composed)}"`;
+    if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, no-cache, must-revalidate' } });
+    const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, no-cache, must-revalidate'); headers.set('Content-Type', 'text/html; charset=utf-8'); headers.delete('Content-Length');
+    return new Response(composed, { status: origin.status, headers });
+  } catch { return origin; }
+}
+
+async function composeSitemap(request, env) {
+  const origin = await fetchOrigin(request, env);
+  if (!origin.ok || !env.DB) return origin;
+  try {
+    const modified = await new ArticleQaRepository(new D1Adapter(env.DB)).publicArticleModifiedAtAll();
+    const source = await origin.text();
+    const sitemap = source.replace(/<url>[\s\S]*?<\/url>/g, block => {
+      const location = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+      const article = ARTICLE_REGISTRY.find(item => item.canonicalUrl === location);
+      const timestamp = article && modified.get(`${article.articleId}|${article.locale}`);
+      return timestamp ? addSitemapLastmod(block, timestamp) : block;
+    });
+    const etag = `W/"${await digest(sitemap)}"`;
+    if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, no-cache, must-revalidate' } });
+    const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, no-cache, must-revalidate'); headers.set('Content-Type', 'application/xml; charset=utf-8'); headers.delete('Content-Length');
+    return new Response(sitemap, { status: origin.status, headers });
+  } catch { return origin; }
+}
+
+function addSitemapLastmod(block, timestamp) {
+  const current = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  if (current && Date.parse(current) >= Date.parse(timestamp)) return block;
+  return current ? block.replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${timestamp}</lastmod>`) : block.replace('</loc>', `</loc><lastmod>${timestamp}</lastmod>`);
+}
+
+function addArticleModified(html, timestamp) {
+  if (!timestamp) return html;
+  return html.replace(/(<script\b[^>]*type=["']application\/ld\+json["'][^>]*>)([\s\S]*?)(<\/script>)/gi, (_match, open, payload, close) => {
+    try {
+      const data = JSON.parse(payload);
+      const articles = data?.['@graph']?.filter(item => item?.['@type'] === 'Article') || [];
+      if (!articles.length) return _match;
+      for (const article of articles) if (!article.dateModified || Date.parse(article.dateModified) < Date.parse(timestamp)) article.dateModified = timestamp;
+      return `${open}${JSON.stringify(data).replaceAll('<', '\\u003c')}${close}`;
+    } catch { return _match; }
+  });
+}
+
+async function fetchOrigin(request, env) {
+  if (!env.PAGES || typeof env.PAGES.fetch !== 'function') return new Response('Not found', { status: 404 });
+  return env.PAGES.fetch(new Request(request));
+}
+
+async function digest(value) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, '0')).join(''); }

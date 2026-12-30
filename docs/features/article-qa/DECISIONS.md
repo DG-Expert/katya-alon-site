@@ -1,5 +1,11 @@
 # Article Q&A decisions
 
+## Final QA decisions — 2026-12-30
+
+- Keep the dashboard private on `127.0.0.1:18787`; leave `8787`, public routes, delivery, D1, provider, and SEO jobs untouched.
+- Treat browser/device, remote D1, real mail/provider, deployment, production, and orchestrator acceptance as unverified gates. Local synthetic passes do not authorize activation.
+- Keep recipient values only in the owner-only config; docs may record presence/distinctness as booleans but never values. Owner retrieval is local and non-displaying as documented in `ADMIN_ACCESS.md` and `DELIVERY_HE.md`.
+
 ## Chosen direction
 
 Use the least-complex additive architecture that preserves the current static article build:

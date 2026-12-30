@@ -1,12 +1,12 @@
 # Article Q&A deployment and rollback
 
-Status: design only; no deployment, production write, or public enablement is authorized by this document.
+Status: private local installation verified 2026-12-30; no deployment, production write, public enablement, provider activation, or SEO job activation is authorized by this document.
 
 ## Local dashboard implementation
 
 From this worktree, run `AQA_ARIEL_TO=... AQA_KATYA_TO=... node scripts/install-article-qa-local.mjs` once on the owner device. The script creates `~/.local/share/katya-article-qa/article-qa.env` with a server-generated owner secret and mode `0600`, plus the user unit under `~/.config/systemd/user`; keep the config on that device and never commit or transmit it. The default installed port is `18787` because `8787` is occupied on this host. Mail is explicitly disabled and no D1 variables are installed. Start locally with `set -a; . ~/.local/share/katya-article-qa/article-qa.env; set +a; node qa/dashboard/server.mjs`. The process binds exactly to `127.0.0.1:18787`, serves only the private dashboard, and requires the owner secret, Host, Origin, session, and CSRF checks.
 
-The supplied `qa/dashboard/article-qa-dashboard.service` is the same owner-controlled unit emitted by the installer for this worktree. Reload and enable it with `systemctl --user daemon-reload && systemctl --user enable --now article-qa-dashboard.service`; access remains `http://127.0.0.1:18787` through the approved SSH local forward described in `ADMIN_ACCESS.md`.
+The installed unit is `~/.config/systemd/user/article-qa-dashboard.service`, enabled and active, and runs this worktree’s `qa/dashboard/server.mjs`. Its private config is `~/.local/share/katya-article-qa/article-qa.env`; the SQLite DB is `~/.local/share/katya-article-qa/article-qa.sqlite`. The listener is exactly `127.0.0.1:18787`. No restart or migration was needed in this final QA run.
 
 Installed host paths and operations:
 
@@ -20,7 +20,7 @@ ss -ltn 'sport = :18787'
 journalctl --user -u article-qa-dashboard.service --since today --no-pager
 ```
 
-The owner may retrieve the secret locally without displaying it in chat: `sed -n 's/^AQA_OWNER_SECRET=//p' "$CFG"` and use the value directly in the local login flow. Never put the result in shell history, logs, screenshots, or support messages. The service config has `AQA_MAIL_ENABLED=false`; the approved recipient variables are present only in the private config and are inert while mail is disabled. No D1 variables are installed.
+The owner may retrieve the secret locally without displaying it using the `read -r -s` procedure in `ADMIN_ACCESS.md`. The service config has `AQA_MAIL_ENABLED=false`; both approved recipient variables are populated and distinct, but inert while mail is disabled. No D1 variables are installed.
 
 For a conservative backup, stop the daemon, copy the private SQLite file to an owner-controlled protected directory, then start it again:
 

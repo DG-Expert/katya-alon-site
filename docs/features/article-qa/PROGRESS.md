@@ -1,5 +1,12 @@
 # Article Q&A progress
 
+## AQA-15/16 final verification checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; authorized worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`.
+- Done: final existing regression 107/107, focused QA 24/24, targeted syntax checks, 51 canonical pages/53 build files, public-code scan with no private route/address pattern, and private installation correspondence checks. Service active/enabled; exact loopback listener; protected login 401; mail disabled; D1 unset; recipient keys populated and distinct without printing values.
+- Unverified: browser automation because project-local Playwright package/browser cache is absent; owner-device SSH, remote D1, real provider/mail, deployment, production, and orchestrator acceptance. No external calls or service restart/migration were made.
+- Next: commit only reviewed docs, remove project-local generated output, verify clean status, and report the exact local SHA. Workflow final stage AQA-15/16 supplies final job/HEAD mapping.
+
 ## AQA-15 discovery checkpoint — before remediation
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `3c2d604`.

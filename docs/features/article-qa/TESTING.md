@@ -1,6 +1,6 @@
 # Article Q&A testing and acceptance matrix
 
-Status: local integration evidence recorded through 2026-12-30; remote D1/provider, owner-device, browser automation, and production gates remain not run. `passed` is limited to the commands and synthetic loopback harnesses recorded below; `partial` marks a local-only subset of a broader gate.
+Status: final local QA recorded 2026-12-30. Remote D1/provider, owner-device SSH, browser automation in this worktree, and production gates are not verified. `passed` is limited to the commands and synthetic fixtures recorded below; `partial` marks a local-only subset of a broader gate.
 
 | # | Acceptance check | Current status / evidence required |
 |---:|---|---|
@@ -30,7 +30,7 @@ Status: local integration evidence recorded through 2026-12-30; remote D1/provid
 | 24 | unpublish | passed; focused lifecycle and SEO tombstone tests; live cache purge not exercised |
 | 25 | reject | partial; transition safety is covered, but no dedicated reject UI flow |
 | 26 | spam | unrun; no dedicated spam UI/dispatcher flow |
-| 27 | search/filters | passed; browser acceptance searched the synthetic question and used the published status filter |
+| 27 | search/filters | passed locally; dashboard contract/filter tests; browser automation not verified in this worktree |
 | 28 | stats | unrun; stats implementation exists but no integration assertion |
 | 29 | restart persistence | passed; prior installed private service restart/migration verification, isolated from current synthetic run |
 | 30 | owner notification | passed; `node qa/test/dispatcher-seo.test.mjs` fake Ariel transport |
@@ -43,7 +43,7 @@ Status: local integration evidence recorded through 2026-12-30; remote D1/provid
 | 37 | no repeat edit | unrun; no dedicated repeated-edit assertion |
 | 38 | retry dedup | passed; stable notification/provider idempotency keys in focused suite |
 | 39 | durable on failure | passed locally; leased state and failed ambiguous job persist in synthetic SQLite |
-| 40 | dashboard retry | unrun; no manual retry audit |
+| 40 | dashboard retry | passed locally; dashboard retry-control test; live owner-device operation unverified |
 | 41 | no exposed emails | passed local-only; synthetic loopback HTML and public projection excluded private email |
 | 42 | browser XSS | partial; escaped HTML contracts passed, browser execution unrun |
 | 43 | mail injection | partial; escaped notification HTML passed, real provider/header integration unrun |
@@ -68,8 +68,8 @@ Status: local integration evidence recorded through 2026-12-30; remote D1/provid
 | 62 | articles | passed; static build → 51 canonical pages and article regression |
 | 63 | contact forms | passed; existing full regression |
 | 64 | nav | passed; existing full regression |
-| 65 | mobile | passed; isolated ARM64 Chromium browser acceptance at 390x844 covered public and private dashboard overflow/menu behavior |
-| 66 | desktop | passed; isolated ARM64 Chromium browser acceptance at 1440x1000 covered public and private dashboard flows |
+| 65 | mobile | unverified; Playwright package/browser cache absent in this worktree |
+| 66 | desktop | unverified; Playwright package/browser cache absent in this worktree |
 | 67 | migration | passed; synthetic forward migration/open and focused migration tests |
 | 68 | restore drill | passed; synthetic SQLite backup/copy/reopen preserved one public row and no email projection |
 | 69 | build | passed; `node scripts/build-pages.mjs <project-temp>` → 53 files / 51 HTML pages |
@@ -85,4 +85,6 @@ Latest local evidence: `node qa/test/article-qa.test.mjs` → 11/11 passed, incl
 
 Latest local integration evidence: `node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs qa/test/dispatcher-seo.test.mjs` → 18/18 passed, with three dispatcher reruns passing; the claim-order fix makes equal-timestamp Ariel/Katya delivery deterministic. Temporary loopback origin + Worker HTTP harness passed submit `201`, private queue boundary, publish/anchor composition, email redaction, and disabled fallback. Synthetic migration/backup/restore, 1,000-item no-JS HTML, SEO cursor/removal, and fake-transport queue checks passed. Browser acceptance is recorded below; owner-device and production gates remain unrun.
 
-Latest browser evidence: `PLAYWRIGHT_BROWSERS_PATH="$PWD/.codex-tmp/browser/browsers" node qa/test/browser-acceptance.mjs` → `ok:true`; official temporary Playwright + Chromium 161.0.8219.4 Linux ARM64 browser; public Hebrew desktop/Android validation, submit, deep link, helpful button, and removal; private auth, quick filter, draft, preview, publish, edit, unpublish, and mobile overflow; loopback-only network interception; zero console errors. The harness uses a random synthetic SQLite file, random temporary owner secret, fake Cloudflare context, and tears down its child services/database. One same-origin `net::ERR_ABORTED` teardown event is intentionally excluded from actionable failures; no external request was allowed. The isolated browser package/cache remains under ignored `.codex-tmp/browser/` for repeatability; no system install or project dependency change was made.
+Latest browser attempt: `PLAYWRIGHT_BROWSERS_PATH="$PWD/.codex-tmp/browser/browsers" node qa/test/browser-acceptance.mjs` was not runnable because the expected project-local Playwright package and browser cache are absent. No browser result is claimed; mobile, desktop, keyboard, console, and network browser gates remain unverified.
+
+Final rerun evidence: `TMPDIR="$PWD/.codex-tmp" node --test test/*.test.mjs` → 107/107; `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs qa/test/config.test.mjs` → 24/24; targeted `node --check` commands passed; `node scripts/build-pages.mjs .codex-tmp/aqa-final-build-20261230` → 51 canonical HTML pages / 53 files. The private service was active/enabled, exact loopback-only listener, protected login API `401`, mail disabled, D1 unset, and recipient populated/distinct booleans all passed. No restart, migration, remote call, mail, deployment, or production action occurred.

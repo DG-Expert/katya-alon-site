@@ -16,3 +16,7 @@ Public browser input is hostile. The article-edge Worker is public but exposes o
 - Use fake notification transports in tests. Never send real mail or call production services from local tests.
 
 Threat tests must cover XSS, SQL injection, CSRF, authorization bypass, mail injection, spam/replay, cache poisoning, stale draft leakage, secret leakage, and ambiguous outbox delivery. A security review is required before any public enablement.
+
+## Final local verification boundary
+
+The private service was checked without revealing config values: active/enabled user unit, exact loopback listener, protected login `401`, mail disabled, D1 unset, and distinct populated recipient keys. No secret, visitor data, real mail, provider call, remote D1 request, public route, or SEO agency operation was used. Browser automation and owner-device SSH remain unverified gates.

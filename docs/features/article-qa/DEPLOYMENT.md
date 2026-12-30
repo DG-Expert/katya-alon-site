@@ -38,6 +38,32 @@ To restore a reviewed backup, stop the service, copy the explicit backup path ov
 
 Local uses SQLite, fake transports, synthetic articles, and loopback dashboard. Integration uses an isolated D1 database and non-public Worker route if approved. Production requires owner approval for Cloudflare plan/cost, database, scoped credentials, notification providers, retention/privacy wording, cache behavior, and release gate. Existing Pages, registration Worker/GAS, SEO agency, and public content remain unchanged unless a separately approved integration explicitly touches the article route.
 
+## Production Worker wiring (disabled by default)
+
+The production site is GitHub Pages, not Cloudflare Pages. `qa/worker.js` uses ordinary `fetch(request)` for the existing DNS/origin path, preserving the public URL and Host. It handles only article, sitemap, and `/api/article-qa/*` paths; unknown paths continue to the static origin. `AQA_ENABLED` remains `false` in the checked-in template, and no custom-domain route is declared here.
+
+Prepare a reviewed config only after an owner creates the dedicated D1 database:
+
+```sh
+install -d -m 700 "$HOME/.local/share/katya-article-qa"
+AQA_D1_DATABASE_ID='owner-provided-id' AQA_D1_DATABASE_NAME='katya-article-qa' \
+  node scripts/generate-article-qa-config.mjs --out qa/wrangler.production.toml
+node scripts/generate-article-qa-config.mjs --preflight qa/wrangler.production.toml
+npx wrangler d1 migrations apply DB --local --config qa/wrangler.production.toml
+```
+
+The generator refuses to overwrite an existing file and emits no API token or runtime secret. Deploy and dashboard access are separate: the deploy operator needs only scoped Cloudflare Workers/D1 deployment permissions for this Worker and its dedicated D1 database; the dashboard operator needs only the owner secret and, if later approved, a server-side D1 credential limited to that database. Neither permission grants access to the registration Worker, GAS, Sheets, mail provider, or GitHub Pages deployment. Do not put Cloudflare tokens in this repository or pass them as command-line arguments.
+
+For the separate Cloudflare deployment and dashboard D1 credentials, use the interactive helper. It hides all four inputs, validates the account ID and dedicated D1 UUID, creates exactly these two files with mode `0600`, and refuses to overwrite either:
+
+```sh
+node scripts/setup-article-qa-credentials.mjs
+```
+
+It creates `~/.local/share/katya-article-qa/cloudflare-deploy.env` (`CLOUDFLARE_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN`) and `~/.local/share/katya-article-qa/dashboard-d1.env` (`AQA_D1_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `AQA_D1_API_TOKEN`). Source only the first file in the operator’s private shell when invoking Wrangler; pass the second only as the dashboard service’s private environment file. This helper creates credentials but does not deploy, enable, attach a route, or activate mail.
+
+If interactive input is unavailable, use `scripts/install-article-qa-local.mjs`, which generates a local random secret instead.
+
 ## Safe rollout
 
 1. Run schema/unit/security tests and the existing site suite.

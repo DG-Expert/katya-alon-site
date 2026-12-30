@@ -7,10 +7,10 @@ import { ARTICLE_REGISTRY } from '../src/registry.js';
 import { CloudflareD1RestAdapter, D1Adapter, OutboundD1Adapter, createArticleQaDb } from '../src/db.js';
 import worker from '../worker.js';
 
-let db; let repo; const article = ARTICLE_REGISTRY.find(a => a.locale === 'he'); const other = ARTICLE_REGISTRY.find(a => a.locale === 'he' && a.articleId !== article.articleId);
+let db; let repo; let previousFetch; const article = ARTICLE_REGISTRY.find(a => a.locale === 'he'); const other = ARTICLE_REGISTRY.find(a => a.locale === 'he' && a.articleId !== article.articleId);
 const input = extra => ({ articleId: article.articleId, locale: 'he', firstName: 'יעל כהן', email: 'yael@example.test', question: 'איך מתחילים?', consent: true, consentVersion: '2026-12-v1', idempotencyKey: 'fixed-key-123456', website: '', ...extra });
-beforeEach(async () => { db = openSqlite(); repo = new ArticleQaRepository(db, { tokenSecret: 'test-salt' }); await repo.syncRegistry(); });
-afterEach(() => db.close());
+beforeEach(async () => { previousFetch = globalThis.fetch; db = openSqlite(); repo = new ArticleQaRepository(db, { tokenSecret: 'test-salt' }); await repo.syncRegistry(); });
+afterEach(() => { globalThis.fetch = previousFetch; db.close(); });
 
 test('migration creates private and public tables with article registry', async () => {
   assert.equal(db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='questions'").name, 'questions');
@@ -123,17 +123,19 @@ function pages(html, status = 200) { return { fetch: async () => new Response(ht
 test('Worker composes published semantic HTML, preserves static fallback, and revalidates by ETag', async () => {
   const submitted = await repo.submit(input({ idempotencyKey: 'worker-key-123456' })); await repo.publish(submitted.id, 'פסקה ראשונה.\n\n- נקודה אחת');
   const staticHtml = '<html><body><main><!--ARTICLE_QA--></main></body></html>';
-  const env = { AQA_ENABLED: 'true', DB: d1Binding(db), PAGES: pages(staticHtml), AQA_TOKEN_SECRET: 'test-salt' };
+  globalThis.fetch = pages(staticHtml).fetch;
+  const env = { AQA_ENABLED: 'true', AQA_PUBLIC_HOST: 'katya-alon.com', AQA_ORIGINS: 'https://katya-alon.com', AQA_D1_DATABASE_ID: '00000000-0000-4000-8000-000000000000', AQA_D1_DATABASE_NAME: 'katya-article-qa', DB: d1Binding(db), AQA_TOKEN_SECRET: 'test-salt', AQA_RATE_LIMIT_SALT: 'test-rate-salt' };
   const request = new Request('https://katya-alon.com/articles/organic-instagram-marketing/');
   const response = await worker.fetch(request, env); const html = await response.text();
   assert.equal(response.status, 200); assert.match(html, /id="question-/); assert.match(html, /פסקה ראשונה/); assert.match(html, /data-qa-helpful/); assert.doesNotMatch(html, /yael@example\.test/);
   const etag = response.headers.get('ETag'); assert.ok(etag);
   const cached = await worker.fetch(new Request(request, { headers: { 'If-None-Match': etag } }), env); assert.equal(cached.status, 304);
-  const off = await worker.fetch(request, { AQA_ENABLED: 'false', PAGES: pages(staticHtml) }); assert.equal(await off.text(), staticHtml);
+  const off = await worker.fetch(request, { AQA_ENABLED: 'false', AQA_PUBLIC_HOST: 'katya-alon.com' }); assert.equal(await off.text(), staticHtml);
 });
 
 test('Worker rejects unknown article paths without touching the origin and keeps API vote IDs explicit', async () => {
-  const env = { AQA_ENABLED: 'true', DB: d1Binding(db), PAGES: pages('unexpected') };
+  globalThis.fetch = pages('unexpected').fetch;
+  const env = { AQA_ENABLED: 'true', AQA_PUBLIC_HOST: 'katya-alon.com', AQA_ORIGINS: 'https://katya-alon.com', AQA_D1_DATABASE_ID: '00000000-0000-4000-8000-000000000000', AQA_D1_DATABASE_NAME: 'katya-article-qa', DB: d1Binding(db), AQA_TOKEN_SECRET: 'test-salt', AQA_RATE_LIMIT_SALT: 'test-rate-salt' };
   const unknown = await worker.fetch(new Request('https://katya-alon.com/articles/not-registered/'), env); assert.equal(unknown.status, 200); assert.equal(await unknown.text(), 'unexpected');
   const missingVote = await worker.fetch(new Request(`https://katya-alon.com/api/article-qa/${encodeURIComponent(article.articleId)}/vote`, { method: 'POST', body: '{}' }), env); assert.equal(missingVote.status, 404);
 });
@@ -144,7 +146,8 @@ test('Worker tracks meaningful public timestamps in Article JSON-LD and sitemap 
   const staticSitemap = `<urlset><url><loc>${article.canonicalUrl}</loc></url><url><loc>${otherArticle.canonicalUrl}</loc></url><url><loc>https://katya-alon.com/</loc></url></urlset>`;
   let originHtml = staticHtml; let originSitemap = staticSitemap;
   const pagesOrigin = { fetch: async request => new Response(new URL(request.url).pathname === '/sitemap.xml' ? originSitemap : originHtml, { headers: { 'Content-Type': 'text/html' } }) };
-  const env = { AQA_ENABLED: 'true', DB: d1Binding(db), PAGES: pagesOrigin };
+  globalThis.fetch = pagesOrigin.fetch;
+  const env = { AQA_ENABLED: 'true', AQA_PUBLIC_HOST: 'katya-alon.com', AQA_ORIGINS: 'https://katya-alon.com', AQA_D1_DATABASE_ID: '00000000-0000-4000-8000-000000000000', AQA_D1_DATABASE_NAME: 'katya-article-qa', DB: d1Binding(db), AQA_TOKEN_SECRET: 'test-salt', AQA_RATE_LIMIT_SALT: 'test-rate-salt' };
   const request = new Request(article.canonicalUrl);
   const before = await worker.fetch(request, env); const beforeHtml = await before.text(); const beforeJson = JSON.parse(beforeHtml.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)[1]);
   assert.equal(beforeJson['@graph']?.some(item => item['@type'] === 'Article' && item.dateModified), false);

@@ -23,15 +23,16 @@ Status: **design/specification only**. No application, database, Worker, dashboa
 | AQA-02 specification | documented | `SPECIFICATION.md`; no requirement is presented as implemented. |
 | AQA-03..16 delivery | not started | `TASKS.md` is the controlled sequence; implementation is explicitly out of scope for this worktree turn. |
 
-## Latest change checkpoint — baseline review
+## Latest change checkpoint — committed docs
 
 - Files changed: new files under `docs/features/article-qa/` only.
 - Done: durable discovery checkpoint, full design/spec document set, locked dependency installation through `bridge-test-service`, and final docs review pass.
-- In progress: controlled local docs commit, if bridge permits it.
-- Dirty state: only the new documentation directory is untracked; generated temp output was removed.
+- Done: controlled local docs commit created; no application files changed.
+- Dirty state: clean after the checkpoint amend; generated temp output was removed.
 - Checks: `TMPDIR="$PWD/.codex-tmp" node --test test/*.test.mjs` → 11 test files passed, 1 failed (`test/gas.test.mjs` invokes bridge-denied `git show HEAD:gas/Code.gs`); `node scripts/build-pages.mjs "$PWD/.codex-tmp/build"` → passed, 51 canonical pages / 53 files. No Article Q&A implementation tests exist or ran.
 - Blockers/unverified: the one baseline failure is an execution-profile limitation, not a feature failure; owner decisions remain in `DECISIONS.md`; remote Cloudflare/D1 pricing/limits, owner devices, production, mail, tunnel, and external SEO checks were not performed.
-- Next: inspect the docs-only diff, create the allowed local docs commit if supported, update `HANDOFF.md` with the final SHA/status, and report `review_required`/`decision_required` as appropriate.
+- Commit checkpoint: amend the same controlled docs commit after this entry; the final SHA is the value returned by `git rev-parse HEAD` and is reported in `HANDOFF.md`/the final result. No push, PR, merge, deploy, or production change.
+- Next: owner review of `DECISIONS.md`; implementation remains gated and must start at AQA-03 only after acceptance.
 
 ## Checkpoint rule
 

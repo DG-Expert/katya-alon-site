@@ -12,11 +12,11 @@ Branch: `feature/article-qa`
 Base/HEAD at discovery: `c993309167ca3fc7d3e12cdddc351d0570bc8b92`  
 Workflow: `20a100e238084b15811e8bd9da7335c2`  
 Bridge job: pending/not visible to Codex.  
-Last checkpoint: `2026-12-30T14:50:55Z`, in `PROGRESS.md`.
+Last checkpoint: `2026-12-30T14:52:30Z`, in `PROGRESS.md`.
 
 ## Scope completed in this turn
 
-Only new feature documentation was added. There are no application changes, migrations, services, secrets, remote writes, releases, mail sends, or simulated public Q&A records. The design chooses a separate article-edge Worker with dedicated D1, a local SQLite adapter for development/tests, and a loopback-only owner dashboard using a scoped outbound D1 provider. The public site remains the source of article content; Q&A is additive and disable-able.
+Only new feature documentation was added. There are no application changes, migrations, services, secrets, remote writes, releases, mail sends, or simulated public Q&A records. The design chooses a separate article-edge Worker with dedicated D1, a local SQLite adapter for development/tests, and a loopback-only owner dashboard using a scoped outbound D1 provider. The public site remains the source of article content; Q&A is additive and disable-able. A controlled local docs commit is complete; obtain its exact current SHA with `git rev-parse HEAD` (also reported by the handoff/final result).
 
 ## Acceptance truth
 

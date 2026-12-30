@@ -135,3 +135,13 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; HEAD before this commit `537521a`.
 - Done: loopback dashboard server, owner-secret scrypt auth, session/CSRF/Host+Origin guards, SQLite admin queries/stats/mutations, optimistic draft/publish, safe RTL queue/detail/editor/preview, installer, systemd template, and in-process auth tests. Remote D1 remains provider-gated; no listener/install ran.
 - Checks: syntax checks passed; `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs` → 2 files / 11 tests passed. Live listen was denied by profile (`EPERM`), so live bind/SSH/owner-device checks remain unverified.
+
+## AQA-12/13/15 local integration QA checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `113bdd51e3a26c7bb5389e6e95429f91240a26f7` before this checkpoint.
+- Done: fixed nondeterministic equal-time notification claiming in `qa/src/notifications.js` with deterministic Ariel → Katya → visitor priority. Focused QA is 18/18, and the dispatcher file passed three consecutive reruns.
+- Done: temporary real loopback origin + Worker HTTP services passed submit `201`, private queue boundary, publish/composed stable anchor, email redaction, and disabled fallback. Synthetic migration/open, backup/restore, 1,000-item no-JS deep-anchor render, fake queue redaction, SEO cursor, and text-free removal checks passed.
+- Done: full existing regression passed 107/107; syntax checks passed; static build produced 51 canonical HTML pages / 53 files.
+- Unverified/gated: no browser executable or Playwright/Puppeteer package is installed, so mobile/desktop visual, keyboard, console, and network checks remain unrun. Owner-device tunnel, remote D1, real provider/mail, deployment, and production remain unrun. No external traffic or installed dashboard data was touched.
+- Dirty: reviewed feature file plus checkpoint docs and project-local temporary QA output; generated temp output is not for commit.
+- Next: remove only project-local temporary output, stage reviewed files only, create a new local commit without amend, verify clean status, and report SHA; orchestrator acceptance remains pending.

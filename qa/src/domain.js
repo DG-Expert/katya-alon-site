@@ -67,6 +67,36 @@ export class ArticleQaRepository {
     return rows.map(safePublic);
   }
 
+  async listAdmin({ search = '', status = '', articleId = '', from = '', to = '', sort = 'received', limit = 100 } = {}) {
+    const clauses = []; const params = [];
+    if (search) { clauses.push('(q.first_name LIKE ? OR q.id LIKE ? OR q.question_text LIKE ?)'); params.push(`%${search}%`, `%${search}%`, `%${search}%`); }
+    if (status) { clauses.push('q.status=?'); params.push(status); }
+    if (articleId) { clauses.push('q.article_id=?'); params.push(articleId); }
+    if (from) { clauses.push('q.received_at>=?'); params.push(from); }
+    if (to) { clauses.push('q.received_at<?'); params.push(to); }
+    const order = sort === 'activity' ? 'q.updated_at DESC' : 'q.received_at DESC';
+    const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+    const rows = await this.db.all(`SELECT q.id,q.article_id,q.locale,q.first_name,q.email,q.question_text,q.status,q.received_at,q.updated_at,q.version,a.answer_text,ar.title,ar.canonical_url FROM questions q LEFT JOIN answers a ON a.question_id=q.id JOIN article_registry ar ON ar.article_id=q.article_id AND ar.locale=q.locale ${where} ORDER BY ${order},q.id DESC LIMIT ?`, ...params, Math.min(Math.max(Number(limit) || 100, 1), 250));
+    return rows.map(row => ({ ...row, email: row.email, question: row.question_text, answer: row.answer_text || '' }));
+  }
+
+  async stats() {
+    const counts = await this.db.all('SELECT status,COUNT(*) AS count FROM questions GROUP BY status');
+    const total = counts.reduce((n, row) => n + Number(row.count), 0);
+    const week = await this.db.get("SELECT COUNT(*) AS count FROM questions WHERE received_at >= datetime('now','-7 days')");
+    const month = await this.db.get("SELECT COUNT(*) AS count FROM questions WHERE received_at >= datetime('now','-30 days')");
+    const top = await this.db.all('SELECT article_id,locale,COUNT(*) AS count FROM questions GROUP BY article_id,locale ORDER BY count DESC LIMIT 5');
+    const helpful = await this.db.all('SELECT article_id,locale,SUM(helpful_count) AS count FROM public_questions GROUP BY article_id,locale ORDER BY count DESC LIMIT 5');
+    const failures = await this.db.get("SELECT COUNT(*) AS count FROM notifications WHERE state='failed'");
+    return { total, counts: Object.fromEntries(counts.map(row => [row.status, Number(row.count)])), week: Number(week?.count || 0), month: Number(month?.count || 0), top, helpful, failures: Number(failures?.count || 0) };
+  }
+
+  async retryNotification(id) {
+    const result = await this.db.run("UPDATE notifications SET state='pending',available_at=?,claimed_until=NULL WHERE id=? AND state='failed'", now(), id);
+    if (!result.changes) throw new Error('not_found');
+    return { ok: true };
+  }
+
   async saveDraft(id, answerText, expectedVersion = null, actor = 'ariel') {
     const answer = clean(answerText);
     if (answer.length > LIMITS.answer || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/u.test(answer)) throw new Error('invalid_answer');

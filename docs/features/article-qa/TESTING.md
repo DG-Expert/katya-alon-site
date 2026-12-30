@@ -1,20 +1,20 @@
 # Article Q&A testing and acceptance matrix
 
-Status: planning/evidence template. No Article Q&A implementation tests have run. `implemented` and `passed` must be used only after evidence is recorded. `not run` is the current status for every item below; existing-site baseline is also pending rerun in this task.
+Status: local AQA-03/04/09 evidence recorded; remote, owner-device, UI, mail, SEO, and production gates remain not run. `implemented` and `passed` are used only where the command below produced evidence.
 
 | # | Acceptance check | Current status / evidence required |
 |---:|---|---|
-| 1 | valid submit | not run; local fake transport + DB evidence |
-| 2 | invalid input | not run; server rejection cases |
-| 3 | consent required | not run; unchecked consent rejected |
-| 4 | private pending | not run; email absent from public projection |
-| 5 | duplicate submission | not run; idempotency/retry evidence |
-| 6 | article assignment | not run; registry match |
-| 7 | cross article isolation | not run; two article fixtures |
-| 8 | published display | not run; crawlable HTML |
-| 9 | direct link | not run; stable deep anchor |
-| 10 | helpful | not run; count/idempotent response |
-| 11 | repeat vote | not run; anti-repeat without fingerprinting |
+| 1 | valid submit | passed; `node qa/test/article-qa.test.mjs` (9 tests) |
+| 2 | invalid input | passed; same focused suite |
+| 3 | consent required | passed; same focused suite |
+| 4 | private pending | passed; same focused suite |
+| 5 | duplicate submission | passed; same focused suite |
+| 6 | article assignment | passed; generated registry + migration test |
+| 7 | cross article isolation | passed; same focused suite |
+| 8 | published display | passed; public projection repository test (JSON contract; UI remains later) |
+| 9 | direct link | not run; frontend anchor/UI remains later |
+| 10 | helpful | passed; same focused suite |
+| 11 | repeat vote | passed; same focused suite |
 | 12 | empty state | not run; invitation/count |
 | 13 | volume/perf | not run; measured static comparison |
 | 14 | server local | not run; loopback bind |
@@ -47,7 +47,7 @@ Status: planning/evidence template. No Article Q&A implementation tests have run
 | 41 | no exposed emails | not run; HTML/API/cache/log scan |
 | 42 | browser XSS | not run; escaped question/answer/link tests |
 | 43 | mail injection | not run; subject/header sanitization |
-| 44 | spam controls | not run; limits/honeypot/challenge decision |
+| 44 | spam controls | passed locally; honeypot, trusted-platform rate key, and salted digest tests; edge challenge remains gated |
 | 45 | admin authz | not run; every mutation checked |
 | 46 | private API isolation | not run; no public admin surface |
 | 47 | purge cache | not run; update/remove invalidation |
@@ -59,20 +59,22 @@ Status: planning/evidence template. No Article Q&A implementation tests have run
 | 53 | structured data | not run; current Article data preserved, no QAPage/FAQPage |
 | 54 | canonicals | not run; canonical/hreflang unchanged |
 | 55 | SEO interface works | not run; read-only sanitized delta |
-| 56 | public-only | not run; only approved answered pairs |
+| 56 | public-only | passed; private pending and public projection tests |
 | 57 | readonly enforced | not run; SEO adapter cannot mutate |
 | 58 | update+removal | not run; timestamps/tombstones |
 | 59 | incremental | not run; cursor/date delta incl votes |
-| 60 | zero PII | not run; names/emails/drafts absent |
-| 61 | existing tests | not run; `node --test test/*.test.mjs` |
+| 60 | zero PII | passed for public projection; HTML/cache/log integration scan remains later |
+| 61 | existing tests | not rerun; prior baseline 11/12 passed, gas test blocked by bridge-denied `git show` |
 | 62 | articles | not run; all current articles/routes |
 | 63 | contact forms | not run; existing registration unaffected |
 | 64 | nav | not run; desktop/mobile links/CTAs |
 | 65 | mobile | not run; owner-device gate |
 | 66 | desktop | not run; owner-device gate |
-| 67 | migration | not run; forward/rollback fixtures |
+| 67 | migration | passed forward SQLite migration; rollback/restore remain gated |
 | 68 | restore drill | not run; isolated backup restore |
 | 69 | build | not run; build output and sitemap |
 | 70 | performance comparison | not run; measured against static baseline |
 
 Owner-device, production, remote D1, delivery, and real email checks remain gated even if local tests pass. Tests must use fake transports and synthetic fixtures only.
+
+Dashboard evidence: `node --check qa/dashboard/server.mjs`; `node --check qa/dashboard/public/app.js`; `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs` → 2 files / 11 tests passed. Auth tests are in-process because this profile denies loopback socket operations (`EPERM`); live bind, SSH, restart, owner-device, remote D1, mail, and production checks remain not run.

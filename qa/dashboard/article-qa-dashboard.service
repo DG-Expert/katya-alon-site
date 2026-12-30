@@ -1,0 +1,18 @@
+[Unit]
+Description=Article Q&A private owner dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/katya-alon-site
+EnvironmentFile=%h/katya-alon-site/.local/article-qa.env
+ExecStart=/usr/bin/node qa/dashboard/server.mjs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=%h/katya-alon-site/.local
+
+[Install]
+WantedBy=default.target

@@ -1,6 +1,6 @@
 # Article Q&A handoff
 
-Status: **design/specification only; awaiting owner acceptance**.
+Status: **implementation in progress; AQA-03/04/05/06/09 local scope**.
 
 Start here: `SPECIFICATION.md` → `ARCHITECTURE.md` → `TASKS.md` → `TESTING.md`. Supporting controls are in `SECURITY.md`, `DEPLOYMENT.md`, `ADMIN_ACCESS.md`, and `SEO_INTEGRATION.md`.
 
@@ -14,14 +14,23 @@ Workflow: `20a100e238084b15811e8bd9da7335c2`
 Bridge job: pending/not visible to Codex.  
 Last checkpoint: `2026-12-30T14:52:30Z`, in `PROGRESS.md`.
 
-## Scope completed in this turn
+## Scope completed before this turn
 
-Only new feature documentation was added. There are no application changes, migrations, services, secrets, remote writes, releases, mail sends, or simulated public Q&A records. The design chooses a separate article-edge Worker with dedicated D1, a local SQLite adapter for development/tests, and a loopback-only owner dashboard using a scoped outbound D1 provider. The public site remains the source of article content; Q&A is additive and disable-able. A controlled local docs commit is complete; obtain its exact current SHA with `git rev-parse HEAD` (also reported by the handoff/final result).
+The local backend contract is committed separately, and a loopback-only owner dashboard is implemented for local integration. There are no remote writes, releases, mail sends, or simulated public Q&A records. The public site remains separate and Q&A is additive/disable-able.
+
+## Current implementation checkpoint
+
+- AQA-03/04/09 local scope is implemented in a separate `qa/` module graph after accepted design `0a6ddee`; the existing registration Worker is untouched. AQA-03/04 remain in progress for later D1/restore/integration evidence, not claimed complete.
+- Bridge job is pending/not visible; workflow `20a100e238084b15811e8bd9da7335c2`; prior job `c6b240ea829e440987079d64c1f64cce`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`, branch `feature/article-qa`.
+- Checks: `node qa/test/article-qa.test.mjs` → 9/9 focused native tests passed; `node --test qa/test/article-qa.test.mjs` → file-level pass under this Node execution profile; `node --check qa/worker.js` passed; registry generator produced 24 article-locale records. No remote D1, mail, dashboard, frontend, SEO consumer, owner-device, deployment, or production checks ran.
+- Next: reviewer should inspect the contracts and later units should add frontend/dashboard/mail/SEO integrations, D1 integration/restore, and full security/acceptance evidence before any enablement.
 
 ## Acceptance truth
 
 All AQA-03..16 implementation and acceptance checks are **not run / not implemented**. The numbered 1–70 matrix in `TESTING.md` is the required evidence format; it must be updated only with actual commands and results. Current existing-site baseline was rerun after locked dependency installation: 11/12 test files passed and `test/gas.test.mjs` remained blocked by the bridge-denied `git show` invocation; the static build passed with 51 canonical pages. No production, owner-device, remote D1, Cloudflare, tunnel, email, or real-user-data checks were performed.
 
-## Required next action
+## Required next action after this implementation unit
 
-Owner reviews the open decisions in `DECISIONS.md` (especially retention, locale publication policy, D1 access/cost, notification providers, and local dashboard authentication), then accepts or revises the design. Only after acceptance should AQA-03 begin with additive schema/tests in a separate implementation step. Do not deploy or enable a public route from these docs alone.
+Review the focused local test evidence and the exact module contracts. Dashboard, mail transport, frontend, SEO consumer, owner authentication, remote D1 configuration, and production enablement remain later gated units. Do not deploy or enable a public route from this worktree alone.
+
+Dashboard handoff: `qa/dashboard/` plus `scripts/install-article-qa-local.mjs` and `qa/dashboard/article-qa-dashboard.service`. Syntax and 11 focused tests pass; socket bind was denied by the profile (`EPERM`) and remains AQA-14. Next action is final diff review and local commit of reviewed feature files.

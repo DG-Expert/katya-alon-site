@@ -2,6 +2,12 @@
 
 Status: design only; no deployment, production write, or public enablement is authorized by this document.
 
+## Local dashboard implementation
+
+From the project worktree, run `node scripts/install-article-qa-local.mjs` once on the owner device. The script creates `.local/article-qa.env` with a server-generated owner secret and mode `0600`; keep it on that device and never commit or transmit it. Start locally with `set -a; . .local/article-qa.env; set +a; node qa/dashboard/server.mjs`. The process binds exactly to `127.0.0.1:8787` (or the configured local port), serves only the private dashboard, and requires the owner secret, Host, Origin, session, and CSRF checks.
+
+The supplied `qa/dashboard/article-qa-dashboard.service` is a systemd template for an owner-controlled installation. Substitute the owner’s absolute project path in `WorkingDirectory`, `EnvironmentFile`, and `ReadWritePaths` before installing; no service is installed by this task. Access remains `http://127.0.0.1:8787` through the approved SSH local forward described in `ADMIN_ACCESS.md`.
+
 ## Environments
 
 Local uses SQLite, fake transports, synthetic articles, and loopback dashboard. Integration uses an isolated D1 database and non-public Worker route if approved. Production requires owner approval for Cloudflare plan/cost, database, scoped credentials, notification providers, retention/privacy wording, cache behavior, and release gate. Existing Pages, registration Worker/GAS, SEO agency, and public content remain unchanged unless a separately approved integration explicitly touches the article route.

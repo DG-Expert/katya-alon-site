@@ -1,6 +1,6 @@
 # Article Q&A progress
 
-Status: **design/specification only**. No application, database, Worker, dashboard, mail, SEO, or deployment code has been changed.
+Status: **implementation in progress (AQA-03/04/09)**. The accepted local design is being implemented behind an explicit runtime kill switch; no deployment or production configuration is changed.
 
 ## Current checkpoint — discovery
 
@@ -21,7 +21,10 @@ Status: **design/specification only**. No application, database, Worker, dashboa
 | AQA-00 discovery | recorded | Selected base and current conventions above; repeat baseline checks before implementation. |
 | AQA-01 architecture | documented | `ARCHITECTURE.md`, `DECISIONS.md`; owner review required for costs, retention, locale rollout, and remote D1 access. |
 | AQA-02 specification | documented | `SPECIFICATION.md`; no requirement is presented as implemented. |
-| AQA-03..16 delivery | not started | `TASKS.md` is the controlled sequence; implementation is explicitly out of scope for this worktree turn. |
+| AQA-03 DB | in progress | Additive schema and SQLite/D1 repository contract are being added under `qa/`. |
+| AQA-04 backend | in progress | Public submit/read/vote and private moderation lifecycle are being added under `qa/`; frontend/dashboard/mail transport remain out of scope. |
+| AQA-09 security | in progress | Input, projection, idempotency, salted rate-limit, and isolation tests are being added. |
+| AQA-05..08, AQA-10..16 | not started | Intentionally deferred to later units. |
 
 ## Latest change checkpoint — committed docs
 
@@ -34,6 +37,27 @@ Status: **design/specification only**. No application, database, Worker, dashboa
 - Commit checkpoint: amend the same controlled docs commit after this entry; the final SHA is the value returned by `git rev-parse HEAD` and is reported in `HANDOFF.md`/the final result. No push, PR, merge, deploy, or production change.
 - Next: owner review of `DECISIONS.md`; implementation remains gated and must start at AQA-03 only after acceptance.
 
+## Latest implementation checkpoint — stage start
+
+- Recorded: 2026-12-30T15:00:00Z; branch `feature/article-qa`; HEAD `0a6ddee53ab8f0f54ae70a58699d318aa8a80fa7`.
+- Bridge job: pending/not visible to Codex; workflow `20a100e238084b15811e8bd9da7335c2`; prior job `c6b240ea829e440987079d64c1f64cce`; discovery `01562eb2539140e998f97f7285f2b229`, `2b447f8cd01841e6a4054bc8fed8f239`.
+- Done: accepted design read; no existing Q&A implementation was present. In progress: additive `qa/` backend only. Dirty files: this checkpoint document and upcoming implementation files.
+- Next: implement schema, generated registry, dual DB adapters, public/private repository, and focused native tests; then update handoff/testing evidence.
+
+## Latest implementation checkpoint — AQA-03/04/09 local unit
+
+- Recorded: 2026-12-30T15:12:00Z; branch `feature/article-qa`; HEAD remains `0a6ddee53ab8f0f54ae70a58699d318aa8a80fa7`; Bridge job pending/not visible.
+- Done: `qa/migrations/001_article_qa.sql`, generated `qa/src/registry.js` from `content/articles.yaml`, SQLite/D1/allowlisted outbound adapters, private/public repository lifecycle, disabled-by-default public Worker API, salted rate limiter, and synthetic tests.
+- Checks: `node qa/test/article-qa.test.mjs` → 9/9 passed; `node --test qa/test/article-qa.test.mjs` → 1 file-level pass; `node --check qa/worker.js` → passed; generator → 24 records. Dirty: docs and new `qa/` plus generator script; no existing app files changed.
+- Unverified/gaps: D1 remote execution, rollback/restore, dashboard/auth, notification transport, frontend crawlable HTML, SEO consumer, owner-device and production checks remain deferred. Existing baseline is unchanged and not rerun.
+- Next: external workflow records final SHA; later unit adds integration consumers and repeats acceptance matrix with real command evidence.
+
 ## Checkpoint rule
 
 Every implementation stage, test round, blocker, replan, commit, and handoff must append a compact entry here and update `HANDOFF.md`. Do not add test data, credentials, visitor data, or secrets. The external Bridge checkpoint is the source of truth for the final SHA.
+
+## Latest implementation checkpoint — AQA-05/06 dashboard unit
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; HEAD before this commit `537521a`.
+- Done: loopback dashboard server, owner-secret scrypt auth, session/CSRF/Host+Origin guards, SQLite admin queries/stats/mutations, optimistic draft/publish, safe RTL queue/detail/editor/preview, installer, systemd template, and in-process auth tests. Remote D1 remains provider-gated; no listener/install ran.
+- Checks: syntax checks passed; `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dashboard.test.mjs` → 2 files / 11 tests passed. Live listen was denied by profile (`EPERM`), so live bind/SSH/owner-device checks remain unverified.

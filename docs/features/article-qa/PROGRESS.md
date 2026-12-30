@@ -58,7 +58,7 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 
 ## Latest implementation checkpoint — AQA-07/10 Worker composition + security
 
-- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD pending local commit.
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `a769fc32bb3fcb243bb53b1006a7c37f31264b84` before checkpoint-only docs update.
 - Done: feature-off-safe article marker, Worker Pages-origin composition with registry allowlist/origin fallback, sanitized semantic published pairs, stable anchors/direct links/helpful actions, ETag revalidation, Worker-safe D1/Web Crypto graph, and DB-backed expiring salted rate-limit buckets. Static origin has no Q&A form when disabled.
 - Checks: `node qa/test/article-qa.test.mjs` → 11/11 passed; `node --check qa/worker.js qa/src/domain.js` → passed; `node scripts/build-pages.mjs .codex-tmp/build` → 51 pages; `node --test test/articles.test.mjs test/prerender.test.mjs test/seo-static.test.mjs qa/test/article-qa.test.mjs` → 4 files passed. Temp output removed before commit.
 - Unverified/gaps: real D1/Cloudflare runtime, browser/device a11y, mail, SEO delta consumer, deployment and production checks remain gated; no enablement or remote changes.

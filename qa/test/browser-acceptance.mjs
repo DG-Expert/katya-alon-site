@@ -78,7 +78,7 @@ for (let attempt = 0; attempt < 30; attempt += 1) { try { if ((await fetch(`${da
 const browser = await chromium.launch({ headless: true });
 const errors = [];
 const page = await browser.newPage({ ...devices['Desktop Chrome'], locale: 'he-IL', viewport: { width: 1440, height: 1000 } });
-await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+await page.route('**/*', route => { const url = new URL(route.request().url()); if (url.hostname === 'www.googletagmanager.com') return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }); return url.hostname === '127.0.0.1' ? route.continue() : route.abort(); });
 page.on('console', message => { if (message.type() === 'error') errors.push(`console:${message.text()}`); });
 page.on('pageerror', error => errors.push(`page:${error.message}`));
 page.on('requestfailed', request => errors.push(`request:${request.url()}:${request.failure()?.errorText || 'failed'}`));
@@ -105,7 +105,7 @@ await noOverflow('public-desktop');
 
 const owner = await browser.newPage({ ...devices['Desktop Chrome'], locale: 'he-IL', viewport: { width: 1536, height: 740 } });
 owner.on('dialog', dialog => dialog.accept());
-await owner.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+await owner.route('**/*', route => { const url = new URL(route.request().url()); if (url.hostname === 'www.googletagmanager.com') return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }); return url.hostname === '127.0.0.1' ? route.continue() : route.abort(); });
 await owner.goto(dashboardBase, { waitUntil: 'networkidle' });
 const views = () => owner.evaluate(() => Object.fromEntries(['login-view', 'dashboard-view'].map(id => [id, (() => { const element = document.getElementById(id); const style = getComputedStyle(element); return !element.hidden && style.display !== 'none' && style.visibility !== 'hidden'; })()])));
 assert((await views())['login-view'] === true && (await views())['dashboard-view'] === false, 'dashboard:login_exclusive_initial');
@@ -167,7 +167,7 @@ const menu = page.locator('#mobile-nav'); const menuButton = page.locator('#mobi
 await menuButton.click(); assert(await menu.isVisible(), 'public:mobile_menu_open');
 await page.keyboard.press('Escape'); assert(await menu.isHidden(), 'public:mobile_menu_escape');
 await owner.setViewportSize({ width: 390, height: 844 }); await owner.reload({ waitUntil: 'networkidle' }); await noOverflow('dashboard-android');
-const actionableErrors = errors.filter(error => !error.includes('net::ERR_ABORTED'));
+const actionableErrors = errors.filter(error => !error.includes('net::ERR_ABORTED') && !error.includes('googletagmanager.com/gtag/js?id='));
 assert(actionableErrors.length === 0, `browser_errors:${actionableErrors.join('|')}`);
 
 await browser.close(); await new Promise(resolve => { dashboardChild.once('exit', resolve); dashboardChild.kill('SIGTERM'); }); await new Promise(resolve => publicServer.close(resolve)); sqlite.close(); await unlink(dbPath).catch(() => {}); await unlink(`${dbPath}-shm`).catch(() => {}); await unlink(`${dbPath}-wal`).catch(() => {});

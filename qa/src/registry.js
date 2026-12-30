@@ -4,7 +4,7 @@ export const ARTICLE_REGISTRY = [
     "articleId": "organic-instagram-marketing:he",
     "locale": "he",
     "slug": "organic-instagram-marketing",
-    "title": "איך לקדם עסק באינסטגרם בצורה אורגנית ולהביא לקוחות ?",
+    "title": "קידום עסקים באינסטגרם: איך להביא לקוחות בלי פרסום ממומן",
     "canonicalUrl": "https://katya-alon.com/articles/organic-instagram-marketing/",
     "sourceVersion": "content/articles.yaml",
     "enabled": true
@@ -213,6 +213,60 @@ export const ARTICLE_REGISTRY = [
     "slug": "instagram-posting-frequency-2026",
     "title": "Сколько раз в неделю нужно публиковать в Instagram, чтобы привлекать клиентов в 2026 году?",
     "canonicalUrl": "https://katya-alon.com/ru/articles/instagram-posting-frequency-2026/",
+    "sourceVersion": "content/articles.yaml",
+    "enabled": true
+  },
+  {
+    "articleId": "facebook-instagram-advertising-cost:he",
+    "locale": "he",
+    "slug": "facebook-instagram-advertising-cost",
+    "title": "כמה עולה פרסום בפייסבוק ובאינסטגרם לעסק קטן?",
+    "canonicalUrl": "https://katya-alon.com/articles/facebook-instagram-advertising-cost/",
+    "sourceVersion": "content/articles.yaml",
+    "enabled": true
+  },
+  {
+    "articleId": "facebook-instagram-advertising-cost:en",
+    "locale": "en",
+    "slug": "facebook-instagram-advertising-cost",
+    "title": "How Much Does Facebook and Instagram Advertising Cost for a Small Business?",
+    "canonicalUrl": "https://katya-alon.com/en/articles/facebook-instagram-advertising-cost/",
+    "sourceVersion": "content/articles.yaml",
+    "enabled": true
+  },
+  {
+    "articleId": "facebook-instagram-advertising-cost:ru",
+    "locale": "ru",
+    "slug": "facebook-instagram-advertising-cost",
+    "title": "Сколько стоит реклама в Facebook и Instagram для малого бизнеса?",
+    "canonicalUrl": "https://katya-alon.com/ru/articles/facebook-instagram-advertising-cost/",
+    "sourceVersion": "content/articles.yaml",
+    "enabled": true
+  },
+  {
+    "articleId": "how-to-market-yourself:he",
+    "locale": "he",
+    "slug": "how-to-market-yourself",
+    "title": "איך לשווק את עצמך כבעל עסק, גם אם המצלמה מלחיצה אותך?",
+    "canonicalUrl": "https://katya-alon.com/articles/how-to-market-yourself/",
+    "sourceVersion": "content/articles.yaml",
+    "enabled": true
+  },
+  {
+    "articleId": "how-to-market-yourself:en",
+    "locale": "en",
+    "slug": "how-to-market-yourself",
+    "title": "How to Market Yourself as a Business Owner, Even If the Camera Makes You Nervous",
+    "canonicalUrl": "https://katya-alon.com/en/articles/how-to-market-yourself/",
+    "sourceVersion": "content/articles.yaml",
+    "enabled": true
+  },
+  {
+    "articleId": "how-to-market-yourself:ru",
+    "locale": "ru",
+    "slug": "how-to-market-yourself",
+    "title": "Как продвигать себя владельцу бизнеса, даже если вы боитесь камеры?",
+    "canonicalUrl": "https://katya-alon.com/ru/articles/how-to-market-yourself/",
     "sourceVersion": "content/articles.yaml",
     "enabled": true
   }

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderSitemap } from '../../scripts/build-pages.mjs';
+import { ARTICLE_REGISTRY } from '../src/registry.js';
 
 test('Article Q&A packaging is dedicated, disabled by default, and queue-compatible', () => {
   const config = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
@@ -12,9 +13,8 @@ test('Article Q&A packaging is dedicated, disabled by default, and queue-compati
   assert.doesNotMatch(config, /katya-workshop-registration/);
 });
 
-test('sitemap emits every source article in every locale without fabricated dates', () => {
+test('sitemap emits every source article in every locale with source dates', () => {
   const sitemap = renderSitemap();
-  assert.equal((sitemap.match(/<loc>https:\/\/katya-alon\.com\/(?:en\/|ru\/)?articles\/[a-z0-9-]+\//g) || []).length, 24);
-  assert.doesNotMatch(sitemap, /<lastmod>/);
-  assert.doesNotMatch(sitemap, /dateModified/);
+  assert.equal((sitemap.match(/<loc>https:\/\/katya-alon\.com\/(?:en\/|ru\/)?articles\/[a-z0-9-]+\//g) || []).length, ARTICLE_REGISTRY.filter(item => item.enabled).length);
+  assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 });

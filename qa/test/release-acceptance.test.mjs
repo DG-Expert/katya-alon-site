@@ -85,7 +85,7 @@ test('42/43: text remains inert in public HTML and fake notification HTML', asyn
 });
 
 test('45: every admin mutation requires an authenticated session and CSRF token', async () => {
-  const old = { ...process.env }; process.env.AQA_OWNER_SECRET = 'release-test-owner-secret-1234567890'; process.env.AQA_DB_PATH = ':memory:'; process.env.AQA_DASHBOARD_PORT = '18787';
+  const old = { ...process.env }; process.env.AQA_OWNER_SECRET = 'release-test-owner-secret-' + 'x'.repeat(16); process.env.AQA_DB_PATH = ':memory:'; process.env.AQA_DASHBOARD_PORT = '18787';
   const { route } = await import('../dashboard/server.mjs');
   const request = async (url, options = {}) => { const result = { status: 0, headers: {}, body: '' }; const req = { method: options.method || 'GET', url, headers: { host: '127.0.0.1:18787', ...(options.headers || {}) }, async *[Symbol.asyncIterator]() { if (options.body) yield options.body; } }; const res = { setHeader(k, v) { result.headers[k.toLowerCase()] = v; }, writeHead(status, headers) { result.status = status; Object.assign(result.headers, Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]))); }, end(value = '') { result.body = value; } }; await route(req, res); return result; };
   try {

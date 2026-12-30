@@ -1,0 +1,27 @@
+# Dedicated Article Q&A Worker template. It is fail-closed and not the site's
+# existing registration Worker. Do not deploy this file without an owner-approved
+# D1 database, Pages service binding, origins, and queue in the target account.
+name = "katya-article-qa"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = false
+
+[vars]
+AQA_ENABLED = "false"
+AQA_ORIGINS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_APPROVED_ARTICLE_QA_DATABASE"
+database_id = "REPLACE_WITH_APPROVED_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[services]]
+binding = "PAGES"
+service = "REPLACE_WITH_APPROVED_PAGES_SERVICE"
+
+# Optional queue compatibility for an owner-approved future queue consumer.
+# The independent supervised dispatcher remains the active local contract.
+[[queues.producers]]
+binding = "ARTICLE_QA_DISPATCH_QUEUE"
+queue = "REPLACE_WITH_APPROVED_ARTICLE_QA_QUEUE"

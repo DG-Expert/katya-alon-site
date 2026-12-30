@@ -94,6 +94,13 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Dirty: reviewed code/tests and this checkpoint documentation only; no secrets, generated artifacts, remote writes, mail, deployment, or public enablement. Unverified: live D1, Cloudflare, provider/mail, restore, browser/device, owner tunnel, production, and deployment gates.
 - Next: stage only reviewed feature files plus checkpoint docs, commit without amend, verify status, and report the commit SHA and gated checks.
 
+## Post-commit checkpoint
+
+- Recorded: 2026-12-30; local feature commit `2df000895821bc5aace4d59ef88bd6b68ebc7de8`; branch `feature/article-qa`; worktree was clean after commit; Bridge job pending/not visible; workflow `20a100e238084b15811e8bd9da7335c2`.
+- Done: async D1 lifecycle fixes, server-only Cloudflare REST adapter, complete-config dashboard selection, versioned transition guard, strict fake-binding/REST tests, and durable checkpoint docs. Verification passed: 18 focused tests and changed-module syntax checks.
+- Unverified: live D1/Cloudflare, provider/mail, restore, browser/device, owner tunnel, deployment, production, and public enablement. No secrets, remote writes, mail, or generated files committed.
+- Next: orchestrator acceptance and external Bridge SHA mapping; do not deploy or enable from this worktree.
+
 ## Latest implementation checkpoint — AQA-05/06 dashboard unit
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; HEAD before this commit `537521a`.

@@ -14,6 +14,12 @@
 - Checks: `TMPDIR="$PWD/.codex-tmp" node --test qa/test/article-qa.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/dashboard.test.mjs qa/test/config.test.mjs` → 4 files / 24 tests passed; `node --check` passed for all changed JS; `node scripts/build-pages.mjs .codex-tmp/aqa15-build` → 51 canonical HTML pages / 53 files, 24 article Q&A markers; disabled dispatcher smoke and SEO write-token rejection passed. No remote D1, provider, mail, deployment, production, or browser run in this unit.
 - Dirty reviewed files: `qa/src/{db,domain,notifications}.js`, scripts, dashboard server/UI, focused tests, `qa/wrangler.toml`, dispatcher service/timer, and `docs/features/article-qa/{DISPATCHER_SEO,HANDOFF,PROGRESS}.md`; generated build temp removed. Next: stage only this reviewed set, create one new local commit, verify status and record SHA.
 
+## AQA-15 post-commit checkpoint
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; feature commit `ee2e444`.
+- Done: scoped D1/script, notification, lifecycle-guard, dashboard retry, route-packaging, focused-test, and documentation changes are committed. Verification remains 24/24 focused tests, syntax pass, static build 51/53, disabled dispatcher smoke, and SEO token-separation rejection. No remote/provider/mail/deployment/production/browser action.
+- Next: this documentation checkpoint will be committed separately; then external Bridge workflow maps the job to the final local SHA and performs acceptance. No push, PR, merge, deploy, or production action.
+
 Status: **implementation in progress (AQA-03/04/09)**. The accepted local design is being implemented behind an explicit runtime kill switch; no deployment or production configuration is changed.
 
 ## Current checkpoint — discovery

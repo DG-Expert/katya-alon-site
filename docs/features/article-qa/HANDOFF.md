@@ -2,7 +2,7 @@
 
 Status: **implementation in progress; AQA-03/04/05/06/08/09/11 local scope**.
 
-Current AQA-15 checkpoint: see the latest entries in `PROGRESS.md` for the pre-remediation findings and verification at HEAD `3c2d604`; the scoped fixes pass 24/24 focused tests, syntax checks, and the 51-page static build. Worktree is dirty only with the reviewed feature code/tests/docs/templates listed there, pending one local commit. Bridge job is pending/not visible. No provider, remote D1, mail, deployment, production, or browser run occurred in this unit.
+Current AQA-15 checkpoint: see the latest entries in `PROGRESS.md`; feature commit `ee2e444` contains the scoped remediation and passes 24/24 focused tests, syntax checks, and the 51-page static build. A documentation-only post-commit checkpoint is pending as a new local commit. Bridge job is pending/not visible. No provider, remote D1, mail, deployment, production, or browser run occurred in this unit.
 
 Start here: `SPECIFICATION.md` → `ARCHITECTURE.md` → `TASKS.md` → `TESTING.md`. Supporting controls are in `SECURITY.md`, `DEPLOYMENT.md`, `ADMIN_ACCESS.md`, and `SEO_INTEGRATION.md`.
 

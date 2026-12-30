@@ -56,6 +56,14 @@ Status: **implementation in progress (AQA-03/04/09)**. The accepted local design
 
 Every implementation stage, test round, blocker, replan, commit, and handoff must append a compact entry here and update `HANDOFF.md`. Do not add test data, credentials, visitor data, or secrets. The external Bridge checkpoint is the source of truth for the final SHA.
 
+## Latest implementation checkpoint — AQA-08/11 dispatcher + SEO delta
+
+- Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD pending local commit.
+- Done: additive dispatcher migration with leasing/recovery, stable provider idempotency keys, bounded retries, ambiguous-failure stop state, stale-status checks, live public-anchor/answer verification for visitor sends, optional disabled-by-default HTTPS Resend adapter, and independent scheduled entrypoint. Added private read-only SEO delta reader/generator with stable cursors, counts, and text-free removal tombstones. No provider was activated and no mail was sent.
+- Checks: syntax checks for four new JS entrypoints passed; `node qa/test/article-qa.test.mjs` → 11/11 passed; `node qa/test/dispatcher-seo.test.mjs` → 3/3 passed. Tests use synthetic SQLite and fake transports only.
+- Dirty: reviewed feature files and this checkpoint documentation; no generated output or secrets. Unverified: real D1, scheduled host, Resend approval/delivery, public HTTPS/browser verification, deployment/production, and restore drill.
+- Next: review staged file list, commit locally without amend, verify clean/remaining state, then report exact SHA and gated checks.
+
 ## Latest implementation checkpoint — AQA-07/10 Worker composition + security
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD `a769fc32bb3fcb243bb53b1006a7c37f31264b84` before checkpoint-only docs update.

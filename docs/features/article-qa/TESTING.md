@@ -33,16 +33,16 @@ Status: local AQA-03/04/09 evidence recorded; remote, owner-device, UI, mail, SE
 | 27 | search/filters | not run; dashboard query tests |
 | 28 | stats | not run; totals/week/month/top/helpful |
 | 29 | restart persistence | not run; local process restart |
-| 30 | owner notification | not run; fake Ariel transport |
-| 31 | Katya notification | not run; fake Katya transport |
-| 32 | Katya no admin | not run; payload inspection |
+| 30 | owner notification | passed; `node qa/test/dispatcher-seo.test.mjs` fake Ariel transport |
+| 31 | Katya notification | passed; same focused suite fake Katya transport |
+| 32 | Katya no admin | passed; same focused suite excludes visitor email/private link from Katya payload |
 | 33 | owner access | not run; local auth/session |
-| 34 | partial failure | not run; one recipient fails independently |
-| 35 | visitor after publish | not run; public-read verification gate |
+| 34 | partial failure | not run; recipient failure isolation beyond focused send path |
+| 35 | visitor after publish | passed; focused suite requires verifier and matching public anchor/answer before fake visitor send |
 | 36 | deep link | not run; copied anchor |
 | 37 | no repeat edit | not run; publish/edit idempotency |
-| 38 | retry dedup | not run; same job does not duplicate |
-| 39 | durable on failure | not run; outbox survives restart |
+| 38 | retry dedup | passed; stable notification/provider idempotency keys in focused suite |
+| 39 | durable on failure | passed locally; leased state and failed ambiguous job persist in synthetic SQLite |
 | 40 | dashboard retry | not run; manual retry audit |
 | 41 | no exposed emails | not run; HTML/API/cache/log scan |
 | 42 | browser XSS | not run; escaped question/answer/link tests |
@@ -58,12 +58,12 @@ Status: local AQA-03/04/09 evidence recorded; remote, owner-device, UI, mail, SE
 | 52 | stable links | not run; reorder/edit/many items |
 | 53 | structured data | not run; current Article data preserved, no QAPage/FAQPage |
 | 54 | canonicals | not run; canonical/hreflang unchanged |
-| 55 | SEO interface works | not run; read-only sanitized delta |
+| 55 | SEO interface works | passed; `node qa/test/dispatcher-seo.test.mjs` synthetic delta reader |
 | 56 | public-only | passed; private pending and public projection tests |
-| 57 | readonly enforced | not run; SEO adapter cannot mutate |
-| 58 | update+removal | not run; timestamps/tombstones |
-| 59 | incremental | not run; cursor/date delta incl votes |
-| 60 | zero PII | passed for public projection; HTML/cache/log integration scan remains later |
+| 57 | readonly enforced | passed; reader rejects mutating adapter |
+| 58 | update+removal | passed locally; publish/unpublish emits text-free tombstone |
+| 59 | incremental | passed locally; stable timestamp/id cursor and helpful count fields |
+| 60 | zero PII | passed for public projection and delta unit; HTML/cache/log integration scan remains later |
 | 61 | existing tests | not rerun; prior baseline 11/12 passed, gas test blocked by bridge-denied `git show` |
 | 62 | articles | not run; all current articles/routes |
 | 63 | contact forms | not run; existing registration unaffected |

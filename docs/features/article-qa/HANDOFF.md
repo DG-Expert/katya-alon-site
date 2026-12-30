@@ -1,6 +1,6 @@
 # Article Q&A handoff
 
-Status: **implementation in progress; AQA-03/04/05/06/09 local scope**.
+Status: **implementation in progress; AQA-03/04/05/06/08/09/11 local scope**.
 
 Start here: `SPECIFICATION.md` → `ARCHITECTURE.md` → `TASKS.md` → `TESTING.md`. Supporting controls are in `SECURITY.md`, `DEPLOYMENT.md`, `ADMIN_ACCESS.md`, and `SEO_INTEGRATION.md`.
 
@@ -34,6 +34,8 @@ All AQA-03..16 implementation and acceptance checks are **not run / not implemen
 Review the focused local test evidence and the exact module contracts. Dashboard, mail transport, frontend, SEO consumer, owner authentication, remote D1 configuration, and production enablement remain later gated units. Do not deploy or enable a public route from this worktree alone.
 
 Dashboard handoff: `qa/dashboard/` plus `scripts/install-article-qa-local.mjs` and `qa/dashboard/article-qa-dashboard.service`. Syntax and 11 focused tests pass; socket bind was denied by the profile (`EPERM`) and remains AQA-14. Next action is final diff review and local commit of reviewed feature files.
+
+Latest unit: AQA-08/11 dispatcher and private SEO delta are implemented in `qa/migrations/002_dispatcher_seo.sql`, `qa/src/notifications.js`, `qa/src/seo-delta.js`, `qa/scripts/dispatch-notifications.mjs`, `qa/scripts/seo-delta.mjs`, and `docs/features/article-qa/DISPATCHER_SEO.md`, with focused tests in `qa/test/dispatcher-seo.test.mjs`. Notification execution is independently scheduled, default-disabled, provider-independent in tests, and never sent from the dashboard. Visitor delivery requires a live canonical article containing the matching stable anchor and approved answer. SEO output is private read-only data with cursor/tie pagination and text-free removals. Checks passed: `node qa/test/article-qa.test.mjs` (11/11), `node qa/test/dispatcher-seo.test.mjs` (3/3), and syntax checks. No real mail, provider, remote D1, production, or deployment checks ran; Bridge job remains pending/not visible.
 
 Latest unit: AQA-07/10 public article integration added in `scripts/templates/article.html`, `scripts/build-pages.mjs`, `css/articles.css`, and `js/articles.js`; localized static Q&A marker is present on all 51 generated canonical pages, with no QAPage/FAQPage. Checks passed: both JS syntax checks, static build, and 2 focused QA test files. Worker composition/cache/browser/D1/mail checks remain unverified and public runtime remains kill-switched. Bridge job pending/not visible; workflow `20a100e238084b15811e8bd9da7335c2`; prior jobs data `a951088f03ee419caacf33c0b19949a8`, UI `5790bd2756a8452aa2832993eb581881`, discovery `01562eb2539140e998f97f7285f2b229`/`2b447f8cd01841e6a4054bc8fed8f239`.
 

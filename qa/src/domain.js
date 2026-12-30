@@ -53,8 +53,8 @@ export class ArticleQaRepository {
     const write = async d => {
       await d.run('INSERT INTO questions(id,article_id,locale,first_name,email,question_text,consent_version,consented_at,received_at,updated_at,status,idempotency_key) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', id, v.article.articleId, v.locale, v.firstName, v.email, v.question, v.consentVersion, timestamp, timestamp, timestamp, 'pending', v.idempotencyKey);
       await d.run('INSERT INTO moderation_events(question_id,event_type,from_status,to_status,actor,created_at) VALUES(?,?,?,?,?,?)', id, 'submitted', null, 'pending', 'public', timestamp);
-      await d.run('INSERT INTO notifications(id,question_id,recipient,kind,state,available_at) VALUES(?,?,?,?,?,?)', randomId(), id, 'ariel', 'new_question', 'pending', timestamp);
-      await d.run('INSERT INTO notifications(id,question_id,recipient,kind,state,available_at) VALUES(?,?,?,?,?,?)', randomId(), id, 'katya', 'new_question', 'pending', timestamp);
+      await d.run('INSERT INTO notifications(id,question_id,recipient,kind,state,available_at,idempotency_key) VALUES(?,?,?,?,?,?,?)', randomId(), id, 'ariel', 'new_question', 'pending', timestamp, `${id}:ariel:new_question`);
+      await d.run('INSERT INTO notifications(id,question_id,recipient,kind,state,available_at,idempotency_key) VALUES(?,?,?,?,?,?,?)', randomId(), id, 'katya', 'new_question', 'pending', timestamp, `${id}:katya:new_question`);
     };
     if (this.db.transaction) await this.db.transaction(write); else await write(this.db);
     return { ok: true, replay: false, id, status: 'pending' };
@@ -129,8 +129,9 @@ export class ArticleQaRepository {
       await d.run('INSERT INTO answers(question_id,answer_text,answered_at,updated_at) VALUES(?,?,?,?) ON CONFLICT(question_id) DO UPDATE SET answer_text=excluded.answer_text,updated_at=excluded.updated_at,version=answers.version+1', id, answer, timestamp, timestamp);
       await d.run('UPDATE questions SET status=?,updated_at=?,version=version+1 WHERE id=?', 'published', timestamp, id);
       await d.run('INSERT INTO public_questions(question_id,article_id,locale,first_name,question_text,answer_text,received_at,published_at,modified_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(question_id) DO UPDATE SET answer_text=excluded.answer_text,modified_at=excluded.modified_at,first_name=excluded.first_name,question_text=excluded.question_text', id, row.article_id, row.locale, row.first_name, row.question_text, answer, row.received_at, timestamp, timestamp);
+      await d.run('DELETE FROM public_tombstones WHERE question_id=?', id);
       await d.run('INSERT INTO moderation_events(question_id,event_type,from_status,to_status,actor,created_at) VALUES(?,?,?,?,?,?)', id, 'publish', row.status, 'published', actor, timestamp);
-      await d.run('INSERT OR IGNORE INTO notifications(id,question_id,recipient,kind,state,available_at) VALUES(?,?,?,?,?,?)', randomId(), id, 'visitor', 'first_publication', 'pending', timestamp);
+      await d.run('INSERT OR IGNORE INTO notifications(id,question_id,recipient,kind,state,available_at,idempotency_key) VALUES(?,?,?,?,?,?,?)', randomId(), id, 'visitor', 'first_publication', 'pending', timestamp, `${id}:visitor:first_publication`);
     };
     if (this.db.transaction) await this.db.transaction(write); else await write(this.db);
     return { ok: true, id, status: 'published' };
@@ -142,7 +143,12 @@ export class ArticleQaRepository {
     const timestamp = now();
     const write = async d => {
       await d.run('UPDATE questions SET status=?,updated_at=?,version=version+1 WHERE id=?', status, timestamp, id);
-      if (status !== 'draft') await d.run('DELETE FROM public_questions WHERE question_id=?', id);
+      if (status !== 'draft') {
+        const publicRow = await d.get('SELECT article_id,locale FROM questions WHERE id=?', id);
+        await d.run('DELETE FROM public_questions WHERE question_id=?', id);
+        await d.run('INSERT OR REPLACE INTO public_tombstones(question_id,article_id,locale,removed_at,reason) VALUES(?,?,?,?,?)', id, publicRow.article_id, publicRow.locale, timestamp, status);
+        await d.run("UPDATE notifications SET state='failed',claimed_until=NULL,last_error='stale_status' WHERE question_id=? AND recipient='visitor' AND state IN ('pending','processing')", id);
+      }
       if (status === 'erasure_pending') await d.run('INSERT OR REPLACE INTO deletion_tombstones(question_id,deleted_at,reason) VALUES(?,?,?)', id, timestamp, 'confirmed_erasure');
       await d.run('INSERT INTO moderation_events(question_id,event_type,from_status,to_status,actor,created_at) VALUES(?,?,?,?,?,?)', id, status, row.status, status, actor, timestamp);
     };
@@ -150,12 +156,12 @@ export class ArticleQaRepository {
   }
 
   async erase(id, actor = 'ariel') {
-    const row = await this.db.get('SELECT status FROM questions WHERE id=?', id);
+    const row = await this.db.get('SELECT status,article_id,locale FROM questions WHERE id=?', id);
     if (!row || row.status !== 'erasure_pending') throw new Error('erase_confirmation_required');
     const timestamp = now();
     const write = async d => {
       await d.run('INSERT OR REPLACE INTO deletion_tombstones(question_id,deleted_at,reason) VALUES(?,?,?)', id, timestamp, 'confirmed_erasure');
-      await d.run('DELETE FROM public_questions WHERE question_id=?', id); await d.run('DELETE FROM answers WHERE question_id=?', id); await d.run('DELETE FROM helpful_votes WHERE question_id=?', id); await d.run('DELETE FROM notifications WHERE question_id=?', id);
+      await d.run('DELETE FROM public_questions WHERE question_id=?', id); await d.run('INSERT OR REPLACE INTO public_tombstones(question_id,article_id,locale,removed_at,reason) VALUES(?,?,?,?,?)', id, row.article_id, row.locale, timestamp, 'erased'); await d.run('DELETE FROM answers WHERE question_id=?', id); await d.run('DELETE FROM helpful_votes WHERE question_id=?', id); await d.run('DELETE FROM notifications WHERE question_id=?', id);
       await d.run('UPDATE questions SET first_name=?,email=?,question_text=?,status=?,updated_at=?,version=version+1 WHERE id=?', '[erased]', '', '[erased]', 'erased', timestamp, id);
       await d.run('INSERT INTO moderation_events(question_id,event_type,from_status,to_status,actor,created_at,note) VALUES(?,?,?,?,?,?,?)', id, 'erase', row.status, 'erased', actor, timestamp, 'confirmed erasure');
     };

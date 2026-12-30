@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 export function openSqlite(filename = ':memory:') {
   const db = new DatabaseSync(filename);
-  db.exec(readFileSync(new URL('../migrations/001_article_qa.sql', import.meta.url), 'utf8'));
+  for (const migration of ['001_article_qa.sql', '002_dispatcher_seo.sql']) db.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
   return new SqliteAdapter(db);
 }
 

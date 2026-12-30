@@ -78,6 +78,13 @@ Every implementation stage, test round, blocker, replan, commit, and handoff mus
 - Unverified/gated: owner Windows/Android tunnel/device access, real mail/provider, remote D1, browser/a11y, production, public handler/API, and external acceptance. Unrelated `100.94.0.87:8787` `katya-preview` listener was not changed.
 - Next: final diff review, stage only reviewed code/docs, create a new local commit without amend, verify clean status, and report exact SHA; orchestrator acceptance remains pending.
 
+## AQA-14 post-commit checkpoint
+
+- Recorded: 2026-12-30; local commit `f8a7de141010696fc2ea713629f457bb0b1cea42`; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible.
+- Done: private dashboard installation, migration replay fix, operational docs, and verification evidence committed; no generated temp files, secrets, mail, D1, remote writes, public exposure, or unrelated listener changes.
+- Checks: isolated focused tests 13/13 + 2/2 + 3/3 passed; syntax and diff checks passed; service remained enabled/active on `127.0.0.1:18787` with auth checks previously passed.
+- Next: orchestrator acceptance and external Bridge SHA mapping; no push, PR, merge, deploy, or production action.
+
 ## Latest implementation checkpoint — AQA-08/11 dispatcher + SEO delta
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; branch `feature/article-qa`; HEAD pending local commit.

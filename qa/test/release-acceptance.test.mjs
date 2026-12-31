@@ -101,10 +101,13 @@ test('47: Worker conditionally revalidates the composed article after unpublish'
   try {
     const row = await repo.submit(input('etag-unpublish-123456')); await repo.publish(row.id, 'תשובה ציבורית');
     const binding = { prepare(sql) { return { bind: (...params) => ({ run: () => db.run(sql, ...params), first: async () => db.get(sql, ...params), all: async () => ({ results: db.all(sql, ...params) }) }) }; } };
-    const env = { AQA_ENABLED: 'true', DB: binding, PAGES: { fetch: async () => new Response('<main><!--ARTICLE_QA--></main>') }, AQA_TOKEN_SECRET: 'release-test-salt' };
+    const previousFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response('<main><!--ARTICLE_QA--></main>');
+    const env = { AQA_ENABLED: 'true', AQA_PUBLIC_HOST: 'katya-alon.com', AQA_ORIGINS: 'https://katya-alon.com', AQA_D1_DATABASE_ID: '00000000-0000-4000-8000-000000000000', AQA_D1_DATABASE_NAME: 'katya-article-qa', DB: binding, AQA_TOKEN_SECRET: 'release-test-salt', AQA_RATE_LIMIT_SALT: 'release-rate-salt' };
     const url = `https://katya-alon.com/articles/${article.slug}/`; const first = await worker.fetch(new Request(url), env); const etag = first.headers.get('etag'); assert.match(await first.text(), new RegExp(`question-${row.id}`));
     await repo.transition(row.id, 'unpublished'); const removed = await worker.fetch(new Request(url, { headers: { 'If-None-Match': etag } }), env); assert.equal(removed.status, 200); assert.doesNotMatch(await removed.text(), new RegExp(`question-${row.id}`));
     const newTag = removed.headers.get('etag'); assert.notEqual(newTag, etag); assert.equal((await worker.fetch(new Request(url, { headers: { 'If-None-Match': newTag } }), env)).status, 304);
+    globalThis.fetch = previousFetch;
   } finally { db.close(); }
 });
 

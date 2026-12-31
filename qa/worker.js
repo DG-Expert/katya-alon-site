@@ -18,7 +18,11 @@ export default {
     const url = new URL(request.url); const match = url.pathname.match(/^\/api\/article-qa\/([^/]+)(?:\/(vote|submit)(?:\/([^/]+))?)?$/);
     const articlePath = url.pathname.match(/^(\/|\/(en|ru)\/)articles\/([a-z0-9-]+)\/?$/);
     const sitemapPath = url.pathname === '/sitemap.xml';
-    if (env.AQA_ENABLED !== 'true') return articlePath || sitemapPath ? fetchOrigin(request, env) : json(404, { ok: false, error: 'not_found' });
+    const matchingPath = match || articlePath || sitemapPath;
+    if (!matchingPath) return fetchOrigin(request, env);
+    if (!isValidatedConfig(url, env) || env.AQA_ENABLED !== 'true') {
+      return match ? json(404, { ok: false, error: 'not_found' }) : fetchOrigin(request, env);
+    }
     if (sitemapPath) return composeSitemap(request, env);
     if (!match && !articlePath) return json(404, { ok: false, error: 'not_found' });
     if (!match) return composeArticle(request, env, url, articlePath);
@@ -47,7 +51,7 @@ export default {
 async function composeArticle(request, env, url, articlePath) {
   const locale = articlePath[2] || 'he'; const slug = articlePath[3];
   const registry = ARTICLE_REGISTRY.find(item => item.slug === slug && item.locale === locale && item.enabled);
-  if (!registry || !env.PAGES || typeof env.PAGES.fetch !== 'function') return fetchOrigin(request, env);
+  if (!registry) return fetchOrigin(request, env);
   const origin = await fetchOrigin(request, env);
   if (!origin.ok) return origin;
   try {
@@ -103,8 +107,26 @@ function addArticleModified(html, timestamp) {
 }
 
 async function fetchOrigin(request, env) {
-  if (!env.PAGES || typeof env.PAGES.fetch !== 'function') return new Response('Not found', { status: 404 });
-  return env.PAGES.fetch(new Request(request));
+  const url = new URL(request.url);
+  if (!validPublicHost(url, env)) return new Response('Not found', { status: 404 });
+  // The Worker route is intentionally narrow. The normal same-host fetch is
+  // sent to the existing DNS/origin path and preserves the original URL/Host.
+  return fetch(request);
+}
+
+function validPublicHost(url, env) {
+  const local = env.AQA_ALLOW_INSECURE_LOCAL === 'true' && env.AQA_PUBLIC_HOST === '127.0.0.1';
+  return (url.protocol === 'https:' || (url.protocol === 'http:' && local))
+    && /^[a-z0-9.-]+$/i.test(env.AQA_PUBLIC_HOST || '')
+    && url.hostname === env.AQA_PUBLIC_HOST;
+}
+
+function isValidatedConfig(url, env) {
+  if (!validPublicHost(url, env) || !env.DB || !env.AQA_TOKEN_SECRET || !env.AQA_RATE_LIMIT_SALT) return false;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(env.AQA_D1_DATABASE_ID || '')) return false;
+  if (env.AQA_D1_DATABASE_NAME !== 'katya-article-qa') return false;
+  const publicOrigin = `https://${env.AQA_PUBLIC_HOST}`;
+  return (env.AQA_ORIGINS || '').split(',').map(value => value.trim()).includes(publicOrigin);
 }
 
 async function digest(value) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, '0')).join(''); }

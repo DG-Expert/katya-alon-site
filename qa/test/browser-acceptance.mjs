@@ -48,7 +48,7 @@ const sqliteBinding = {
   },
   batch(statements) { for (const statement of statements) statement.run(); return Promise.resolve({ success: true }); }
 };
-const workerEnv = { AQA_ENABLED: 'true', AQA_ORIGINS: '', AQA_TOKEN_SECRET: secret, AQA_RATE_LIMIT_SALT: secret, DB: sqliteBinding, PAGES: pages };
+const workerEnv = { AQA_ENABLED: 'true', AQA_ORIGINS: '', AQA_PUBLIC_HOST: '127.0.0.1', AQA_ALLOW_INSECURE_LOCAL: 'true', AQA_D1_DATABASE_ID: '00000000-0000-4000-8000-000000000000', AQA_D1_DATABASE_NAME: 'katya-article-qa', AQA_TOKEN_SECRET: secret, AQA_RATE_LIMIT_SALT: secret, DB: sqliteBinding };
 const listen = server => new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
 const publicServer = createServer(async (incoming, response) => {
   try {
@@ -61,7 +61,8 @@ const publicServer = createServer(async (incoming, response) => {
     Object.defineProperty(request, 'cf', { value: { colo: 'synthetic' } });
     workerEnv.AQA_ORIGINS = `http://${host}`;
     const shouldCompose = /^\/(?:|(?:en|ru)\/)articles\//.test(new URL(request.url).pathname) || new URL(request.url).pathname.startsWith('/api/article-qa/');
-    const result = await Promise.race([shouldCompose ? worker.fetch(request, workerEnv) : pages.fetch(request), new Promise((_, reject) => setTimeout(() => reject(new Error('worker_timeout')), 5000))]);
+    const runWorker = async () => { const previousFetch = globalThis.fetch; globalThis.fetch = pages.fetch; try { return await worker.fetch(request, workerEnv); } finally { globalThis.fetch = previousFetch; } };
+    const result = await Promise.race([shouldCompose ? runWorker() : pages.fetch(request), new Promise((_, reject) => setTimeout(() => reject(new Error('worker_timeout')), 5000))]);
     response.writeHead(result.status, Object.fromEntries(result.headers));
     response.end(Buffer.from(await result.arrayBuffer()));
   } catch (error) { response.writeHead(500); response.end(String(error)); }

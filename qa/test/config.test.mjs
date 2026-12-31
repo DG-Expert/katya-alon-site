@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { renderSitemap } from '../../scripts/build-pages.mjs';
 import { ARTICLE_REGISTRY } from '../src/registry.js';
 
-test('Article Q&A packaging is dedicated, disabled by default, and queue-compatible', () => {
+test('Article Q&A packaging is dedicated, disabled by default, and has no queue dependency', () => {
   const config = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
   assert.match(config, /name = "katya-article-qa"/);
   assert.match(config, /AQA_ENABLED = "false"/);
   assert.match(config, /\[\[d1_databases\]\]/);
-  assert.match(config, /\[\[queues\.producers\]\]/);
+  assert.doesNotMatch(config, /\[\[queues\./);
   assert.doesNotMatch(config, /katya-workshop-registration/);
 });
 

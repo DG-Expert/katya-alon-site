@@ -11,6 +11,7 @@ worker/.wrangler/
 worker/.env
 worker/.env.*
 node_modules/
+qa/wrangler.production.toml
 worker/node_modules/
 
 # Private/local Sheet exports (tests must generate sanitized fixtures instead)

@@ -26,7 +26,8 @@ const dbPath = join(root, `.codex-tmp/browser/article-qa-${randomBytes(8).toStri
 const sqlite = openSqlite(dbPath);
 const repo = new ArticleQaRepository(sqlite, { tokenSecret: secret });
 await repo.syncRegistry();
-const seeded = await repo.submit({ articleId: article.articleId, locale: 'he', firstName: 'סינתטית', email: 'synthetic@example.test', question: 'שאלה סינתטית לבדיקת הדפדפן', consent: true, consentVersion: '2026-12-v1', idempotencyKey: 'browser-seeded-question', website: '' });
+const longQuestion = 'שאלהסינתטיתארוכהמאודשחייבתלהישברגםכשאיןבהרווחים'.repeat(8) + ' https://127.0.0.1:18787/מאמר/קישור-ארוך-לבדיקה?פרמטר=ערך&עוד=טקסט';
+const seeded = await repo.submit({ articleId: article.articleId, locale: 'he', firstName: 'סינתטית', email: 'synthetic@example.test', question: `שאלה סינתטית לבדיקת הדפדפן\n\n${longQuestion}`, consent: true, consentVersion: '2026-12-v1', idempotencyKey: 'browser-seeded-question', website: '' });
 if (!seeded.ok) throw new Error('seed_failed');
 
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -85,6 +86,29 @@ page.on('pageerror', error => errors.push(`page:${error.message}`));
 page.on('requestfailed', request => errors.push(`request:${request.url()}:${request.failure()?.errorText || 'failed'}`));
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const noOverflow = async label => assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${label}:horizontal_overflow`);
+const dashboardLayout = async width => {
+  await owner.setViewportSize({ width, height: width < 700 ? 900 : 740 });
+  await owner.locator('.queue-item').first().click();
+  const metrics = await owner.evaluate(() => {
+    const detail = document.querySelector('.detail');
+    const question = document.querySelector('.question-text');
+    const editor = document.querySelector('#answer');
+    const controls = [...document.querySelectorAll('.toolbar input, .toolbar select, .toolbar button, .editor-tools button, .actions button')];
+    return {
+      viewport: window.innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      questionHeight: question?.getBoundingClientRect().height || 0,
+      questionWrap: getComputedStyle(question).overflowWrap,
+      detailWidth: detail?.getBoundingClientRect().width || 0,
+      editorWidth: editor?.getBoundingClientRect().width || 0,
+      controlsWithinViewport: controls.every(element => element.getBoundingClientRect().right <= window.innerWidth + 1 && element.getBoundingClientRect().left >= -1)
+    };
+  });
+  assert(metrics.scrollWidth <= metrics.clientWidth + 1, `dashboard:${width}:horizontal_overflow:${metrics.scrollWidth}/${metrics.clientWidth}`);
+  assert(metrics.questionHeight > 80 && metrics.questionWrap === 'anywhere', `dashboard:${width}:question_did_not_wrap`);
+  assert(metrics.editorWidth <= metrics.detailWidth + 1 && metrics.controlsWithinViewport, `dashboard:${width}:controls_overflow`);
+};
 
 const publicProbe = await fetch(`${publicBase}/articles/${article.slug}/`);
 if (!publicProbe.ok) throw new Error(`public_probe:${publicProbe.status}:${(await publicProbe.text()).slice(0, 160)}`);
@@ -144,6 +168,7 @@ await owner.locator('.queue-item').first().click();
 await owner.locator('#answer').fill('תשובה מעודכנת לאחר עריכה.');
 await owner.locator('#publish').click();
 await owner.getByText('השאלה פורסמה בהצלחה.').waitFor();
+for (const width of [320, 390, 768, 1024, 1376, 1536]) await dashboardLayout(width);
 await owner.locator('#unpublish').click();
 await owner.getByText('הסטטוס עודכן.').waitFor();
 let expireNextDashboardRequest = true;

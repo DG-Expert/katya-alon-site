@@ -1,5 +1,9 @@
 # Article Q&A handoff
 
+## Apps Script mail notifications — 2026-12-31
+
+Code and tests only, on `sheet-workshop-drafts`; nothing deployed, sent or activated. Opt-in `AQA_MAIL_PROVIDER=gas` with a separate Apps Script project in `qa/mail-gas/`, durable quota deferral, manual review for uncertain sends, per-recipient status in the private dashboard. No D1 migration. Owner setup, preflight and rollback: `MAIL_GAS_SETUP_HE.md`. The running dashboard process shows the new statuses only after a restart.
+
 ## Stage 6 handoff — 2026-12-31
 
 Execution status: `done` for the authorized isolated infrastructure stage; awaiting owner review/merge and the owner-run Release. Work was confined to `sheet-workshop-drafts`.

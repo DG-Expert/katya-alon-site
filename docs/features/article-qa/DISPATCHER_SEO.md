@@ -4,14 +4,15 @@ This unit is additive and disabled until an owner supplies server-only values. I
 
 ## Notification dispatcher
 
-`qa/scripts/dispatch-notifications.mjs` is the independent scheduled entrypoint. It claims a bounded batch with a five-minute lease, sends each recipient independently (concurrently after separate claims), and exits. A crashed claim becomes recoverable after the lease. Existing jobs have stable keys (`<question-id>:<recipient>:<kind>`), bounded retry delays, and an explicit `failed` state. Provider-ambiguous failures are failed immediately with a 24-hour `ambiguous_until`; dashboard retry rejects those jobs rather than risking a late duplicate.
+`qa/scripts/dispatch-notifications.mjs` is the independent scheduled entrypoint. It claims a bounded batch with a five-minute lease, sends each recipient independently (concurrently after separate claims), and exits. An expired claim is retried automatically only with the `gas` provider (which keeps a send ledger); with Resend it goes to manual review. Quota and publication waits never consume a retry attempt. Existing jobs have stable keys (`<question-id>:<recipient>:<kind>`), bounded retry delays, and an explicit `failed` state. Provider-ambiguous failures are failed immediately with a 24-hour `ambiguous_until`; dashboard retry rejects those jobs rather than risking a late duplicate.
 
-Default operation is a no-op: `AQA_DISPATCHER_ENABLED=true` and `AQA_MAIL_ENABLED=true` must both be set before transports or a database are opened. With mail enabled, a complete `AQA_D1_ACCOUNT_ID` + `AQA_D1_DATABASE_ID` + `AQA_D1_API_TOKEN` selects Cloudflare D1; a partial set fails closed and never falls back to SQLite. For local operation, set an explicit `AQA_DB_PATH`. Resend is the optional HTTPS adapter, with `Idempotency-Key` on every request. No account, purchase, endpoint, or activation is included here. Server installation supplies values only through the process environment:
+Default operation is a no-op: `AQA_DISPATCHER_ENABLED=true` and `AQA_MAIL_ENABLED=true` must both be set before transports or a database are opened. With mail enabled, a complete `AQA_D1_ACCOUNT_ID` + `AQA_D1_DATABASE_ID` + `AQA_D1_API_TOKEN` selects Cloudflare D1; a partial set fails closed and never falls back to SQLite. For local operation, set an explicit `AQA_DB_PATH`. `AQA_MAIL_PROVIDER` is required: `gas` (dedicated Apps Script MailApp project, see `MAIL_GAS_SETUP_HE.md`) or `resend` (HTTPS adapter with `Idempotency-Key`). There is no automatic fallback. No account, purchase, endpoint, or activation is included here. Server installation supplies values only through the process environment:
 
 ```text
 AQA_DB_PATH=/private/path/article-qa.sqlite
 AQA_DISPATCHER_ENABLED=false
 AQA_MAIL_ENABLED=true
+AQA_MAIL_PROVIDER=resend
 AQA_MAIL_FROM=(owner-approved sender)
 AQA_ARIEL_RESEND_API_KEY=(server secret, never committed)
 AQA_KATYA_RESEND_API_KEY=(server secret, never committed)
@@ -32,4 +33,4 @@ Rows contain stable ID, article ID/title/URL, locale/category, redacted approved
 
 Example synthetic-only check: `node qa/test/dispatcher-seo.test.mjs` (3 tests). Example private generation command: `AQA_DB_PATH=/private/path/article-qa.sqlite node qa/scripts/seo-delta.mjs '<cursor>' 50`. The destination and credentials are intentionally installation decisions; do not put them in this repository or expose the output through the public site.
 
-The owner-controlled service/timer templates are `qa/dashboard/article-qa-dispatcher.service` and `.timer`; the service hard-codes the dispatcher disabled until the owner edits that local unit. `qa/wrangler.toml` is a separate, kill-switched Worker packaging template with explicit D1, Pages, and optional Queue placeholders; it does not alter the existing registration Worker. Article source metadata currently has no authoritative publication/modification dates, so the static sitemap and JSON-LD intentionally emit no `lastmod`/`dateModified` values.
+The owner-controlled service/timer templates are `qa/dashboard/article-qa-dispatcher.service` and `.timer`; the service reads only `~/.local/share/katya-article-qa/dispatcher.env` and stays a no-op until that file sets both enable flags. `qa/wrangler.toml` is a separate, kill-switched Worker packaging template with explicit D1, Pages, and optional Queue placeholders; it does not alter the existing registration Worker. Article source metadata currently has no authoritative publication/modification dates, so the static sitemap and JSON-LD intentionally emit no `lastmod`/`dateModified` values.

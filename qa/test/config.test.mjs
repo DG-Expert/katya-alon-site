@@ -13,7 +13,7 @@ test('Article Q&A packaging is dedicated, disabled by default, and has no queue 
   assert.doesNotMatch(config, /katya-workshop-registration/);
 });
 
-test('production opt-in adds only the five zone-scoped public routes', async () => {
+test('production tri-state configs are explicit and scoped', async () => {
   const { renderConfig, preflightConfig, ARTICLE_QA_ROUTES } = await import('../../scripts/generate-article-qa-config.mjs');
   const disabled = renderConfig('00000000-0000-4000-8000-000000000000', 'katya-article-qa', 'false');
   const enabled = renderConfig('00000000-0000-4000-8000-000000000000', 'katya-article-qa', 'true');
@@ -21,7 +21,8 @@ test('production opt-in adds only the five zone-scoped public routes', async () 
   assert.equal(preflightConfig(enabled), true);
   assert.match(enabled, /AQA_ENABLED = "true"/);
   assert.equal((enabled.match(/zone_name = "katya-alon\.com"/g) || []).length, ARTICLE_QA_ROUTES.length);
-  assert.doesNotMatch(disabled, /zone_name|\[\[routes\]\]/);
+  assert.match(disabled, /^routes = \[\]$/m);
+  assert.doesNotMatch(disabled, /zone_name/);
   assert.throws(() => renderConfig('00000000-0000-4000-8000-000000000000', 'katya-article-qa', 'yes'), /invalid dedicated D1 configuration/);
 });
 

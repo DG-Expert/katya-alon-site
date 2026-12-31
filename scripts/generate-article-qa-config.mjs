@@ -13,7 +13,7 @@ export function renderConfig(databaseId, databaseName, enabled = 'false') {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(databaseId || '') || databaseName !== 'katya-article-qa' || !['true', 'false'].includes(enabled)) throw new Error('invalid dedicated D1 configuration');
   const routes = enabled === 'true'
     ? `\nroutes = [\n${ARTICLE_QA_ROUTES.map(pattern => `  { pattern = "${pattern}", zone_name = "katya-alon.com" },`).join('\n')}\n]\n`
-    : '';
+    : '\nroutes = []\n';
   const origins = enabled === 'true' ? 'https://katya-alon.com' : '';
   return `name = "katya-article-qa"\nmain = "worker.js"\ncompatibility_date = "2025-01-01"\nworkers_dev = false${routes}\n[vars]\nAQA_ENABLED = "${enabled}"\nAQA_ORIGINS = "${origins}"\nAQA_PUBLIC_HOST = "katya-alon.com"\nAQA_D1_DATABASE_ID = "${databaseId}"\nAQA_D1_DATABASE_NAME = "katya-article-qa"\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "katya-article-qa"\ndatabase_id = "${databaseId}"\nmigrations_dir = "migrations"\n`;
 }
@@ -28,7 +28,7 @@ export function preflightConfig(config) {
   const routes = [...config.matchAll(/^  \{ pattern = "([^"]+)", zone_name = "([^"]+)" \},$/gmu)].map(match => `${match[1]}|${match[2]}`);
   const expectedRoutes = ARTICLE_QA_ROUTES.map(pattern => `${pattern}|katya-alon.com`);
   if (enabled === 'true' && JSON.stringify(routes) !== JSON.stringify(expectedRoutes)) throw new Error('enabled Article Q&A config must contain only the scoped article routes');
-  if (enabled === 'false' && routes.length) throw new Error('disabled Article Q&A config must not contain routes');
+  if (enabled === 'false' && (routes.length || !/^routes = \[\]$/mu.test(config))) throw new Error('disabled Article Q&A config must explicitly contain routes = []');
   const id = config.match(/^database_id = "([^"]+)"$/mu)?.[1];
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(id || '')) throw new Error('Article Q&A D1 database_id must be a UUID');
   return true;

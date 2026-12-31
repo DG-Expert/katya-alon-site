@@ -1,12 +1,12 @@
 # Article Q&A deployment and rollback
 
-Status: private local installation verified 2026-12-30; no deployment, production write, public enablement, provider activation, or SEO job activation is authorized by this document.
+Status: stage-6 isolated D1/Worker preparation verified 2026-12-31. The Worker is deployed with `AQA_ENABLED=false`, `workers_dev=false`, and no routes; public enablement, provider activation, mail, SEO jobs, and production release remain owner-gated.
 
 ## Local dashboard implementation
 
 From this worktree, run `AQA_ARIEL_TO=... AQA_KATYA_TO=... node scripts/install-article-qa-local.mjs` once on the owner device. The script creates `~/.local/share/katya-article-qa/article-qa.env` with a server-generated owner secret and mode `0600`, plus the user unit under `~/.config/systemd/user`; keep the config on that device and never commit or transmit it. The default installed port is `18787` because `8787` is occupied on this host. Mail is explicitly disabled and no D1 variables are installed. Start locally with `set -a; . ~/.local/share/katya-article-qa/article-qa.env; set +a; node qa/dashboard/server.mjs`. The process binds exactly to `127.0.0.1:18787`, serves only the private dashboard, and requires the owner secret, Host, Origin, session, and CSRF checks.
 
-The installed unit is `~/.config/systemd/user/article-qa-dashboard.service`, enabled and active, and runs this worktree’s `qa/dashboard/server.mjs`. Its private config is `~/.local/share/katya-article-qa/article-qa.env`; the SQLite DB is `~/.local/share/katya-article-qa/article-qa.sqlite`. The listener is exactly `127.0.0.1:18787`. No restart or migration was needed in this final QA run.
+The installed unit is `~/.config/systemd/user/article-qa-dashboard.service`, enabled and active, and runs this approved worktree’s `qa/dashboard/server.mjs`. Its private config is `~/.local/share/katya-article-qa/article-qa.env`; the preserved SQLite DB is `~/.local/share/katya-article-qa/article-qa.sqlite`. The listener is exactly `127.0.0.1:18787`. Stage 6 added only the dashboard-scoped D1 variables, kept `AQA_MAIL_ENABLED=false`, took a protected backup, restarted with rollback files retained, and verified real remote-adapter login/dashboard reads.
 
 Installed host paths and operations:
 
@@ -61,6 +61,10 @@ node scripts/setup-article-qa-credentials.mjs
 ```
 
 It creates `~/.local/share/katya-article-qa/cloudflare-deploy.env` (`CLOUDFLARE_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN`) and `~/.local/share/katya-article-qa/dashboard-d1.env` (`AQA_D1_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `AQA_D1_API_TOKEN`). Source only the first file in the operator’s private shell when invoking Wrangler; pass the second only as the dashboard service’s private environment file. This helper creates credentials but does not deploy, enable, attach a route, or activate mail.
+
+The isolated D1 currently has both additive migrations and exactly 30 enabled registry rows: 10 each for `he`, `en`, and `ru`; all question/projection/notification tables are empty. The production Worker was uploaded from the generated ignored config and reported no deploy targets. The checked-in release workflow now provisions this same disabled Worker and applies migrations after the existing validation job, without changing workflow triggers or the registration Worker.
+
+Required GitHub production-environment secrets for that disabled release job are exactly `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `AQA_D1_DATABASE_ID`. The first two must be scoped to this Worker/D1 deployment; the third is the approved dedicated D1 UUID. Runtime secrets `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` are separate Cloudflare Worker secrets required before enablement, not stored in GitHub or this repository. No secret values belong in logs, argv, commits, or pull requests.
 
 If interactive input is unavailable, use `scripts/install-article-qa-local.mjs`, which generates a local random secret instead.
 

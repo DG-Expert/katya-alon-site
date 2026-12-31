@@ -139,11 +139,14 @@ test('release runs only when started manually', () => {
   assert.deepEqual(triggers.match(/^  [a-z_]+(?=:)/gm), ['  workflow_dispatch']);
 });
 
-test('release keeps validate -> prerender check -> Worker -> Pages order', () => {
+test('release keeps validate -> prerender check -> Workers -> Pages order', () => {
   const workflow = readProjectFile('.github/workflows/release.yml');
   const job = name => workflow.match(new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  [a-z-]+:\\n|$)`))?.[1] || '';
   assert.match(job('deploy-worker'), /needs: validate/);
-  assert.match(job('build-pages'), /needs: deploy-worker/);
+  assert.match(job('deploy-article-qa'), /needs: validate/);
+  assert.match(job('deploy-article-qa'), /AQA_ENABLED = "false"/);
+  assert.match(job('deploy-article-qa'), /workers_dev = false/);
+  assert.match(job('build-pages'), /needs: \[deploy-worker, deploy-article-qa\]/);
   assert.match(job('deploy-pages'), /needs: build-pages/);
   const validate = job('validate');
   assert.ok(validate.indexOf('npm ci') < validate.indexOf('node scripts/build-pages.mjs'));

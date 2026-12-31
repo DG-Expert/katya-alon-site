@@ -1,5 +1,15 @@
 # Article Q&A handoff
 
+## Stage 6 handoff — 2026-12-31
+
+Execution status: `done` for the authorized isolated infrastructure stage; awaiting owner review/merge and the owner-run Release. Work was confined to `sheet-workshop-drafts`.
+
+- Dedicated D1 `katya-article-qa` was GET-verified, migrated additively, and registered idempotently with 30 enabled rows (10 × `he/en/ru`); feature tables remain empty.
+- The private dashboard service now uses only dashboard D1 credentials, while preserving the owner secret and SQLite data/config backup. Real adapter login/read passed; service is active on `127.0.0.1:18787`; mail is off.
+- The separate Worker is uploaded disabled, route-less, and non-`workers.dev`; no public endpoint or independent release was activated.
+- `.github/workflows/release.yml` adds a disabled Article Q&A provision/deploy job after validation and keeps the existing manual trigger. It requires only `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `AQA_D1_DATABASE_ID` in GitHub production. `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` remain owner-configured Cloudflare runtime secrets before enablement.
+- Next exact action: run the complete local checks and diff review, commit/push once on `sheet-workshop-drafts`, then reuse/create exactly one PR to `main` with the Hebrew title; owner merges and runs Release.
+
 ## AQA-12/13/14/16 release-candidate checkpoint
 
 Recorded 2026-12-30 in workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`; release commit `acb668df15a7777ed9b1966981af7611d797540d`. Added `qa/test/release-acceptance.test.mjs` and browser inert-preview coverage for spam/reject privacy, dashboard stats, recipient isolation, edit/vote/visitor-send deduplication, inert HTML/mail text, CSRF/auth, unpublish ETag revalidation, artifact secret-name scanning, PII-free public JSON, and 1,000-item deep-anchor metrics. Focused Article Q&A release suite passes 35/35; existing regression passes 107/107; build emits 51 canonical HTML pages; loopback browser returns `ok:true` with desktop/mobile, network isolation, inert preview and zero console errors. The authorized `article-qa-dashboard.service` was restarted via the user bus, is enabled/active, listens only on `127.0.0.1:18787`, and anonymous dashboard access returns 401. Matrix reconciles 70 rows as PASS 68, PARTIAL 1 (#33 owner-device), NOT RUN 1 (#15 physical SSH/device), FAIL 0. No remote D1, real mail/provider, owner-device SSH, deployment, production, push, PR, merge, or external traffic occurred. Final documentation checkpoint commit follows.

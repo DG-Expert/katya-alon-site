@@ -139,11 +139,27 @@ test('release runs only when started manually', () => {
   assert.deepEqual(triggers.match(/^  [a-z_]+(?=:)/gm), ['  workflow_dispatch']);
 });
 
-test('release keeps validate -> prerender check -> Worker -> Pages order', () => {
+test('release keeps validate -> prerender check -> Workers -> Pages order', () => {
   const workflow = readProjectFile('.github/workflows/release.yml');
   const job = name => workflow.match(new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  [a-z-]+:\\n|$)`))?.[1] || '';
   assert.match(job('deploy-worker'), /needs: validate/);
-  assert.match(job('build-pages'), /needs: deploy-worker/);
+  assert.match(job('prepare-article-qa'), /vars\.AQA_ENABLED/);
+  assert.match(job('prepare-article-qa'), /AQA_CLOUDFLARE_API_TOKEN/);
+  assert.match(job('prepare-article-qa'), /mode="\$\{AQA_ENABLED:-unset\}"/);
+  assert.match(job('prepare-article-qa'), /unset\)/);
+  assert.match(job('prepare-article-qa'), /false\)/);
+  assert.match(job('prepare-article-qa'), /true\)/);
+  assert.match(job('deploy-article-qa'), /needs: \[validate, prepare-article-qa\]/);
+  assert.match(job('deploy-article-qa'), /if: needs\.prepare-article-qa\.outputs\.deploy == 'true'/);
+  assert.match(job('deploy-article-qa'), /AQA_ENABLED: \$\{\{ needs\.prepare-article-qa\.outputs\.enabled \}\}/);
+  assert.match(job('deploy-article-qa'), /workers_dev = false/);
+  assert.match(job('deploy-article-qa'), /routes = \[\]/);
+  assert.match(job('deploy-article-qa'), /if: needs\.prepare-article-qa\.outputs\.enabled == 'true'/);
+  assert.doesNotMatch(job('deploy-article-qa'), /secrets\.CLOUDFLARE_API_TOKEN/);
+  assert.match(job('build-pages'), /needs: \[deploy-worker, prepare-article-qa, deploy-article-qa\]/);
+  assert.match(job('build-pages'), /if: always\(\)/);
+  assert.match(job('build-pages'), /needs\.deploy-article-qa\.result == 'skipped'/);
+  assert.doesNotMatch(job('build-pages'), /outputs\.deploy/);
   assert.match(job('deploy-pages'), /needs: build-pages/);
   const validate = job('validate');
   assert.ok(validate.indexOf('npm ci') < validate.indexOf('node scripts/build-pages.mjs'));

@@ -125,7 +125,8 @@ function isValidatedConfig(url, env) {
   if (!validPublicHost(url, env) || !env.DB || !env.AQA_TOKEN_SECRET || !env.AQA_RATE_LIMIT_SALT) return false;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(env.AQA_D1_DATABASE_ID || '')) return false;
   if (env.AQA_D1_DATABASE_NAME !== 'katya-article-qa') return false;
-  const publicOrigin = `https://${env.AQA_PUBLIC_HOST}`;
+  const local = env.AQA_ALLOW_INSECURE_LOCAL === 'true' && env.AQA_PUBLIC_HOST === '127.0.0.1';
+  const publicOrigin = local ? url.origin : `https://${env.AQA_PUBLIC_HOST}`;
   return (env.AQA_ORIGINS || '').split(',').map(value => value.trim()).includes(publicOrigin);
 }
 

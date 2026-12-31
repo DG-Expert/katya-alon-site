@@ -40,5 +40,6 @@ test('a preparation run cannot reach the deploy jobs', () => {
   const job = name => workflow.match(new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  [a-z-]+:\\n|$)`))?.[1] || '';
   assert.match(job('prepare'), /if: inputs\.title == ''/);
   assert.match(job('validate'), /if: inputs\.title != ''/);
-  for (const name of ['deploy-worker', 'build-pages', 'deploy-pages']) assert.doesNotMatch(job(name), /\n    if:/);
+  for (const name of ['deploy-worker', 'deploy-pages']) assert.doesNotMatch(job(name), /\n    if:/);
+  assert.match(job('build-pages'), /needs\.prepare-article-qa\.result == 'success'/);
 });

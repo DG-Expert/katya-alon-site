@@ -1,5 +1,21 @@
 # Article Q&A progress
 
+## Stage 6 isolated infrastructure checkpoint — 2026-12-31
+
+## Stage 6 review remediation — 2026-12-31
+
+- Release opt-in: `vars.AQA_ENABLED` is now the only production activation switch and defaults off. When true, the existing manual Release uses only `AQA_CLOUDFLARE_API_TOKEN` for the isolated QA job, keeps the registration token untouched, syncs the exact 30-row `he/en/ru` registry idempotently, and deploys five zone-scoped Workers Routes only for article paths, sitemap, and `/api/article-qa/*`. Unconfigured ordinary releases continue through the existing Pages build.
+- Runtime: missing `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` were added to the already isolated disabled Worker without rotating or printing values. No public route, Release, mail, real submission, or activation was performed.
+- Verification: Wrangler enabled dry-run/preflight and bundle secret scan passed; local browser acceptance passed public submit → dashboard → draft/publish/edit/unpublish/removal at desktop/mobile with loopback-only traffic and zero console errors; focused QA and existing regression reruns are recorded in `TESTING.md`.
+- Owner gate: configure the dedicated production secret, set `AQA_ENABLED=true`, merge PR #42, and run the manual Release. Rollback is `AQA_ENABLED=false` followed by another manual Release.
+
+- Branch: `sheet-workshop-drafts`; no other branch/worktree was modified.
+- D1: verified the owner-provided target by GET, found it empty apart from provider metadata, applied `001_article_qa.sql` and `002_dispatcher_seo.sql`, and idempotently registered the generated 30-row registry (10 per locale). No backup was required because the target had no feature tables/data.
+- Dashboard: backed up the private SQLite/config/unit before changing anything; preserved owner secret and local data path; added only dashboard-scoped D1 env keys; restarted the user service successfully; verified owner login and dashboard read through the real remote D1 adapter. Listener remains exactly `127.0.0.1:18787`; mail remains disabled.
+- Worker: generated ignored production config, passed preflight and bundle scan, uploaded `katya-article-qa` with `AQA_ENABLED=false`, `workers_dev=false`, no routes, and no public deploy target. No runtime secret values were changed or printed.
+- Release integration: added a manual-release job that validates Article Q&A, applies additive migrations, and deploys the kill-switched route-less Worker. It does not alter triggers, registration infrastructure, DNS, Pages, or secrets.
+- Outstanding: full test suite/diff review, PR creation, owner review/merge, GitHub production-secret configuration, runtime Worker secrets, owner Release run, and any public enablement remain pending. No synthetic real submission or mail was performed against D1.
+
 ## AQA-15/16 final verification checkpoint
 
 - Recorded: 2026-12-30; workflow `20a100e238084b15811e8bd9da7335c2`; Bridge job pending/not visible; branch `feature/article-qa`; authorized worktree `/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa`.

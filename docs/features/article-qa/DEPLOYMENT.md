@@ -1,12 +1,12 @@
 # Article Q&A deployment and rollback
 
-Status: private local installation verified 2026-12-30; no deployment, production write, public enablement, provider activation, or SEO job activation is authorized by this document.
+Status: stage-6 opt-in release wiring verified 2026-12-31. The isolated Worker remains deployed with `AQA_ENABLED=false`, `workers_dev=false`, and no routes. Public enablement, mail, SEO jobs, and production Release remain owner-gated.
 
 ## Local dashboard implementation
 
 From this worktree, run `AQA_ARIEL_TO=... AQA_KATYA_TO=... node scripts/install-article-qa-local.mjs` once on the owner device. The script creates `~/.local/share/katya-article-qa/article-qa.env` with a server-generated owner secret and mode `0600`, plus the user unit under `~/.config/systemd/user`; keep the config on that device and never commit or transmit it. The default installed port is `18787` because `8787` is occupied on this host. Mail is explicitly disabled and no D1 variables are installed. Start locally with `set -a; . ~/.local/share/katya-article-qa/article-qa.env; set +a; node qa/dashboard/server.mjs`. The process binds exactly to `127.0.0.1:18787`, serves only the private dashboard, and requires the owner secret, Host, Origin, session, and CSRF checks.
 
-The installed unit is `~/.config/systemd/user/article-qa-dashboard.service`, enabled and active, and runs this worktree’s `qa/dashboard/server.mjs`. Its private config is `~/.local/share/katya-article-qa/article-qa.env`; the SQLite DB is `~/.local/share/katya-article-qa/article-qa.sqlite`. The listener is exactly `127.0.0.1:18787`. No restart or migration was needed in this final QA run.
+The installed unit is `~/.config/systemd/user/article-qa-dashboard.service`, enabled and active, and runs this approved worktree’s `qa/dashboard/server.mjs`. Its private config is `~/.local/share/katya-article-qa/article-qa.env`; the preserved SQLite DB is `~/.local/share/katya-article-qa/article-qa.sqlite`. The listener is exactly `127.0.0.1:18787`. Stage 6 added only the dashboard-scoped D1 variables, kept `AQA_MAIL_ENABLED=false`, took a protected backup, restarted with rollback files retained, and verified real remote-adapter login/dashboard reads.
 
 Installed host paths and operations:
 
@@ -40,7 +40,7 @@ Local uses SQLite, fake transports, synthetic articles, and loopback dashboard. 
 
 ## Production Worker wiring (disabled by default)
 
-The production site is GitHub Pages, not Cloudflare Pages. `qa/worker.js` uses ordinary `fetch(request)` for the existing DNS/origin path, preserving the public URL and Host. It handles only article, sitemap, and `/api/article-qa/*` paths; unknown paths continue to the static origin. `AQA_ENABLED` remains `false` in the checked-in template, and no custom-domain route is declared here.
+The production site is GitHub Pages, not Cloudflare Pages. `qa/worker.js` uses ordinary `fetch(request)` for the existing DNS/origin path, preserving the public URL and Host. It handles only article, sitemap, and `/api/article-qa/*` paths; unknown paths continue to the static origin. `AQA_ENABLED` is an independent production environment variable and defaults to `false`. Only `AQA_ENABLED=true` generates five Workers Routes with `zone_name = "katya-alon.com"`: the three localized article patterns, `/sitemap.xml`, and `/api/article-qa/*`. No custom domain is declared and the existing static origin is preserved.
 
 Prepare a reviewed config only after an owner creates the dedicated D1 database:
 
@@ -62,6 +62,18 @@ node scripts/setup-article-qa-credentials.mjs
 
 It creates `~/.local/share/katya-article-qa/cloudflare-deploy.env` (`CLOUDFLARE_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN`) and `~/.local/share/katya-article-qa/dashboard-d1.env` (`AQA_D1_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `AQA_D1_API_TOKEN`). Source only the first file in the operator’s private shell when invoking Wrangler; pass the second only as the dashboard service’s private environment file. This helper creates credentials but does not deploy, enable, attach a route, or activate mail.
 
+The isolated D1 currently has both additive migrations and exactly 30 enabled registry rows: 10 each for `he`, `en`, and `ru`; all question/projection/notification tables are empty. The release workflow is tri-state: an unset `AQA_ENABLED` skips the QA job, `true` applies migrations/sync and deploys the enabled five-route config, and explicit `false` deploys `AQA_ENABLED=false`, `workers_dev=false`, and `routes = []` to remove only this Worker's routes while preserving D1 and Worker secrets. Ordinary releases remain valid when the variable is absent. Worker deploys do not replace runtime secrets.
+
+Required GitHub production-environment configuration is exact: variable `AQA_ENABLED` (set to `true` only when ready), secrets `AQA_CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `AQA_D1_DATABASE_ID`. The dedicated token is used only by the Article Q&A job; the registration job continues to use `CLOUDFLARE_API_TOKEN` unchanged. Runtime Worker secrets `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` were provisioned on the isolated Worker because they were missing; values are not stored in GitHub or this repository. No secret values belong in logs, argv, commits, or pull requests.
+
+Owner-only GitHub setup command (run locally with a dedicated token file; this worktree does not upload it):
+
+```sh
+gh secret set AQA_CLOUDFLARE_API_TOKEN --repo DG-Expert/katya-alon-site --env production < /secure/path/qa-cloudflare-token.txt
+```
+
+Then set the production environment variable `AQA_ENABLED=true`. Merge #42 first and run the existing manual Release; no Release was run during this work.
+
 If interactive input is unavailable, use `scripts/install-article-qa-local.mjs`, which generates a local random secret instead.
 
 ## Safe rollout
@@ -76,4 +88,4 @@ If interactive input is unavailable, use `scripts/install-article-qa-local.mjs`,
 
 ## Rollback/disable
 
-Flip the feature kill switch to serve the unchanged static article, disable public submit/vote, stop outbox workers, and preserve the database for investigation. Purge only affected article/cache keys after publish/unpublish/erase. Roll back Worker code and migrations through a reviewed, reversible release; restore D1 only into an isolated database first. Never delete the existing article source, alter registration infrastructure, or use destructive commands as a rollback shortcut.
+Set the production variable explicitly to `AQA_ENABLED=false` and rerun the manual Release. This deploys the QA Worker with `AQA_ENABLED=false`, `workers_dev=false`, and `routes = []`; it skips migrations and registry sync, preserves the D1 and runtime secrets, removes only QA Worker routes, and falls back to the unchanged static origin. Leaving the variable unset only skips the QA job and does not remove routes, so it is not the rollback action after an enabled deployment. Preserve the D1 for investigation. Never delete the existing article source, alter registration infrastructure, or use destructive commands as a rollback shortcut.

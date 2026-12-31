@@ -5,6 +5,7 @@ name = "katya-article-qa"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = false
+routes = []
 
 [vars]
 AQA_ENABLED = "false"

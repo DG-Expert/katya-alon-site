@@ -28,6 +28,10 @@ document.querySelectorAll('[data-current-year]').forEach(element => {
   element.textContent = String(new Date().getFullYear());
 });
 
+// Google Analytics events of the Q&A section. Only the article and its language are sent: no names, emails, texts, or ids.
+const trackQa = (root, name) => window.gtag?.('event', `article_qa_${name}`, { article_slug: root.dataset.articleId.split(':')[0], article_language: document.documentElement.lang });
+const QA_SUBMIT_ERROR = { he: 'לא הצלחנו לשלוח כרגע. נסו שוב בעוד רגע.', en: 'We could not send this right now. Please try again.', ru: 'Не удалось отправить вопрос. Попробуйте ещё раз чуть позже.' };
+
 document.querySelectorAll('[data-qa-form]').forEach(form => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -35,7 +39,7 @@ document.querySelectorAll('[data-qa-form]').forEach(form => {
     if (!form.reportValidity()) return;
     const data = Object.fromEntries(new FormData(form)); data.consent = form.elements.consent.checked; data.articleId = root.dataset.articleId; data.locale = document.documentElement.lang; data.idempotencyKey = crypto.randomUUID().replaceAll('-', ''); data.consentVersion = '2026-12-v1';
     status.textContent = '…'; form.querySelector('button').disabled = true;
-    try { const response = await fetch(`/api/article-qa/${encodeURIComponent(root.dataset.articleId)}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (!response.ok) throw new Error('submit'); status.textContent = root.querySelector('template[data-qa-success]').content.textContent; form.reset(); } catch { status.textContent = document.documentElement.lang === 'he' ? 'לא הצלחנו לשלוח כרגע. נסו שוב בעוד רגע.' : 'We could not send this right now. Please try again.'; } finally { form.querySelector('button').disabled = false; }
+    try { const response = await fetch(`/api/article-qa/${encodeURIComponent(root.dataset.articleId)}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (!response.ok) throw new Error('submit'); status.textContent = root.querySelector('template[data-qa-success]').content.textContent; form.reset(); trackQa(root, 'submit'); } catch { status.textContent = QA_SUBMIT_ERROR[document.documentElement.lang] || QA_SUBMIT_ERROR.en; } finally { form.querySelector('button').disabled = false; }
   });
 });
 
@@ -48,6 +52,18 @@ const VOTE_COPY = {
 const VOTE_TOKEN_KEY = 'article-qa-vote-token';
 
 document.querySelectorAll('[data-article-qa]').forEach(root => {
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      seen.disconnect();
+      trackQa(root, 'view');
+    });
+    seen.observe(root);
+  }
+  root.addEventListener('click', event => {
+    if (event.target.closest('.article-qa-link')) trackQa(root, 'permalink_click');
+    if (event.target.closest('a[href^="https://wa.me/"]')) trackQa(root, 'cta_click');
+  });
   const groups = [...root.querySelectorAll('[data-qa-votes]')];
   if (!groups.length) return;
   const lang = document.documentElement.lang;
@@ -75,6 +91,7 @@ document.querySelectorAll('[data-article-qa]').forEach(root => {
       let token = localStorage.getItem(VOTE_TOKEN_KEY);
       if (!token) { token = crypto.randomUUID().replaceAll('-', ''); localStorage.setItem(VOTE_TOKEN_KEY, token); }
       show(group, await post(`/vote/${encodeURIComponent(group.dataset.questionId)}`, { token, vote }));
+      trackQa(root, vote === 'none' ? 'vote_remove' : `vote_${vote}`);
       status.textContent = vote === 'none' ? copy.removed : copy.saved;
     } catch (error) {
       status.textContent = error.status === 429 ? copy.limited : copy.error;

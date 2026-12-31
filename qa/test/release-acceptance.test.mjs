@@ -1,3 +1,4 @@
+import './reader-experience.test.mjs'; // runs with this file in the Release checks
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs';

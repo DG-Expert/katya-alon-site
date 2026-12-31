@@ -15,7 +15,13 @@ const readJson = async request => {
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url); const match = url.pathname.match(/^\/api\/article-qa\/([^/]+)(?:\/(vote|votes|submit)(?:\/([^/]+))?)?$/);
+    const url = new URL(request.url);
+    // The zone sends http:// here before the origin can redirect it, so these routes redirect it themselves.
+    if (url.protocol === 'http:' && url.hostname === env.AQA_PUBLIC_HOST && env.AQA_ALLOW_INSECURE_LOCAL !== 'true' && ['GET', 'HEAD'].includes(request.method)) {
+      url.protocol = 'https:'; url.port = '';
+      return Response.redirect(url.href, 301);
+    }
+    const match = url.pathname.match(/^\/api\/article-qa\/([^/]+)(?:\/(vote|votes|submit)(?:\/([^/]+))?)?$/);
     const articlePath = url.pathname.match(/^(\/|\/(en|ru)\/)articles\/([a-z0-9-]+)\/?$/);
     const sitemapPath = url.pathname === '/sitemap.xml';
     const matchingPath = match || articlePath || sitemapPath;
@@ -75,7 +81,10 @@ async function composeArticle(request, env, url, articlePath) {
     const repo = new ArticleQaRepository(new D1Adapter(env.DB), { tokenSecret: env.AQA_TOKEN_SECRET || '' });
     const items = await repo.listPublic(registry.articleId, locale, 50);
     const modifiedAt = await repo.publicArticleModifiedAt(registry.articleId, locale);
-    const composed = addArticleModified(html.replace('<!--ARTICLE_QA-->', renderQaSection({ articleId: registry.articleId, locale, items })), modifiedAt);
+    // The page's own WhatsApp button, with its message about this article, is repeated after published answers.
+    const cta = items.length ? html.match(/<p class="service-cta">[\s\S]*?<\/p>/)?.[0] : '';
+    const section = renderQaSection({ articleId: registry.articleId, locale, items, cta });
+    const composed = addVisibleModified(addArticleModified(html.replace('<!--ARTICLE_QA-->', () => section), modifiedAt), modifiedAt, locale);
     const etag = `W/"${await digest(composed)}"`;
     if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, no-cache, must-revalidate' } });
     const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, no-cache, must-revalidate'); headers.set('Content-Type', 'text/html; charset=utf-8'); for (const name of ['Content-Length', 'Last-Modified', 'Expires', 'Age']) headers.delete(name);
@@ -118,6 +127,19 @@ function addArticleModified(html, timestamp) {
       for (const article of articles) if (!article.dateModified || Date.parse(article.dateModified) < Date.parse(timestamp)) article.dateModified = timestamp;
       return `${open}${JSON.stringify(data).replaceAll('<', '\\u003c')}${close}`;
     } catch { return _match; }
+  });
+}
+
+// Keeps the "updated" date readers see equal to the dateModified above.
+function addVisibleModified(html, timestamp, locale) {
+  if (!timestamp) return html;
+  return html.replace(/<p class="article-dates" data-updated-label="([^"]*)">([\s\S]*?)<\/p>/, (whole, label, spans) => {
+    const day = new Date(timestamp).toISOString().slice(0, 10);
+    const dates = [...spans.matchAll(/datetime="([^"]+)"/g)].map(match => match[1]);
+    if (!dates.length || dates.some(date => date >= day)) return whole;
+    const published = spans.match(/<span>[\s\S]*?<\/span>/)[0];
+    const text = new Intl.DateTimeFormat({ he: 'he-IL', en: 'en-GB', ru: 'ru-RU' }[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(timestamp));
+    return `<p class="article-dates" data-updated-label="${label}">${published}<span>${label} <time datetime="${day}">${text}</time></span></p>`;
   });
 }
 

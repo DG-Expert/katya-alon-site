@@ -598,7 +598,8 @@ function articleDatesHtml(article, ui, lang) {
   const updated = articleDate(article, 'updated');
   const format = new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const item = (label, date) => `<span>${escapeHtml(localized(label, lang))} <time datetime="${date}">${escapeHtml(format.format(new Date(`${date}T00:00:00Z`)))}</time></span>`;
-  return `<p class="article-dates">${item(ui.published_label, published)}${updated && updated !== published ? item(ui.updated_label, updated) : ''}</p>`;
+  // The label is always there: the Article Q&A Worker shows a later date when an answer is published.
+  return `<p class="article-dates" data-updated-label="${escapeHtml(localized(ui.updated_label, lang))}">${item(ui.published_label, published)}${updated && updated !== published ? item(ui.updated_label, updated) : ''}</p>`;
 }
 
 export function renderArticle(template, contentYaml, articlesYaml, slug, lang = 'he') {
@@ -791,7 +792,7 @@ export function renderPrivacy(template, contentYaml, workshopYaml, lang = 'he') 
     TITLE: title,
     HEADER: shellHeader(site, lang, 'privacy'),
     FOOTER: shellFooter(site, lang),
-    BODY: `<header class="article-header"><h1>${title}</h1></header><div class="article-body"><h2>${text(privacy.registration_title)}</h2><p>${text(yaml.load(workshopYaml).form.privacy_notice)}</p>${measurement}</div>`
+    BODY: `<header class="article-header"><h1>${title}</h1></header><div class="article-body"><h2>${text(privacy.registration_title)}</h2><p>${text(yaml.load(workshopYaml).form.privacy_notice)}</p><h2>${text(privacy.questions_title)}</h2>${privacy.questions_paragraphs.map(paragraph => `<p>${text(paragraph)}</p>`).join('')}${measurement}</div>`
   }).replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"`);
   return withHead(out, { site, title: `${title} | ${text(site.hero.name)}`, description: text(privacy.description), url: urlFor(lang, 'privacy'), lang, siteName: localized(site.site.title, lang), imageAlt: localized(site.hero.portrait_placeholder, lang), page: 'privacy' });
 }

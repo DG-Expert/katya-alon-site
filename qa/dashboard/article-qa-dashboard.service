@@ -4,9 +4,9 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa
+WorkingDirectory=%h/projects/katya-alon-site
 EnvironmentFile=%h/.local/share/katya-article-qa/article-qa.env
-ExecStart=/usr/bin/node /home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa/qa/dashboard/server.mjs
+ExecStart=/usr/bin/node %h/projects/katya-alon-site/qa/dashboard/server.mjs
 Restart=on-failure
 RestartSec=2s
 NoNewPrivileges=true

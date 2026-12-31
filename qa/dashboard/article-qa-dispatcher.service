@@ -1,14 +1,16 @@
 [Unit]
 Description=Article Q&A notification dispatcher (owner-enabled)
+# Sends only when dispatcher.env sets AQA_DISPATCHER_ENABLED=true and AQA_MAIL_ENABLED=true.
+# No Environment= default here: an EnvironmentFile= value would override it anyway.
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=/home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa
-EnvironmentFile=%h/.local/share/katya-article-qa/article-qa.env
-Environment=AQA_DISPATCHER_ENABLED=false
-ExecStart=/usr/bin/node /home/ubuntu/projects/.katya-alon-site.codex-worktrees/article-qa/qa/scripts/dispatch-notifications.mjs
+TimeoutStartSec=30min
+WorkingDirectory=%h/projects/katya-alon-site
+EnvironmentFile=%h/.local/share/katya-article-qa/dispatcher.env
+ExecStart=/usr/bin/node %h/projects/katya-alon-site/qa/scripts/dispatch-notifications.mjs
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

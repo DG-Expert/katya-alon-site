@@ -1,5 +1,11 @@
 # Article Q&A handoff
 
+## Reader-facing fixes from the SEO review — 2026-12-31
+
+On `sheet-workshop-drafts`, no migration, no new secret, nothing deployed. The Worker redirects `http://` GET/HEAD on its routes to `https://` (they answered 404). Answers keep line breaks, so paragraphs and lists render; lists also work directly under a line of text. The page's own WhatsApp button is repeated after published answers. The visible "updated" date follows Article `dateModified`. Deep links clear the fixed header. The Russian form has its own error text. `article_qa_*` Analytics events send only the article slug and language. The privacy page describes the form and ratings.
+
+After the Release, update the server checkout and restart `article-qa-dashboard.service`: until then the dashboard still removes line breaks when saving. Answers saved earlier stay one paragraph until they are edited and published again.
+
 ## Apps Script mail notifications — 2026-12-31
 
 Code and tests only, on `sheet-workshop-drafts`; nothing deployed, sent or activated. Opt-in `AQA_MAIL_PROVIDER=gas` with a separate Apps Script project in `qa/mail-gas/`, durable quota deferral, manual review for uncertain sends, per-recipient status in the private dashboard. No D1 migration. Owner setup, preflight and rollback: `MAIL_GAS_SETUP_HE.md`. The running dashboard process shows the new statuses only after a restart.

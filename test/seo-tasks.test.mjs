@@ -43,7 +43,7 @@ test('owner-supplied dates reach the Article data and the sitemap, and bad dates
   const source = dated('2026-01-05', '"2026-02-01"');
   const html = article('organic-instagram-marketing', 'he', source);
   assert.match(html, /"datePublished":"2026-01-05","dateModified":"2026-02-01"/);
-  assert.match(html, /<p class="article-dates"><span>[^<]+<time datetime="2026-01-05">[^<]+<\/time><\/span><span>[^<]+<time datetime="2026-02-01">[^<]+<\/time><\/span><\/p>/);
+  assert.match(html, /<p class="article-dates" data-updated-label="[^"<]+"><span>[^<]+<time datetime="2026-01-05">[^<]+<\/time><\/span><span>[^<]+<time datetime="2026-02-01">[^<]+<\/time><\/span><\/p>/);
   assert.equal(renderSitemap(source).split('<lastmod>2026-02-01</lastmod>').length - 1, 3);
   assert.doesNotMatch(renderSitemap(articlesYaml.replace(/^    (published|updated): .*$/gm, '    $1: null')), /lastmod/);
   assert.throws(() => renderSitemap(dated('"05/01/2026"')), /YYYY-MM-DD/);
@@ -114,6 +114,7 @@ test('privacy page carries the registration notice, and the measurement text onl
     const on = render(contentYaml.replace(/ga4_measurement_id: .*/, 'ga4_measurement_id: G-TEST123'));
     assert.match(off, /<meta name="robots" content="noindex">/);
     assert.ok(off.includes(escapeHtml(notice[lang])));
+    for (const paragraph of site.privacy.questions_paragraphs) assert.ok(off.includes(escapeHtml(paragraph[lang])));
     for (const paragraph of site.privacy.analytics_paragraphs) {
       assert.ok(!off.includes(escapeHtml(paragraph[lang])));
       assert.ok(on.includes(escapeHtml(paragraph[lang])));

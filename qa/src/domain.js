@@ -28,6 +28,8 @@ export function validateSubmission(input, { consentVersion = '2026-12-v1', local
 }
 
 function clean(value) { return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : ''; }
+// Answers keep their line breaks: formatAnswer builds paragraphs and lists from them.
+function cleanAnswer(value) { return typeof value === 'string' ? value.replace(/\r\n?/g, '\n').split('\n').map(clean).join('\n').replace(/\n{3,}/g, '\n\n').trim() : ''; }
 function fail(field) { return { ok: false, field }; }
 export function now() { return new Date().toISOString(); }
 const hmacHex = async (secret, value) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -123,7 +125,7 @@ export class ArticleQaRepository {
   }
 
   async saveDraft(id, answerText, expectedVersion = null, actor = 'ariel') {
-    const answer = clean(answerText);
+    const answer = cleanAnswer(answerText);
     if (answer.length > LIMITS.answer || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/u.test(answer)) throw new Error('invalid_answer');
     const row = await this.db.get('SELECT status,version FROM questions WHERE id=?', id); if (!row) throw new Error('not_found');
     if (expectedVersion !== null && Number(expectedVersion) !== row.version) throw new Error('stale_version');
@@ -157,7 +159,7 @@ export class ArticleQaRepository {
   }
 
   async publish(id, answerText, actor = 'ariel', expectedVersion = null) {
-    const answer = clean(answerText);
+    const answer = cleanAnswer(answerText);
     if (!answer || answer.length > LIMITS.answer || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(answer)) throw new Error('invalid_answer');
     const row = await this.db.get('SELECT * FROM questions WHERE id=?', id);
     if (!row || ['erased', 'spam', 'rejected'].includes(row.status)) throw new Error('question_not_publishable');

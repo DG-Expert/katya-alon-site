@@ -320,6 +320,7 @@ jobs:
   deploy-pages:
     name: Deploy GitHub Pages
     needs: build-pages
+    if: ${{ !cancelled() && needs.build-pages.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

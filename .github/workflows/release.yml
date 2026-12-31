@@ -162,9 +162,47 @@ jobs:
       - name: Smoke-check Worker CORS preflight
         run: node scripts/smoke-release.mjs worker
 
-  deploy-article-qa:
-    name: Provision disabled Article Q&A Worker and D1
+  prepare-article-qa:
+    name: Check Article Q&A opt-in
     needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    outputs:
+      deploy: ${{ steps.gate.outputs.deploy }}
+      enabled: ${{ steps.gate.outputs.enabled }}
+    steps:
+      - name: Evaluate the independent production opt-in
+        id: gate
+        env:
+          AQA_ENABLED: ${{ vars.AQA_ENABLED }}
+          AQA_CLOUDFLARE_API_TOKEN: ${{ secrets.AQA_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AQA_D1_DATABASE_ID: ${{ secrets.AQA_D1_DATABASE_ID }}
+        run: |
+          mode="${AQA_ENABLED:-false}"
+          case "$mode" in
+            false)
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              ;;
+            true)
+              test -n "$AQA_CLOUDFLARE_API_TOKEN" || { echo "::error::AQA_CLOUDFLARE_API_TOKEN is required when vars.AQA_ENABLED=true."; exit 1; }
+              test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is required when vars.AQA_ENABLED=true."; exit 1; }
+              test -n "$AQA_D1_DATABASE_ID" || { echo "::error::AQA_D1_DATABASE_ID is required when vars.AQA_ENABLED=true."; exit 1; }
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::vars.AQA_ENABLED must be exactly true or false."
+              exit 1
+              ;;
+          esac
+
+  deploy-article-qa:
+    name: Provision Article Q&A Worker and D1
+    needs: [validate, prepare-article-qa]
+    if: needs.prepare-article-qa.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -181,11 +219,11 @@ jobs:
 
       - name: Require isolated Article Q&A deployment credentials
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AQA_CLOUDFLARE_API_TOKEN: ${{ secrets.AQA_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           AQA_D1_DATABASE_ID: ${{ secrets.AQA_D1_DATABASE_ID }}
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is required in the production environment."; exit 1; }
+          test -n "$AQA_CLOUDFLARE_API_TOKEN" || { echo "::error::AQA_CLOUDFLARE_API_TOKEN is required in the production environment."; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is required in the production environment."; exit 1; }
           test -n "$AQA_D1_DATABASE_ID" || { echo "::error::AQA_D1_DATABASE_ID is required in the production environment."; exit 1; }
 
@@ -193,28 +231,37 @@ jobs:
         env:
           AQA_D1_DATABASE_ID: ${{ secrets.AQA_D1_DATABASE_ID }}
           AQA_D1_DATABASE_NAME: katya-article-qa
+          AQA_ENABLED: ${{ needs.prepare-article-qa.outputs.enabled }}
         run: |
           node scripts/generate-article-qa-config.mjs --out qa/wrangler.production.toml
           node scripts/generate-article-qa-config.mjs --preflight qa/wrangler.production.toml
           grep -Fx 'workers_dev = false' qa/wrangler.production.toml
-          grep -Fx 'AQA_ENABLED = "false"' qa/wrangler.production.toml
-          ! grep -Eq '^\[\[routes\]\]|^routes[[:space:]]*=' qa/wrangler.production.toml
+          grep -Fx 'AQA_ENABLED = "true"' qa/wrangler.production.toml
+          grep -Fq 'zone_name = "katya-alon.com"' qa/wrangler.production.toml
 
       - name: Apply additive Article Q&A migrations
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.AQA_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4.17.0 d1 migrations apply DB --remote --config qa/wrangler.production.toml
 
+      - name: Sync and verify the exact article registry
+        env:
+          AQA_CLOUDFLARE_API_TOKEN: ${{ secrets.AQA_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AQA_D1_DATABASE_ID: ${{ secrets.AQA_D1_DATABASE_ID }}
+        run: node scripts/sync-article-qa-registry.mjs
+
       - name: Deploy Article Q&A with the kill switch off
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.AQA_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4.17.0 deploy --config qa/wrangler.production.toml
 
   build-pages:
     name: Stage GitHub Pages artifact
-    needs: [deploy-worker, deploy-article-qa]
+    needs: [deploy-worker, prepare-article-qa, deploy-article-qa]
+    if: always() && needs.deploy-worker.result == 'success' && needs.prepare-article-qa.result == 'success' && (needs.deploy-article-qa.result == 'success' || needs.deploy-article-qa.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read

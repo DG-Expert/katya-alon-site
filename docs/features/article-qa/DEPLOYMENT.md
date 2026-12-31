@@ -1,6 +1,6 @@
 # Article Q&A deployment and rollback
 
-Status: stage-6 isolated D1/Worker preparation verified 2026-12-31. The Worker is deployed with `AQA_ENABLED=false`, `workers_dev=false`, and no routes; public enablement, provider activation, mail, SEO jobs, and production release remain owner-gated.
+Status: stage-6 opt-in release wiring verified 2026-12-31. The isolated Worker remains deployed with `AQA_ENABLED=false`, `workers_dev=false`, and no routes. Public enablement, mail, SEO jobs, and production Release remain owner-gated.
 
 ## Local dashboard implementation
 
@@ -40,7 +40,7 @@ Local uses SQLite, fake transports, synthetic articles, and loopback dashboard. 
 
 ## Production Worker wiring (disabled by default)
 
-The production site is GitHub Pages, not Cloudflare Pages. `qa/worker.js` uses ordinary `fetch(request)` for the existing DNS/origin path, preserving the public URL and Host. It handles only article, sitemap, and `/api/article-qa/*` paths; unknown paths continue to the static origin. `AQA_ENABLED` remains `false` in the checked-in template, and no custom-domain route is declared here.
+The production site is GitHub Pages, not Cloudflare Pages. `qa/worker.js` uses ordinary `fetch(request)` for the existing DNS/origin path, preserving the public URL and Host. It handles only article, sitemap, and `/api/article-qa/*` paths; unknown paths continue to the static origin. `AQA_ENABLED` is an independent production environment variable and defaults to `false`. Only `AQA_ENABLED=true` generates five Workers Routes with `zone_name = "katya-alon.com"`: the three localized article patterns, `/sitemap.xml`, and `/api/article-qa/*`. No custom domain is declared and the existing static origin is preserved.
 
 Prepare a reviewed config only after an owner creates the dedicated D1 database:
 
@@ -62,9 +62,17 @@ node scripts/setup-article-qa-credentials.mjs
 
 It creates `~/.local/share/katya-article-qa/cloudflare-deploy.env` (`CLOUDFLARE_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN`) and `~/.local/share/katya-article-qa/dashboard-d1.env` (`AQA_D1_ACCOUNT_ID`, `AQA_D1_DATABASE_ID`, `AQA_D1_API_TOKEN`). Source only the first file in the operator’s private shell when invoking Wrangler; pass the second only as the dashboard service’s private environment file. This helper creates credentials but does not deploy, enable, attach a route, or activate mail.
 
-The isolated D1 currently has both additive migrations and exactly 30 enabled registry rows: 10 each for `he`, `en`, and `ru`; all question/projection/notification tables are empty. The production Worker was uploaded from the generated ignored config and reported no deploy targets. The checked-in release workflow now provisions this same disabled Worker and applies migrations after the existing validation job, without changing workflow triggers or the registration Worker.
+The isolated D1 currently has both additive migrations and exactly 30 enabled registry rows: 10 each for `he`, `en`, and `ru`; all question/projection/notification tables are empty. The production Worker was uploaded from the generated ignored config and reports no deploy targets. The checked-in release workflow provisions this same Worker only when the production variable opts in, applies migrations, then performs an idempotent exact registry sync; drift fails the job without deleting rows. Ordinary releases remain valid when the variable or dedicated token is absent. Worker deploys do not replace runtime secrets.
 
-Required GitHub production-environment secrets for that disabled release job are exactly `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `AQA_D1_DATABASE_ID`. The first two must be scoped to this Worker/D1 deployment; the third is the approved dedicated D1 UUID. Runtime secrets `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` are separate Cloudflare Worker secrets required before enablement, not stored in GitHub or this repository. No secret values belong in logs, argv, commits, or pull requests.
+Required GitHub production-environment configuration is exact: variable `AQA_ENABLED` (set to `true` only when ready), secrets `AQA_CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `AQA_D1_DATABASE_ID`. The dedicated token is used only by the Article Q&A job; the registration job continues to use `CLOUDFLARE_API_TOKEN` unchanged. Runtime Worker secrets `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` were provisioned on the isolated Worker because they were missing; values are not stored in GitHub or this repository. No secret values belong in logs, argv, commits, or pull requests.
+
+Owner-only GitHub setup command (run locally with a dedicated token file; this worktree does not upload it):
+
+```sh
+gh secret set AQA_CLOUDFLARE_API_TOKEN --repo DG-Expert/katya-alon-site --env production < /secure/path/qa-cloudflare-token.txt
+```
+
+Then set the production environment variable `AQA_ENABLED=true`. Merge #42 first and run the existing manual Release; no Release was run during this work.
 
 If interactive input is unavailable, use `scripts/install-article-qa-local.mjs`, which generates a local random secret instead.
 
@@ -80,4 +88,4 @@ If interactive input is unavailable, use `scripts/install-article-qa-local.mjs`,
 
 ## Rollback/disable
 
-Flip the feature kill switch to serve the unchanged static article, disable public submit/vote, stop outbox workers, and preserve the database for investigation. Purge only affected article/cache keys after publish/unpublish/erase. Roll back Worker code and migrations through a reviewed, reversible release; restore D1 only into an isolated database first. Never delete the existing article source, alter registration infrastructure, or use destructive commands as a rollback shortcut.
+Set the production variable `AQA_ENABLED=false` and rerun the manual Release. The workflow skips the QA deployment and the next generated config has no routes; the Worker then falls back to the unchanged static origin and rejects public Q&A actions. Preserve the D1 for investigation. Never delete the existing article source, alter registration infrastructure, or use destructive commands as a rollback shortcut.

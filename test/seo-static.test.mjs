@@ -143,10 +143,14 @@ test('release keeps validate -> prerender check -> Workers -> Pages order', () =
   const workflow = readProjectFile('.github/workflows/release.yml');
   const job = name => workflow.match(new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  [a-z-]+:\\n|$)`))?.[1] || '';
   assert.match(job('deploy-worker'), /needs: validate/);
-  assert.match(job('deploy-article-qa'), /needs: validate/);
-  assert.match(job('deploy-article-qa'), /AQA_ENABLED = "false"/);
+  assert.match(job('prepare-article-qa'), /vars\.AQA_ENABLED/);
+  assert.match(job('prepare-article-qa'), /AQA_CLOUDFLARE_API_TOKEN/);
+  assert.match(job('deploy-article-qa'), /needs: \[validate, prepare-article-qa\]/);
+  assert.match(job('deploy-article-qa'), /AQA_ENABLED: \$\{\{ needs\.prepare-article-qa\.outputs\.enabled \}\}/);
   assert.match(job('deploy-article-qa'), /workers_dev = false/);
-  assert.match(job('build-pages'), /needs: \[deploy-worker, deploy-article-qa\]/);
+  assert.match(job('deploy-article-qa'), /zone_name =/);
+  assert.doesNotMatch(job('deploy-article-qa'), /secrets\.CLOUDFLARE_API_TOKEN/);
+  assert.match(job('build-pages'), /needs: \[deploy-worker, prepare-article-qa, deploy-article-qa\]/);
   assert.match(job('deploy-pages'), /needs: build-pages/);
   const validate = job('validate');
   assert.ok(validate.indexOf('npm ci') < validate.indexOf('node scripts/build-pages.mjs'));

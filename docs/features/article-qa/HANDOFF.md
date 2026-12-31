@@ -7,8 +7,9 @@ Execution status: `done` for the authorized isolated infrastructure stage; await
 - Dedicated D1 `katya-article-qa` was GET-verified, migrated additively, and registered idempotently with 30 enabled rows (10 × `he/en/ru`); feature tables remain empty.
 - The private dashboard service now uses only dashboard D1 credentials, while preserving the owner secret and SQLite data/config backup. Real adapter login/read passed; service is active on `127.0.0.1:18787`; mail is off.
 - The separate Worker is uploaded disabled, route-less, and non-`workers.dev`; no public endpoint or independent release was activated.
-- `.github/workflows/release.yml` adds a disabled Article Q&A provision/deploy job after validation and keeps the existing manual trigger. It requires only `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `AQA_D1_DATABASE_ID` in GitHub production. `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` remain owner-configured Cloudflare runtime secrets before enablement.
-- Next exact action: run the complete local checks and diff review, commit/push once on `sheet-workshop-drafts`, then reuse/create exactly one PR to `main` with the Hebrew title; owner merges and runs Release.
+- `.github/workflows/release.yml` adds an opt-in Article Q&A job after validation and keeps the existing manual trigger. `vars.AQA_ENABLED` defaults off; enabling requires the production secrets `AQA_CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `AQA_D1_DATABASE_ID`. The registration job still uses `CLOUDFLARE_API_TOKEN`. The isolated Worker now has the missing runtime secret names `AQA_TOKEN_SECRET` and `AQA_RATE_LIMIT_SALT` provisioned, without exposing values.
+- Wrangler dry-run confirms the enabled config has exactly five `zone_name` Workers Routes and no custom-domain route; disabled config has none. Registry sync is additive/idempotent and fails on drift. Browser acceptance passed synthetic public submission through dashboard publish/edit/unpublish/removal, desktop/mobile, loopback-only network, and zero console errors.
+- Next exact action: owner sets `AQA_CLOUDFLARE_API_TOKEN` in the GitHub `production` environment, sets `AQA_ENABLED=true`, merges PR #42, and runs the existing manual Release. Rollback: set `AQA_ENABLED=false` and rerun Release. No Release, merge, or live activation was performed here.
 
 ## AQA-12/13/14/16 release-candidate checkpoint
 

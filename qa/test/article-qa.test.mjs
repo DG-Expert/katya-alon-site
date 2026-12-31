@@ -51,8 +51,8 @@ test('public queries are article and locale isolated; helpful is salted and idem
   const a = await repo.submit(input()); await repo.publish(a.id, 'א.');
   const b = await repo.submit(input({ articleId: other.articleId, idempotencyKey: 'other-key-123456' })); await repo.publish(b.id, 'ב.');
   assert.equal((await repo.listPublic(article.articleId, 'he')).length, 1); assert.equal((await repo.listPublic(other.articleId, 'he')).length, 1);
-  assert.deepEqual(await repo.helpful(a.id, 'visitor-token-123456'), { ok: true, counted: true, helpfulCount: 1 });
-  assert.deepEqual(await repo.helpful(a.id, 'visitor-token-123456'), { ok: true, counted: false, helpfulCount: 1 });
+  assert.deepEqual(await repo.helpful(a.id, 'visitor-token-123456'), { ok: true, counted: true, helpfulCount: 1, unhelpfulCount: 0, vote: 'up' });
+  assert.deepEqual(await repo.helpful(a.id, 'visitor-token-123456'), { ok: true, counted: false, helpfulCount: 1, unhelpfulCount: 0, vote: 'up' });
   assert.equal(db.get('SELECT token_digest FROM helpful_votes').token_digest.includes('visitor-token'), false);
 });
 
@@ -108,7 +108,7 @@ function d1Binding(sqlite) {
     prepare(sql) {
       return { bind(...params) {
         return {
-          async run() { return sqlite.run(sql, ...params); },
+          async run() { return { success: true, meta: { changes: Number(sqlite.run(sql, ...params).changes) } }; }, // real D1 result shape
           async first() { return sqlite.get(sql, ...params); },
           async all() { return { results: sqlite.all(sql, ...params) }; }
         };
@@ -127,7 +127,7 @@ test('Worker composes published semantic HTML, preserves static fallback, and re
   const env = { AQA_ENABLED: 'true', AQA_PUBLIC_HOST: 'katya-alon.com', AQA_ORIGINS: 'https://katya-alon.com', AQA_D1_DATABASE_ID: '00000000-0000-4000-8000-000000000000', AQA_D1_DATABASE_NAME: 'katya-article-qa', DB: d1Binding(db), AQA_TOKEN_SECRET: 'test-salt', AQA_RATE_LIMIT_SALT: 'test-rate-salt' };
   const request = new Request('https://katya-alon.com/articles/organic-instagram-marketing/');
   const response = await worker.fetch(request, env); const html = await response.text();
-  assert.equal(response.status, 200); assert.match(html, /id="question-/); assert.match(html, /פסקה ראשונה/); assert.match(html, /data-qa-helpful/); assert.doesNotMatch(html, /yael@example\.test/);
+  assert.equal(response.status, 200); assert.match(html, /id="question-/); assert.match(html, /פסקה ראשונה/); assert.match(html, /data-qa-vote="up"/); assert.doesNotMatch(html, /yael@example\.test/);
   const etag = response.headers.get('ETag'); assert.ok(etag);
   const cached = await worker.fetch(new Request(request, { headers: { 'If-None-Match': etag } }), env); assert.equal(cached.status, 304);
   const off = await worker.fetch(request, { AQA_ENABLED: 'false', AQA_PUBLIC_HOST: 'katya-alon.com' }); assert.equal(await off.text(), staticHtml);

@@ -38,3 +38,12 @@ Public read failure: serve unchanged article HTML and a zero/empty Q&A state onl
 ## Performance and scale
 
 Bound public Q&A per response with deterministic newest/relevance policy, preserve deep anchors through pagination, and keep the first article HTML useful without JS. Index `(article_id, locale, state, published_at)`, `(status, received_at)`, and notification state. Measure response size, TTFB, D1 latency, composition errors, cache hit rate, and static baseline comparison. No target is claimed until measured against the existing site.
+
+## Answer votes (up/down)
+
+- `POST /api/article-qa/<article>/vote/<answer>` `{token, vote: up|down|none}` sets (does not toggle) one browser's vote; a missing `vote` means `up` (older cached pages).
+- `POST /api/article-qa/<article>/votes?locale=` `{token}` returns current counts and that browser's selections.
+- Both require an allowed `Origin`; voting is limited to 30 requests per minute per salted network digest.
+- Stored per answer: an HMAC of a random browser token and `1`/`-1`. No personal data. Counts are derived from these rows; `public_questions.helpful_count` mirrors up votes for the dashboard.
+- Limits: clearing browser storage or using another browser creates a new voter. Unpublishing an answer deletes its votes.
+- Migration `003_answer_votes.sql` is additive and is applied by the Release workflow before the Worker deploy.

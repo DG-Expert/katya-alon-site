@@ -15,7 +15,7 @@ const readJson = async request => {
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url); const match = url.pathname.match(/^\/api\/article-qa\/([^/]+)(?:\/(vote|submit)(?:\/([^/]+))?)?$/);
+    const url = new URL(request.url); const match = url.pathname.match(/^\/api\/article-qa\/([^/]+)(?:\/(vote|votes|submit)(?:\/([^/]+))?)?$/);
     const articlePath = url.pathname.match(/^(\/|\/(en|ru)\/)articles\/([a-z0-9-]+)\/?$/);
     const sitemapPath = url.pathname === '/sitemap.xml';
     const matchingPath = match || articlePath || sitemapPath;
@@ -39,10 +39,24 @@ export default {
       const result = await repo.submit({ ...body, articleId });
       return result.ok ? json(result.replay ? 200 : 201, { ok: true, id: result.id, replay: Boolean(result.replay) }) : json(422, { ok: false, error: result.field });
     }
-    if (action === 'vote' && request.method === 'POST') {
-      if (!questionId) return json(404, { ok: false, error: 'not_found' });
-      let body; try { body = await readJson(request); } catch { return json(400, { ok: false, error: 'body' }); }
-      try { return json(200, await repo.helpful(questionId, body.token)); } catch { return json(404, { ok: false, error: 'not_found' }); }
+    // vote/<answer> sets one vote; votes returns this browser's selections. The token travels in the body, never the URL.
+    if ((action === 'vote' || action === 'votes') && request.method === 'POST') {
+      if ((action === 'vote') !== Boolean(questionId)) return json(404, { ok: false, error: 'not_found' });
+      const origin = request.headers.get('Origin');
+      if (!origin || !(env.AQA_ORIGINS || '').split(',').map(v => v.trim()).includes(origin)) return json(403, { ok: false, error: 'origin' });
+      try {
+        if (action === 'vote') {
+          const platformKey = trustedPlatformKey(request);
+          if (!platformKey || !(await consumePublicRateLimit(new D1Adapter(env.DB), `vote:${platformKey}`, { salt: env.AQA_RATE_LIMIT_SALT, limit: 30 }))) return json(429, { ok: false, error: 'rate_limited' });
+        }
+        let body; try { body = await readJson(request); } catch (error) { return json(error.message === 'too_large' ? 413 : 400, { ok: false, error: 'body' }); }
+        if (action === 'votes') return json(200, { ok: true, items: await repo.voteState(articleId, url.searchParams.get('locale') || 'he', body?.token) });
+        return json(200, await repo.helpful(questionId, body?.token, body?.vote, articleId));
+      } catch (error) {
+        if (error.message === 'not_found') return json(404, { ok: false, error: 'not_found' });
+        if (error.message === 'invalid_vote' || error.message === 'invalid_vote_token') return json(400, { ok: false, error: 'body' });
+        return json(503, { ok: false, error: 'unavailable' });
+      }
     }
     return json(405, { ok: false, error: 'method' });
   }
@@ -52,7 +66,8 @@ async function composeArticle(request, env, url, articlePath) {
   const locale = articlePath[2] || 'he'; const slug = articlePath[3];
   const registry = ARTICLE_REGISTRY.find(item => item.slug === slug && item.locale === locale && item.enabled);
   if (!registry) return fetchOrigin(request, env);
-  const origin = await fetchOrigin(request, env);
+  const unconditional = new Headers(request.headers); unconditional.delete('If-None-Match'); unconditional.delete('If-Modified-Since');
+  const origin = await fetchOrigin(new Request(request, { headers: unconditional }), env);
   if (!origin.ok) return origin;
   try {
     const html = await origin.text();
@@ -63,7 +78,7 @@ async function composeArticle(request, env, url, articlePath) {
     const composed = addArticleModified(html.replace('<!--ARTICLE_QA-->', renderQaSection({ articleId: registry.articleId, locale, items })), modifiedAt);
     const etag = `W/"${await digest(composed)}"`;
     if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, no-cache, must-revalidate' } });
-    const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, no-cache, must-revalidate'); headers.set('Content-Type', 'text/html; charset=utf-8'); headers.delete('Content-Length');
+    const headers = new Headers(origin.headers); headers.set('ETag', etag); headers.set('Cache-Control', 'public, no-cache, must-revalidate'); headers.set('Content-Type', 'text/html; charset=utf-8'); for (const name of ['Content-Length', 'Last-Modified', 'Expires', 'Age']) headers.delete(name);
     return new Response(composed, { status: origin.status, headers });
   } catch { return origin; }
 }

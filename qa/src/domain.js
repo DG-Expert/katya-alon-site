@@ -33,7 +33,12 @@ export function now() { return new Date().toISOString(); }
 const hmacHex = async (secret, value) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, '0')).join('');
 export function digestToken(secret, questionId, token) { return hmacHex(secret, `${questionId}:${token}`); }
 export function randomId() { return crypto.randomUUID(); }
-export function safePublic(row) { return { id: row.question_id, articleId: row.article_id, locale: row.locale, firstName: row.first_name, question: row.question_text, answer: row.answer_text, receivedAt: row.received_at, publishedAt: row.published_at, modifiedAt: row.modified_at, helpfulCount: row.helpful_count }; }
+export function safePublic(row) { return { id: row.question_id, articleId: row.article_id, locale: row.locale, firstName: row.first_name, question: row.question_text, answer: row.answer_text, receivedAt: row.received_at, publishedAt: row.published_at, modifiedAt: row.modified_at, helpfulCount: row.up_count, unhelpfulCount: row.down_count }; }
+// Public counts are derived from the vote rows, so they cannot drift from them.
+const VOTE_COUNTS = '(SELECT COUNT(*) FROM helpful_votes v WHERE v.question_id=p.question_id AND v.vote=1) AS up_count,(SELECT COUNT(*) FROM helpful_votes v WHERE v.question_id=p.question_id AND v.vote=-1) AS down_count';
+const VOTE_VALUES = { up: 1, down: -1, none: 0 };
+const VOTE_NAMES = { 1: 'up', '-1': 'down' };
+const validToken = token => typeof token === 'string' && token.length >= 16 && token.length <= 256;
 export function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 export class ArticleQaRepository {
@@ -63,7 +68,7 @@ export class ArticleQaRepository {
 
   async listPublic(articleId, locale = 'he', limit = 20) {
     if (!ARTICLE_REGISTRY.some(a => a.articleId === articleId && a.locale === locale && a.enabled)) return [];
-    const rows = await this.db.all('SELECT question_id,article_id,locale,first_name,question_text,answer_text,received_at,published_at,modified_at,helpful_count FROM public_questions WHERE article_id=? AND locale=? ORDER BY published_at DESC, question_id DESC LIMIT ?', articleId, locale, Math.min(Math.max(Number(limit) || 20, 1), 50));
+    const rows = await this.db.all(`SELECT question_id,article_id,locale,first_name,question_text,answer_text,received_at,published_at,modified_at,${VOTE_COUNTS} FROM public_questions p WHERE article_id=? AND locale=? ORDER BY published_at DESC, question_id DESC LIMIT ?`, articleId, locale, Math.min(Math.max(Number(limit) || 20, 1), 50));
     return rows.map(safePublic);
   }
 
@@ -215,13 +220,33 @@ export class ArticleQaRepository {
     if (!updated || Number(updated.version) !== row.version + 1 || updated.status !== 'erased') throw new Error('stale_version');
   }
 
-  async helpful(id, token) {
-    if (typeof token !== 'string' || token.length < 16 || token.length > 256) throw new Error('invalid_vote_token');
-    const digest = await digestToken(this.tokenSecret, id, token); const timestamp = now();
-    const result = await this.db.run('INSERT OR IGNORE INTO helpful_votes(question_id,token_digest,created_at) VALUES(?,?,?)', id, digest, timestamp);
-    if (result.changes) await this.db.run('UPDATE public_questions SET helpful_count=helpful_count+1,modified_at=? WHERE question_id=?', timestamp, id);
-    const row = await this.db.get('SELECT helpful_count FROM public_questions WHERE question_id=?', id);
+  // Sets (not toggles) this browser's vote on one published answer, so retries and repeated clicks are harmless.
+  async helpful(id, token, vote = 'up', articleId = null) {
+    if (!validToken(token)) throw new Error('invalid_vote_token');
+    if (!Object.hasOwn(VOTE_VALUES, vote)) throw new Error('invalid_vote');
+    const published = await this.db.get('SELECT article_id FROM public_questions WHERE question_id=?', id);
+    if (!published || (articleId && published.article_id !== articleId)) throw new Error('not_found');
+    const digest = await digestToken(this.tokenSecret, id, token);
+    const previous = await this.db.get('SELECT vote FROM helpful_votes WHERE question_id=? AND token_digest=?', id, digest);
+    // One atomic batch in D1. helpful_count is kept current for the dashboard statistics.
+    await this.db.transaction(async d => {
+      if (vote === 'none') await d.run('DELETE FROM helpful_votes WHERE question_id=? AND token_digest=?', id, digest);
+      else await d.run('INSERT INTO helpful_votes(question_id,token_digest,created_at,vote) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM public_questions WHERE question_id=?) ON CONFLICT(question_id,token_digest) DO UPDATE SET vote=excluded.vote', id, digest, now(), VOTE_VALUES[vote], id);
+      await d.run('UPDATE public_questions SET helpful_count=(SELECT COUNT(*) FROM helpful_votes WHERE question_id=? AND vote=1) WHERE question_id=?', id, id);
+    });
+    const row = await this.db.get(`SELECT ${VOTE_COUNTS} FROM public_questions p WHERE question_id=?`, id);
     if (!row) throw new Error('not_found');
-    return { ok: true, counted: Boolean(result.changes), helpfulCount: row.helpful_count };
+    return { ok: true, counted: (previous?.vote || 0) !== VOTE_VALUES[vote], helpfulCount: row.up_count, unhelpfulCount: row.down_count, vote };
+  }
+
+  // Current counts plus this browser's own selection for every published answer of one article.
+  async voteState(articleId, locale, token) {
+    if (!validToken(token)) throw new Error('invalid_vote_token');
+    const items = await this.listPublic(articleId, locale, 50);
+    if (!items.length) return [];
+    const digests = await Promise.all(items.map(item => digestToken(this.tokenSecret, item.id, token)));
+    const rows = await this.db.all(`SELECT question_id,vote FROM helpful_votes WHERE question_id IN (SELECT question_id FROM public_questions WHERE article_id=? AND locale=?) AND token_digest IN (${digests.map(() => '?').join(',')})`, articleId, locale, ...digests);
+    const mine = new Map(rows.map(row => [row.question_id, VOTE_NAMES[row.vote]]));
+    return items.map(item => ({ id: item.id, helpfulCount: item.helpfulCount, unhelpfulCount: item.unhelpfulCount, vote: mine.get(item.id) || 'none' }));
   }
 }

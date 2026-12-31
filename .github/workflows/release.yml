@@ -116,7 +116,7 @@ jobs:
       - name: Run Article Q&A release checks
         run: |
           node --check qa/*.js qa/src/*.js qa/dashboard/*.mjs qa/test/*.mjs
-          node --test qa/test/article-qa.test.mjs qa/test/config.test.mjs qa/test/dashboard.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/production-wiring.test.mjs qa/test/release-acceptance.test.mjs qa/test/registry-sync.test.mjs
+          node --test qa/test/article-qa.test.mjs qa/test/config.test.mjs qa/test/dashboard.test.mjs qa/test/dispatcher-seo.test.mjs qa/test/production-wiring.test.mjs qa/test/release-acceptance.test.mjs qa/test/registry-sync.test.mjs qa/test/votes.test.mjs
 
   deploy-worker:
     name: Deploy Cloudflare Worker

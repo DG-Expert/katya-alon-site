@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
+import { D1Adapter } from './d1.js';
 
 export function openSqlite(filename = ':memory:') {
   const db = new DatabaseSync(filename);
@@ -14,6 +15,10 @@ export function openSqlite(filename = ':memory:') {
     if (!has002) db.exec(readFileSync(new URL('../migrations/002_dispatcher_seo.sql', import.meta.url), 'utf8'));
     db.prepare("INSERT INTO article_qa_migrations(name, applied_at) VALUES(?, datetime('now'))").run('002_dispatcher_seo.sql');
   }
+  if (!applied.has('003_answer_votes.sql')) {
+    db.exec(readFileSync(new URL('../migrations/003_answer_votes.sql', import.meta.url), 'utf8'));
+    db.prepare("INSERT INTO article_qa_migrations(name, applied_at) VALUES(?, datetime('now'))").run('003_answer_votes.sql');
+  }
   return new SqliteAdapter(db);
 }
 
@@ -26,22 +31,7 @@ export class SqliteAdapter {
   close() { this.db.close(); }
 }
 
-// Adapter for Cloudflare D1. SQL is always selected by repository code and values are bound.
-export class D1Adapter {
-  constructor(db) { this.db = db; }
-  async run(sql, ...params) { return this.db.prepare(sql).bind(...params).run(); }
-  async get(sql, ...params) { return (await this.db.prepare(sql).bind(...params).first()) || null; }
-  async all(sql, ...params) { return (await this.db.prepare(sql).bind(...params).all()).results; }
-  async batch(statements) { return this.db.batch(statements.map(([sql, params]) => this.db.prepare(sql).bind(...params))); }
-  // D1 batch() is the atomic transaction primitive. Callers must do reads
-  // before entering the batch and only queue writes here.
-  async transaction(fn) {
-    const statements = [];
-    const tx = { run: async (sql, ...params) => { statements.push([sql, params]); return { changes: 1 }; } };
-    await fn(tx);
-    return statements.length ? this.batch(statements) : { success: true };
-  }
-}
+export { D1Adapter };
 
 // Dashboard-only outbound adapter. It accepts a narrow provider interface, never a browser SQL string.
 export class OutboundD1Adapter {

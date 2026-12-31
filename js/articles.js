@@ -39,9 +39,61 @@ document.querySelectorAll('[data-qa-form]').forEach(form => {
   });
 });
 
-document.querySelectorAll('[data-qa-helpful]').forEach(button => {
-  button.addEventListener('click', async () => {
-    const root = button.closest('[data-article-qa]'); const status = root.querySelector(`[id="helpful-${button.dataset.questionId}"]`); button.disabled = true;
-    try { const key = 'article-qa-vote-token'; let token = localStorage.getItem(key); if (!token) { token = crypto.randomUUID().replaceAll('-', ''); localStorage.setItem(key, token); } const response = await fetch(`/api/article-qa/${encodeURIComponent(root.dataset.articleId)}/vote/${encodeURIComponent(button.dataset.questionId)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'vote'); button.querySelector('[data-qa-helpful-count]').textContent = String(data.helpfulCount); status.textContent = data.counted ? (document.documentElement.lang === 'he' ? 'תודה על המשוב.' : 'Thanks for the feedback.') : (document.documentElement.lang === 'he' ? 'כבר סימנתם את התשובה הזו.' : 'You already marked this answer.'); } catch { status.textContent = document.documentElement.lang === 'he' ? 'לא הצלחנו לשמור את המשוב כרגע.' : 'We could not save your feedback right now.'; } finally { button.disabled = false; }
+const VOTE_COPY = {
+  he: { saved: 'תודה על המשוב.', removed: 'הדירוג בוטל.', error: 'לא הצלחנו לשמור את המשוב כרגע.', limited: 'יותר מדי לחיצות. נסו שוב בעוד דקה.' },
+  en: { saved: 'Thanks for the feedback.', removed: 'Your rating was removed.', error: 'We could not save your feedback right now.', limited: 'Too many clicks. Please try again in a minute.' },
+  ru: { saved: 'Спасибо за отзыв.', removed: 'Оценка отменена.', error: 'Не удалось сохранить отзыв.', limited: 'Слишком много нажатий. Попробуйте через минуту.' }
+};
+// Random per-browser id; the server stores only a salted digest of it per answer.
+const VOTE_TOKEN_KEY = 'article-qa-vote-token';
+
+document.querySelectorAll('[data-article-qa]').forEach(root => {
+  const groups = [...root.querySelectorAll('[data-qa-votes]')];
+  if (!groups.length) return;
+  const lang = document.documentElement.lang;
+  const copy = VOTE_COPY[lang] || VOTE_COPY.he;
+  const api = `/api/article-qa/${encodeURIComponent(root.dataset.articleId)}`;
+  const clicks = new WeakMap();
+  const post = async (path, body) => {
+    const response = await fetch(api + path, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!response.ok) throw Object.assign(new Error('vote'), { status: response.status });
+    return response.json();
+  };
+  const show = (group, data) => group.querySelectorAll('[data-qa-vote]').forEach(button => {
+    button.setAttribute('aria-pressed', String(data.vote === button.dataset.qaVote));
+    button.querySelector('[data-qa-vote-count]').textContent = String(button.dataset.qaVote === 'up' ? data.helpfulCount : data.unhelpfulCount);
   });
+
+  groups.forEach(group => group.addEventListener('click', async event => {
+    const button = event.target.closest('[data-qa-vote]');
+    if (!button || group.getAttribute('aria-busy') === 'true') return;
+    const status = group.parentElement.querySelector('[data-qa-vote-status]');
+    const vote = button.getAttribute('aria-pressed') === 'true' ? 'none' : button.dataset.qaVote;
+    group.setAttribute('aria-busy', 'true');
+    clicks.set(group, (clicks.get(group) || 0) + 1);
+    try {
+      let token = localStorage.getItem(VOTE_TOKEN_KEY);
+      if (!token) { token = crypto.randomUUID().replaceAll('-', ''); localStorage.setItem(VOTE_TOKEN_KEY, token); }
+      show(group, await post(`/vote/${encodeURIComponent(group.dataset.questionId)}`, { token, vote }));
+      status.textContent = vote === 'none' ? copy.removed : copy.saved;
+    } catch (error) {
+      status.textContent = error.status === 429 ? copy.limited : copy.error;
+    } finally { group.removeAttribute('aria-busy'); }
+  }));
+
+  // Restore this browser's selection. A click made while this is in flight is newer and wins.
+  const restore = async () => {
+    try {
+      const token = localStorage.getItem(VOTE_TOKEN_KEY);
+      if (!token) return;
+      const before = groups.map(group => clicks.get(group) || 0);
+      const { items } = await post(`/votes?locale=${encodeURIComponent(lang)}`, { token });
+      groups.forEach((group, index) => {
+        const item = items.find(entry => entry.id === group.dataset.questionId);
+        if (item && (clicks.get(group) || 0) === before[index]) show(group, item);
+      });
+    } catch { /* the server-rendered counts stay; voting still works */ }
+  };
+  restore();
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
 });

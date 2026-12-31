@@ -125,8 +125,17 @@ html.viewer-open, html.viewer-open body { overflow: hidden; }
 .article-qa-meta, .article-qa-answer-byline { display: flex; flex-wrap: wrap; gap: .5rem 1rem; color: #c9c4ce; font-size: .9rem; }
 .article-qa-answer { margin-top: 1rem; }
 .article-qa-answer p { margin-block: .8rem; }
-.article-qa-helpful, .article-qa-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: .75rem; color: #d7b8ff; background: transparent; border: 0; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
-.article-qa-link { margin-inline-start: .85rem; }
-.article-qa-helpful:disabled { opacity: .65; cursor: wait; }
+.article-qa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+.article-qa-votes { display: flex; gap: .5rem; }
+.article-qa-vote, .article-qa-link { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 44px; border: 1px solid rgba(215,184,255,.35); border-radius: 999px; background: transparent; color: #d7b8ff; font: inherit; cursor: pointer; }
+.article-qa-vote { padding: 0 .9rem; touch-action: manipulation; }
+.article-qa-vote:hover, .article-qa-link:hover { background: rgba(215,184,255,.14); }
+.article-qa-vote[aria-pressed="true"] { border-color: #d7b8ff; background: #d7b8ff; color: #17122b; font-weight: 800; }
+.article-qa-votes[aria-busy="true"] { opacity: .65; cursor: wait; }
+.article-qa-link { border-color: transparent; margin-inline-start: .35rem; }
+.article-qa-actions .article-qa-status { flex-basis: 100%; margin: 0; }
+.article-qa-actions .article-qa-status:empty { min-height: 1.2em; }
+.article-qa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.article-qa-vote { position: relative; }
 .article-qa-item :focus-visible { outline: 3px solid #d7b8ff; outline-offset: 3px; }
 .qa-honeypot { position: absolute!important; width: 1px!important; height: 1px!important; overflow: hidden; clip: rect(0 0 0 0); }

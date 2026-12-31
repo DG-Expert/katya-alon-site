@@ -135,5 +135,5 @@ test('60: exported public JSON excludes PII, drafts, spam, rejected and unpublis
 test('13/70: a 1,000-item public list has a measurable size and a deep stable anchor', () => {
   const items = Array.from({ length: 1000 }, (_, i) => ({ id: `q-${i}`, firstName: 'סינתטית', question: 'שאלה', answer: 'תשובה', publishedAt: '2026-12-30T00:00:00.000Z', helpfulCount: 0 }));
   const html = renderQaSection({ articleId: article.articleId, locale: 'he', items });
-  assert.ok(Buffer.byteLength(html) > 700_000); assert.match(html, /id="question-q-999"/); assert.equal((html.match(/class="article-qa-helpful"/g) || []).length, 1000);
+  assert.ok(Buffer.byteLength(html) > 700_000); assert.match(html, /id="question-q-999"/); assert.equal((html.match(/data-qa-votes/g) || []).length, 1000);
 });
